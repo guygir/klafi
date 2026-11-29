@@ -1550,6 +1550,13 @@ img.mini-art {
 .special-set article a { color: var(--civic); font-size: 8px; }
 
 .studio-grid { grid-template-columns: 1.25fr 0.8fr 1.25fr; margin-bottom: 42px; }
+.studio-daily-users { margin-bottom: 18px; }
+.studio-daily-users-chart { margin-top: 12px; min-height: 140px; }
+.studio-daily-users-chart svg { display: block; width: 100%; height: auto; }
+.studio-daily-users-chart .dau-bar { fill: var(--civic); }
+.studio-daily-users-chart .dau-bar.is-today { fill: var(--foil, #c4a35a); }
+.studio-daily-users-chart .dau-axis,
+.studio-daily-users-chart .dau-label { fill: var(--ink-soft); font: 500 9px/1.2 ui-monospace, monospace; }
 .release-status { margin-top: 16px; padding: 10px 12px; border-left: 4px solid var(--danger-mute); background: rgba(138, 74, 58, 0.08); font-size: 11px; line-height: 1.45; }
 .release-status.ready { border-color: var(--civic-bright); background: rgba(42, 122, 114, 0.08); }
 .studio-debug-pull { direction: rtl; text-align: right; }

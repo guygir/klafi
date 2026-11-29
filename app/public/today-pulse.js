@@ -41,3 +41,24 @@ export function countTodayPulse(sessions, day = jerusalemDayKey()) {
 export function emptyTodayPulse(now = Date.now()) {
   return { day: jerusalemDayKey(now), packs: 0, users: 0 };
 }
+
+/** Jerusalem calendar days ending at `now`, oldest → newest. */
+export function jerusalemDayRange(days = 14, now = Date.now()) {
+  const count = Math.min(90, Math.max(1, Math.round(Number(days) || 14)));
+  const end = jerusalemDayKey(now);
+  const noon = Date.parse(`${end}T12:00:00+03:00`);
+  const anchor = Number.isFinite(noon) ? noon : now;
+  const range = [];
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    range.push(jerusalemDayKey(anchor - offset * 24 * 60 * 60 * 1000));
+  }
+  return range;
+}
+
+/**
+ * Daily active users for Studio: same definition as todayPulse —
+ * unique sessions with ≥1 idle pack grant that Jerusalem day.
+ */
+export function countDailyPulseSeries(sessions, days = 14, now = Date.now()) {
+  return jerusalemDayRange(days, now).map((day) => countTodayPulse(sessions, day));
+}

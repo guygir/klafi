@@ -105,6 +105,7 @@ const model = {
     visual: { theme: "pack-v2", cardFrame: "tall-v2", density: "airy-v2", quoteReveal: "ink-v2" },
   },
   activity: null,
+  dailyUsers: null,
   leaderboards: null,
   trades: [],
   // trades holds a server list (tradesKnown) or, until one lands, this token's cached list (tradesFromCache).
@@ -270,6 +271,9 @@ const elements = {
   studioShareBinder: document.querySelector("#studio-share-binder"),
   studioShareBinderLink: document.querySelector("#studio-share-binder-link"),
   studioShareBinderCopy: document.querySelector("#studio-share-binder-copy"),
+  studioDailyUsers: document.querySelector("#studio-daily-users"),
+  studioDailyUsersSummary: document.querySelector("#studio-daily-users-summary"),
+  studioDailyUsersChart: document.querySelector("#studio-daily-users-chart"),
   dialogHolders: document.querySelector("#dialog-holders"),
   dialogNumberedPulls: document.querySelector("#dialog-numbered-pulls"),
   binderPercent: document.querySelector("#binder-percent"),
@@ -8704,8 +8708,68 @@ async function saveReleaseSets() {
   }
 }
 
+function renderStudioDailyUsersChart(series = []) {
+  if (!elements.studioDailyUsersChart) return;
+  if (!series.length) {
+    elements.studioDailyUsersChart.innerHTML = "";
+    return;
+  }
+  const width = 560;
+  const height = 148;
+  const pad = { top: 12, right: 8, bottom: 28, left: 28 };
+  const innerW = width - pad.left - pad.right;
+  const innerH = height - pad.top - pad.bottom;
+  const maxUsers = Math.max(1, ...series.map((point) => Number(point.users) || 0));
+  const gap = 4;
+  const barW = Math.max(4, (innerW - gap * (series.length - 1)) / series.length);
+  const today = series[series.length - 1]?.day;
+  const bars = series.map((point, index) => {
+    const users = Number(point.users) || 0;
+    const barH = (users / maxUsers) * innerH;
+    const x = pad.left + index * (barW + gap);
+    const y = pad.top + innerH - barH;
+    const label = String(point.day || "").slice(5);
+    const showLabel = series.length <= 16 || index % 2 === 0 || index === series.length - 1;
+    return `
+      <rect class="dau-bar${point.day === today ? " is-today" : ""}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(users ? 2 : 0, barH).toFixed(1)}" data-day="${escapeHtml(point.day)}" data-users="${users}">
+        <title>${escapeHtml(point.day)} · ${users} users · ${Number(point.packs) || 0} packs</title>
+      </rect>
+      ${showLabel ? `<text class="dau-label" x="${(x + barW / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle">${escapeHtml(label)}</text>` : ""}`;
+  }).join("");
+  elements.studioDailyUsersChart.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" role="presentation" aria-hidden="true">
+      <text class="dau-axis" x="4" y="${pad.top + 8}">${maxUsers}</text>
+      <text class="dau-axis" x="4" y="${pad.top + innerH}">0</text>
+      ${bars}
+    </svg>`;
+}
+
+async function hydrateStudioDailyUsers() {
+  if (!studioViewAllowed() || !elements.studioDailyUsers) return;
+  try {
+    const payload = await request("/api/studio/daily-users?days=14");
+    model.dailyUsers = payload;
+    const series = payload?.series || [];
+    const latest = series[series.length - 1];
+    const peak = series.reduce((best, point) => Math.max(best, Number(point.users) || 0), 0);
+    if (elements.studioDailyUsersSummary) {
+      elements.studioDailyUsersSummary.textContent = latest
+        ? `Today (${latest.day}): ${latest.users} users · ${latest.packs} packs · 14-day peak ${peak}`
+        : "No daily series yet.";
+    }
+    renderStudioDailyUsersChart(series);
+  } catch {
+    if (elements.studioDailyUsersSummary) {
+      elements.studioDailyUsersSummary.textContent = "Could not load daily users (Studio access required).";
+    }
+  }
+}
+
 function renderStudio() {
-  if (studioViewAllowed()) hydrateStudioReports().catch(() => {});
+  if (studioViewAllowed()) {
+    hydrateStudioReports().catch(() => {});
+    hydrateStudioDailyUsers().catch(() => {});
+  }
   renderStudioDebugCardOptions();
   if (elements.studioShareBinderLink) {
     const shareUrl = new URL("/share/binder", location.origin);

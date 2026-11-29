@@ -179,6 +179,7 @@ const STATELESS_API_PATHS = new Set([
   "/api/specials",
   "/api/editorial",
   "/api/studio/content",
+  "/api/studio/daily-users",
   "/api/game-config",
   "/api/presentation/content",
   "/api/card-holders",
@@ -1804,6 +1805,16 @@ export async function createKalpiApp({
           return;
         }
         json(response, 200, { ...studioContent, debugEnabled, studioEnabled: true });
+        return;
+      }
+
+      if (request.method === "GET" && url.pathname === "/api/studio/daily-users") {
+        if (!(await studioRequest())) {
+          json(response, 404, { error: "NOT_FOUND" });
+          return;
+        }
+        const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days")) || 14));
+        json(response, 200, await store.dailyUserSeries(days, now()));
         return;
       }
 

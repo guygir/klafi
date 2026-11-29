@@ -5,9 +5,11 @@ import {
   TODAY_PULSE_MIN_USERS,
   TODAY_PULSE_QUIET_COPY,
   TODAY_PULSE_REFRESH_MS,
+  countDailyPulseSeries,
   countTodayPulse,
   emptyTodayPulse,
   jerusalemDayKey,
+  jerusalemDayRange,
   todayPulseCopy,
 } from "../public/today-pulse.js";
 
@@ -59,4 +61,19 @@ test("empty pulse keeps today's Jerusalem day", () => {
   assert.equal(pulse.day, jerusalemDayKey(Date.parse(IN_DAY)));
   assert.equal(pulse.packs, 0);
   assert.equal(pulse.users, 0);
+});
+
+test("daily series returns Jerusalem days oldest to newest with idle users", () => {
+  const now = Date.parse(IN_DAY);
+  const range = jerusalemDayRange(3, now);
+  assert.equal(range.length, 3);
+  assert.equal(range[2], jerusalemDayKey(now));
+  const series = countDailyPulseSeries(sessionsFromGrants({
+    a: [IN_DAY],
+    b: [OTHER_DAY, IN_DAY],
+    c: [OTHER_DAY],
+  }), 2, now);
+  assert.equal(series.length, 2);
+  assert.deepEqual(series[0], { day: range[1], packs: 2, users: 2 });
+  assert.deepEqual(series[1], { day: range[2], packs: 2, users: 2 });
 });
