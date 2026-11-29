@@ -76,6 +76,7 @@ async function withOwner(t, options = {}) {
 const STUDIO_READS = [
   ["GET", "/api/studio/content"],
   ["GET", "/api/studio/reports"],
+  ["GET", "/api/studio/daily-users"],
   ["POST", "/api/studio/debug-pull", { rarity: 1 }],
 ];
 
@@ -118,6 +119,20 @@ test("studio allowlist: outside production the secret still works for local tool
   const { running } = await withOwner(t, { studioSecret: "dev-secret", studioSecretEnabled: true });
   assert.equal((await api(running.base, "/api/studio/content", { studio: "dev-secret" })).status, 200);
   assert.equal((await api(running.base, "/api/studio/content", { studio: "wrong" })).status, 404);
+});
+
+test("studio daily-users returns a Jerusalem series for allowlisted owners", async (t) => {
+  const { running, owner } = await withOwner(t, { studioSecret: null });
+  const denied = await api(running.base, "/api/studio/daily-users?days=7");
+  assert.equal(denied.status, 404);
+  const allowed = await api(running.base, "/api/studio/daily-users?days=7", { token: owner });
+  assert.equal(allowed.status, 200);
+  assert.equal(allowed.body.metric, "daily_active_users");
+  assert.equal(allowed.body.timezone, "Asia/Jerusalem");
+  assert.equal(allowed.body.series.length, 7);
+  assert.equal(typeof allowed.body.series[0].day, "string");
+  assert.equal(typeof allowed.body.series[0].users, "number");
+  assert.equal(typeof allowed.body.series[0].packs, "number");
 });
 
 test("studio allowlist: an allowlisted id that is not a live session is refused", async (t) => {

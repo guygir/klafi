@@ -14,7 +14,7 @@ import {
   usesNumberedPool,
   takePlainInstanceForCard,
 } from "./numbered.js";
-import { countTodayPulse } from "../public/today-pulse.js";
+import { countDailyPulseSeries, countTodayPulse } from "../public/today-pulse.js";
 import { factionStandingsFromCollectors } from "./faction-standings.js";
 import {
   LEAGUE_MAX,
@@ -459,6 +459,18 @@ export class JsonStore {
       fixture: false,
       label: "Recorded PoC activity",
       todayPulse: countTodayPulse(this.state.sessions, jerusalemDay(Date.now())),
+    };
+  }
+
+  /** Studio metric: daily unique idle-pack users (Jerusalem days). */
+  async dailyUserSeries(days = 14, now = Date.now()) {
+    const series = countDailyPulseSeries(this.state.sessions, days, now);
+    return {
+      metric: "daily_active_users",
+      definition: "Unique sessions with ≥1 idle pack grant that Jerusalem day",
+      timezone: "Asia/Jerusalem",
+      days: series.length,
+      series,
     };
   }
 

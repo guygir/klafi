@@ -17,7 +17,7 @@ import {
   usesNumberedPool,
   takePlainInstanceForCard,
 } from "./numbered.js";
-import { emptyTodayPulse } from "../public/today-pulse.js";
+import { emptyTodayPulse, jerusalemDayRange } from "../public/today-pulse.js";
 import { numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
 import { raceTargetForSavedFaction, visibleDailyRaceLeaders } from "./daily-race.js";
 import {
@@ -1052,6 +1052,44 @@ export class PostgresStore {
     } catch {
       return emptyTodayPulse(now);
     }
+  }
+
+  async dailyUserSeries(days = 14, now = Date.now()) {
+    const range = jerusalemDayRange(days, now);
+    const start = range[0];
+    const endExclusive = range[range.length - 1];
+    const byDay = new Map(range.map((day) => [day, { day, packs: 0, users: 0 }]));
+    try {
+      const result = await this.pool.query(
+        `SELECT (pulled_at AT TIME ZONE 'Asia/Jerusalem')::date::text AS day,
+                COUNT(*)::int AS packs,
+                COUNT(DISTINCT session_token)::int AS users
+         FROM kalpi_instances
+         WHERE acquired_by = 'idle'
+           AND pulled_at IS NOT NULL
+           AND pulled_at >= ($1::date)::timestamp AT TIME ZONE 'Asia/Jerusalem'
+           AND pulled_at < (($2::date) + 1)::timestamp AT TIME ZONE 'Asia/Jerusalem'
+         GROUP BY 1`,
+        [start, endExclusive],
+      );
+      for (const row of result.rows) {
+        if (!byDay.has(row.day)) continue;
+        byDay.set(row.day, {
+          day: row.day,
+          packs: Number(row.packs) || 0,
+          users: Number(row.users) || 0,
+        });
+      }
+    } catch {
+      /* empty series below */
+    }
+    return {
+      metric: "daily_active_users",
+      definition: "Unique sessions with ≥1 idle pack grant that Jerusalem day",
+      timezone: "Asia/Jerusalem",
+      days: range.length,
+      series: range.map((day) => byDay.get(day)),
+    };
   }
 
   async setFaction(token, factionId) {

@@ -951,6 +951,9 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(html, /id="showcase-grid"/);
   assert.match(html, /id="studio-share-binder"/);
   assert.match(html, /id="studio-share-binder-link"/);
+  assert.match(html, /id="studio-daily-users"/);
+  assert.match(html, /id="studio-daily-users-chart"/);
+  assert.match(javascript, /\/api\/studio\/daily-users/);
   assert.match(html, /id="dialog-holders"/);
   assert.match(html, /id="dialog-numbered-pulls"/);
   assert.match(javascript, /שלף את/);
