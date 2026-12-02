@@ -4025,12 +4025,8 @@ h1 { font-size: clamp(32px, 7vw, 52px); line-height: 1.05; letter-spacing: -0.03
     padding-bottom: 12px;
   }
   #card-dialog .dialog-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 4;
     margin-top: 8px;
     padding-top: 8px;
-    background: var(--paper);
   }
 }
 #card-dialog .dialog-close:focus,
