@@ -67,8 +67,8 @@ const inboundInvite = pendingInvite();
 const homePath = inboundInvite
   ? `/api/home?invite=${encodeURIComponent(inboundInvite)}`
   : "/api/home";
-const staticDataVersion = "visible-sets-8-promo-02";
-const PLAYABLE_ART_SET_IDS = ["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8"];
+const staticDataVersion = "visible-sets-9-season-2-quotes";
+const PLAYABLE_ART_SET_IDS = ["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8", "set-9"];
 const json = async (response) => {
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || "WARMUP_FAILED");

@@ -393,6 +393,9 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /streakLadderRedeem/);
   assert.doesNotMatch(javascript, /function armDoubleTap/);
   assert.doesNotMatch(javascript, /addEventListener\("dblclick"/);
+  // Late holder counts must not rebuild an open card popup (the art would flash on every refresh).
+  assert.match(javascript, /if \(elements\.dialog\?\.open\) paintDialogHolders\(\);/);
+  assert.doesNotMatch(javascript, /if \(elements\.dialog\?\.open\) renderDialogCard\(\);/);
   // Accepted-trade popup cards open the card popup like trade-board cards (#181).
   assert.match(javascript, /class="trade-thumb" data-card-id="\$\{escapeHtml\(cardId\)\}" data-trade-choice-card=/);
   assert.doesNotMatch(javascript, /לחיצה כפולה/);
@@ -1086,9 +1089,9 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /const playerCards = playerCatalog\(\)/);
   assert.doesNotMatch(javascript, /playerCatalog\(\)\.filter\(\(card\) =>\s*card\.idleEligible/);
   assert.match(javascript, /function localStarCount/);
-  assert.match(javascript, /visible-sets-8/);
-  assert.match(warmup, /visible-sets-8/);
-  assert.match(warmup, /const PLAYABLE_ART_SET_IDS = \["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8"\]/);
+  assert.match(javascript, /visible-sets-9/);
+  assert.match(warmup, /visible-sets-9/);
+  assert.match(warmup, /const PLAYABLE_ART_SET_IDS = \["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8", "set-9"\]/);
   assert.doesNotMatch(warmup, /\.slice\(0, 12\)/);
   assert.doesNotMatch(javascript, /\["state", \(\) => request\("\/api\/state"\)\]/);
   assert.doesNotMatch(javascript, /\["trades", \(\) => request\("\/api\/trades"\)\]/);
@@ -1450,7 +1453,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(debugPull, /UNKNOWN_CARD" \? "הקלף לא נמצא\."/);
 
   // Changelog version is stamped at build time (meta klafi-version), with a baked fallback.
-  assert.match(javascript, /const HEARD_YOU_VERSION = "v1\.\d+"/);
+  assert.match(javascript, /const HEARD_YOU_VERSION = "v\d+\.\d+"/);
   const showCalendar = javascript.slice(javascript.indexOf("function maybeShowStreakCalendar"), javascript.indexOf("function maybeShowDeferredPopups"));
   assert.match(showCalendar, /if \(!force && calendarStreakDay\(calendar\) <= 1\) return false;/, "day 1 never auto-opens the calendar");
   assert.ok(showCalendar.indexOf("calendarStreakDay(calendar) <= 1") < showCalendar.indexOf("openStreakCalendar("), "suppression runs before opening");

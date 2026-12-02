@@ -1,5 +1,6 @@
 /**
- * Automatic player-facing version label (v1.<PR number>), derived at build time. No manual bump.
+ * Automatic player-facing version label, derived at build time. No manual bump.
+ * Season 1 was v1.<PR number>; from the Season 2 launch PR on it is v2.<PRs since that launch> (v2.0 at launch).
  * Order: "(#NNN)" in VERCEL_GIT_COMMIT_MESSAGE (squash merges on main), the preview's
  * VERCEL_GIT_PULL_REQUEST_ID, the highest "(#NNN)" in the local git log, else null
  * (the client then keeps its baked HEARD_YOU_VERSION).
@@ -7,6 +8,12 @@
 import { execFileSync } from "node:child_process";
 
 const PR_REF = /\(#(\d{1,6})\)/g;
+/** The Season 2 launch PR: the label there reads v2.0. */
+export const SEASON_2_FIRST_PR = 192;
+
+export function versionLabel(pr) {
+  return pr >= SEASON_2_FIRST_PR ? `v2.${pr - SEASON_2_FIRST_PR}` : `v1.${pr}`;
+}
 
 export function highestPrRef(text) {
   let best = 0;
@@ -16,12 +23,12 @@ export function highestPrRef(text) {
 
 export function deriveVersion({ env = process.env, gitLog = null } = {}) {
   const fromMessage = highestPrRef(env.VERCEL_GIT_COMMIT_MESSAGE);
-  if (fromMessage) return { version: `v1.${fromMessage}`, source: "commit-message" };
+  if (fromMessage) return { version: versionLabel(fromMessage), source: "commit-message" };
   const prId = Number(env.VERCEL_GIT_PULL_REQUEST_ID);
-  if (Number.isInteger(prId) && prId > 0) return { version: `v1.${prId}`, source: "pull-request-id" };
+  if (Number.isInteger(prId) && prId > 0) return { version: versionLabel(prId), source: "pull-request-id" };
   const log = gitLog ?? readGitLog();
   const fromLog = highestPrRef(log);
-  if (fromLog) return { version: `v1.${fromLog}`, source: "git-log" };
+  if (fromLog) return { version: versionLabel(fromLog), source: "git-log" };
   return { version: null, source: "fallback" };
 }
 

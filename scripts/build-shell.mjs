@@ -6,6 +6,7 @@ import { publicIdleConfig } from "../app/server/idle-config.js";
 import { cardPullOdds, normalizePackConfig, packCardAllowed, rarityBucket, rarityOrderReport, resolvePackTable } from "../app/server/pack-config.js";
 import { cardIndexFromCatalog, isLiveReleaseSet, visiblePlayerCards, visibleReleaseSets } from "../app/server/visible-sets.js";
 import { referralStarGate } from "../app/server/referral.js";
+import { currentSeasonId, publicSeasons, seasonOfCard } from "../app/public/seasons.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cards = JSON.parse(await readFile(path.join(root, "app/data/cards.json"), "utf8"));
@@ -17,16 +18,21 @@ const set5 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set
 const set6 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set6-wip-pool.json"), "utf8"));
 const set7 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set7-wip-pool.json"), "utf8"));
 const set8 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set8-wip-pool.json"), "utf8"));
+const set9 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set9-wip-pool.json"), "utf8"));
 
-const visibleCards = visiblePlayerCards(expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studio, set5, set6, set7, set8)));
+const visibleCards = visiblePlayerCards(expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9)));
 const pack = normalizePackConfig(studio.gameConfig?.pack);
 const packById = new Map(pack.sets.map((set) => [set.id, set]));
 const releaseById = new Map((studio.gameConfig?.releaseSets || []).map((set) => [set.id, set]));
-const idleCards = visibleCards.filter((card) => {
+const collectibleCards = visibleCards.filter((card) => {
   const packSet = packById.get(card.releaseSetId);
   const release = releaseById.get(card.releaseSetId);
   return Boolean(packSet && packSet.weight > 0 && release?.runtimeState !== "held" && packCardAllowed(card, packSet) && rarityBucket(card));
 });
+// Level counts the current season only. The per-season lists let the slim path follow a season change without a rebuild.
+const seasonIdleCardIds = {};
+for (const card of collectibleCards) (seasonIdleCardIds[seasonOfCard(card)] ||= []).push(card.id);
+const idleCards = collectibleCards.filter((card) => seasonOfCard(card) === currentSeasonId());
 const visiblePartyIds = new Set(visibleCards
   .map(({ set }) => set)
   .filter((set) => set && set !== "SYS" && !String(set).startsWith("special-")));
@@ -53,6 +59,7 @@ const shell = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
   idleCardIds: idleCards.map(({ id }) => id),
+  seasonIdleCardIds,
   cardIndex: cardIndexFromCatalog(visibleCards),
   totals: {
     collectible: visibleCards.length,
@@ -72,6 +79,7 @@ const shell = {
     },
     idle: publicIdleConfig(),
     referral: { stars: referralStarGate(studio.gameConfig) },
+    seasons: publicSeasons(),
     releaseSets: visibleReleaseSets(studio.gameConfig?.releaseSets || []),
     pack: (() => {
       const pack = {

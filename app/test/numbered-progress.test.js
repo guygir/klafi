@@ -41,10 +41,10 @@ test("fast (slim) and full paths give identical progression", () => {
     const full = progressionState(session, cards, { rankNames }, Date.parse("2026-10-12T09:00:00Z"));
     const slim = slimPublicState({ ...session, numberedByCard: numberedHeldByCard(session) }, {
       idleCardIds: cards.map(({ id }) => id), gameConfig: { progression: { rankNames } },
-    }).progression;
+    }, Date.parse("2026-10-12T09:00:00Z")).progression;
     for (const key of ["unique", "level", "start", "target", "remaining"]) assert.equal(slim[key], full[key], key);
   }
-  assert.equal(progressionState(player(), cards, { rankNames }).unique, 4);
+  assert.equal(progressionState(player(), cards, { rankNames }, Date.parse("2026-10-12T09:00:00Z")).unique, 4);
 });
 
 test("numbered badge: earned only once opened, count = opened numbered copies; early stamp revoked while waiting", () => {

@@ -1,3 +1,7 @@
+import { seasonOfCard, startedSeasons } from "../public/seasons.js";
+import { regularInventory } from "./numbered.js";
+import { collectionStars } from "./stars.js";
+
 export const COLLECTOR_BOARD_SIZE = 10;
 
 export function takeCollectorBoard(allCollectors, size = COLLECTOR_BOARD_SIZE) {
@@ -36,4 +40,34 @@ export function takeNumberedBoard(allCollectors, size = COLLECTOR_BOARD_SIZE) {
     numberedCollectorCount: collectorCount,
     yourNumberedRank: yourCollectorRank,
   };
+}
+
+/**
+ * One collector board per started season, from that season's cards only (stars and unique cards).
+ * Rows are { entry, inventory, numbered }: entry is the all-season board entry. A season board lists
+ * players with at least one star in it, plus the current player.
+ */
+export function collectorBoardsBySeason(rows = [], cards = [], nowMs = Date.now(), size = COLLECTOR_BOARD_SIZE) {
+  const byId = cards instanceof Map ? cards : new Map((cards || []).map((card) => [card.id, card]));
+  const boards = {};
+  for (const { id: season } of startedSeasons(nowMs)) {
+    const ids = new Set([...byId.values()].filter((card) => seasonOfCard(card) === season).map((card) => card.id));
+    const keep = (bag) => Object.fromEntries(Object.entries(bag || {}).filter(([cardId]) => ids.has(cardId)));
+    const ranked = rows
+      .map(({ entry, inventory, numbered }) => {
+        const own = keep(inventory);
+        const held = keep(numbered);
+        return {
+          ...entry,
+          ownedUnique: Object.keys(regularInventory(own, held)).length,
+          stars: collectionStars(own, byId, held, { unknown: "skip" }),
+          numbered: numberedTotal(held),
+        };
+      })
+      .filter((entry) => entry.stars > 0 || entry.current)
+      .sort((a, b) => b.stars - a.stars || b.ownedUnique - a.ownedUnique || b.packs - a.packs)
+      .map((entry, index) => ({ ...entry, rank: index + 1 }));
+    boards[season] = takeCollectorBoard(ranked, size);
+  }
+  return boards;
 }

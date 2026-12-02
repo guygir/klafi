@@ -90,6 +90,8 @@ import { ackTradeNotices, publicTradeNotices } from "./trade-notices.js";
 import { acceptDialogCards } from "../public/trade-result.js";
 import { PARTY_BALLOTS } from "../public/avatar-ballot.js";
 import { normalizeNumberedCopiesByRarity } from "../public/numbered-copies.js";
+import { currentSeasonId, publicSeasons, seasonOfCard } from "../public/seasons.js";
+import { bestLevelEver, rollSessionSeason, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 import { acquiredAtByCard, lastAcquiredAtByCard } from "../public/binder-order.js";
 import { creditSeenInstances, grantedCopyCounts } from "./inventory-credit.js";
 import { normalizeInviteCode, referralMarker, referralStarGate } from "./referral.js";
@@ -543,7 +545,8 @@ async function writeJsonAtomic(filePath, value) {
 }
 
 function publicAvatars(session, catalog = [], level = 1) {
-  const currentLevel = Math.max(1, level || session.highestRank || 1);
+  // Avatars unlock by the best level in any season, so a new season never locks one again.
+  const currentLevel = bestLevelEver(session, level);
   return catalog.map((avatar) => ({
     ...avatar,
     unlocked: currentLevel >= (avatar.unlockLevel || 1),
@@ -551,10 +554,13 @@ function publicAvatars(session, catalog = [], level = 1) {
   }));
 }
 
+/** Cards that drop and count toward level right now: the current season only. */
 function activeIdleCards(cards, current = Date.now()) {
+  const season = currentSeasonId(current);
   return cards.filter((card) =>
     !card.eventOnly
     && card.idleEligible === true
+    && seasonOfCard(card) === season
     && (!card.availableFrom || Date.parse(card.availableFrom) <= current));
 }
 
@@ -622,7 +628,7 @@ export function progressionState(session, cards, config = {}, current = Date.now
   const computedLevel = eligible.length
     ? thresholds.reduce((result, threshold, index) => unique >= threshold ? index + 1 : result, 1)
     : 1;
-  const earned = Math.max(1, session.highestRank || 1);
+  const earned = seasonHighestRank(session, currentSeasonId(current));
   const level = Math.max(computedLevel, Math.min(campaignLevels, earned));
   const openLevels = Math.max(totalLevels, level);
   const capped = Math.min(level, totalLevels);
@@ -722,8 +728,13 @@ function publicState(session, now, cards, config = {}) {
     tradeUnlockTarget: config.tradeUnlockMinCards ?? 15,
     maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
     pendingTradeNotices: publicTradeNotices(session),
+    season: publicSeasonState(session, now),
     now,
   };
+}
+
+function publicSeasonState(session, now) {
+  return { ...publicSeasons(now), history: seasonHistoryOf(session) };
 }
 
 function filterPoolByExactRarity(pool, rarity) {
@@ -773,6 +784,7 @@ function publicIdleState(session, now, cards, config = {}) {
     acquiredAt: acquiredAtByCard(session.instances, session.inventory),
     lastAcquiredAt: lastAcquiredAtByCard(session.instances, session.inventory, session.unseenPulls || []),
     pendingTradeNotices: publicTradeNotices(session),
+    season: publicSeasonState(session, now),
     now,
   };
 }
@@ -977,13 +989,16 @@ export async function createKalpiApp({
   const set8 = docsDir
     ? await readJsonFile(path.join(docsDir, "intake/research/set8-wip-pool.json"), { candidates: [] })
     : { candidates: [] };
+  const set9 = docsDir
+    ? await readJsonFile(path.join(docsDir, "intake/research/set9-wip-pool.json"), { candidates: [] })
+    : { candidates: [] };
   let presentationContent = presentationContentPath
     ? JSON.parse(await readFile(presentationContentPath, "utf8"))
     : { schemaVersion: 1, deckId: "poc-response", updatedAt: null, fields: {} };
   const events = eventsPath ? JSON.parse(await readFile(eventsPath, "utf8")) : { events: [] };
   let achievementCatalog = achievementsPath ? JSON.parse(await readFile(achievementsPath, "utf8")) : { achievements: [] };
   let avatarCatalog = avatarsPath ? JSON.parse(await readFile(avatarsPath, "utf8")) : { avatars: [] };
-  const catalogExtras = catalogExtrasFromStudio(studioContent, set5, set6, set7, set8);
+  const catalogExtras = catalogExtrasFromStudio(studioContent, set5, set6, set7, set8, set9);
   const baseAllCards = expandPublicCatalog(cards, specials, catalogExtras);
   const allCards = [...baseAllCards];
   const cardsById = new Map(allCards.map((card) => [card.id, card]));
@@ -1057,7 +1072,8 @@ export async function createKalpiApp({
         ...studioContent.gameConfig.progression,
         ...studioOverlay.gameConfig.progression,
       },
-      releaseSets: studioOverlay.gameConfig.releaseSets || studioContent.gameConfig.releaseSets,
+      // A saved overlay predates sets shipped after it: keep the shipped list, apply the saved state.
+      releaseSets: mergeReleaseSets(studioContent.gameConfig.releaseSets || [], studioOverlay.gameConfig.releaseSets),
       pack: mergePackConfig(studioContent.gameConfig.pack, studioOverlay.gameConfig.pack),
     };
   }
@@ -1150,6 +1166,7 @@ export async function createKalpiApp({
     achievementCatalog.achievements || [],
     allCards,
     studioContent?.gameConfig?.releaseSets || [],
+    now(),
   );
   const runtimeProgression = () => ({
     ...studioContent?.gameConfig?.progression,
@@ -1179,6 +1196,8 @@ export async function createKalpiApp({
   // Looked up on the prototype at call time, so instrumentation of the store class still sees it.
   const storeProto = Object.getPrototypeOf(store);
   store.withSession = (token, mutator) => storeProto.withSession.call(store, token, async (current) => {
+    // A new season restarts level before anything in this write can raise it.
+    if (current) rollSessionSeason(current, currentSeasonId(now()), now());
     const result = await mutator(current);
     // A stamp earned only by counting a numbered copy as a regular one is removed in the same write.
     revokeUndeservedAchievements(current, allCards, playerAchievements());

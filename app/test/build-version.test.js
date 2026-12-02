@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { deriveVersion, highestPrRef, stampIndexHtml } from "../../scripts/build-version.mjs";
+import { SEASON_2_FIRST_PR, deriveVersion, highestPrRef, stampIndexHtml, versionLabel } from "../../scripts/build-version.mjs";
 
 test("version: squash-merge commit message wins", () => {
   assert.deepEqual(deriveVersion({ env: { VERCEL_GIT_COMMIT_MESSAGE: "Heard-you invite line (#158)", VERCEL_GIT_PULL_REQUEST_ID: "3" }, gitLog: "x (#200)" }), { version: "v1.158", source: "commit-message" });
@@ -12,6 +12,12 @@ test("version: then the highest (#NNN) in git log, then client fallback", () => 
   assert.deepEqual(deriveVersion({ env: {}, gitLog: "a (#99)\nb (#157)\nc (#12)" }), { version: "v1.157", source: "git-log" });
   assert.deepEqual(deriveVersion({ env: { VERCEL_GIT_PULL_REQUEST_ID: "" }, gitLog: "no refs" }), { version: null, source: "fallback" });
   assert.equal(highestPrRef("Revert \"x (#150)\" (#151)"), 151);
+});
+test("version: Season 2 starts at v2.0 on its launch PR", () => {
+  assert.equal(versionLabel(SEASON_2_FIRST_PR - 1), `v1.${SEASON_2_FIRST_PR - 1}`);
+  assert.equal(versionLabel(SEASON_2_FIRST_PR), "v2.0");
+  assert.equal(versionLabel(SEASON_2_FIRST_PR + 4), "v2.4");
+  assert.deepEqual(deriveVersion({ env: { VERCEL_GIT_PULL_REQUEST_ID: String(SEASON_2_FIRST_PR) }, gitLog: "" }), { version: "v2.0", source: "pull-request-id" });
 });
 test("version: stamps only the meta tag", () => {
   const html = '<head>\n  <meta name="klafi-version" content="" />\n  <script src="/app.js?v=abc"></script>';

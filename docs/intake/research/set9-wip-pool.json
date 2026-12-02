@@ -1,0 +1,904 @@
+{
+  "id": "set9-wip-pool",
+  "status": "local-draft",
+  "asOfDate": "2026-12-02",
+  "note": "Set 9 (נובמבר), Season 2: 37 quote cards from the W49 Studio2 review (6 rounds), display codes נוב-01–37, grouped by politician, commons first. Specific-card odds R:U:C = 1:2:4.",
+  "sourceDocument": "Guy W49 review rounds 1–6 (localhost:4190), 2026-12-02",
+  "candidates": [
+    {
+      "n": 1,
+      "nameHe": "אחמד טיבי",
+      "nameEn": "Ahmad Tibi",
+      "listSlot": 2,
+      "displayText": "אבו נפחא, הנעל שלי יותר טובה ממך",
+      "quoteStatus": "exact",
+      "date": "2026-11-19",
+      "rarity": "Common",
+      "sources": [
+        "https://www.jdn.co.il/news/2769043"
+      ],
+      "sourceLabel": "JDN, 19 בנובמבר 2026",
+      "notes": "טיבי מתגרה בבן גביר במליאה ומצלם אותו בטלפון.",
+      "art": {
+        "artKey": "hero-art-nov-01-tibi-56f757ab.jpg",
+        "status": "provided",
+        "sha256": "56f757ab40ba49b82e679e5289bcf7a1d6ae74698b894202fb474e1958435f90",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 88
+    },
+    {
+      "n": 2,
+      "nameHe": "אחמד טיבי",
+      "nameEn": "Ahmad Tibi",
+      "listSlot": 2,
+      "displayText": "משכתי את חתימתי",
+      "quoteStatus": "exact",
+      "date": "2026-11-30",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.inn.co.il/news/712025"
+      ],
+      "sourceLabel": "ערוץ 7, 30 בנובמבר 2026",
+      "notes": "טיבי ברדיו נאס: משך את תמיכתו בחוק ועדת החקירה הממלכתית כשגילה שבדברי ההסבר חמאס מוגדר \"ארגון טרור\".",
+      "art": {
+        "artKey": "hero-art-nov-02-tibi-f408478f.jpg",
+        "status": "provided",
+        "sha256": "f408478f53b4e45457e348342645f8965234bd47192eb5286693d8ad548c75cc",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 104
+    },
+    {
+      "n": 3,
+      "nameHe": "אחמד טיבי",
+      "nameEn": "Ahmad Tibi",
+      "listSlot": 2,
+      "displayText": "יאיר נתניהו, הערבית היא שפת אם. הגזענות שלך היא כנראה שפת אב.",
+      "quoteStatus": "exact",
+      "date": "2026-11-22",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.ice.co.il/media/news/article/1138521"
+      ],
+      "sourceLabel": "אייס, 22 בנובמבר 2026",
+      "notes": "תגובה ליאיר נתניהו שתקף את מעמד השפה הערבית.",
+      "art": {
+        "artKey": "hero-art-nov-03-tibi-d8feafb9.jpg",
+        "status": "provided",
+        "sha256": "d8feafb9d2529afd298b250e1a402122c8ed64d0fd02d236d1c3eb2064618f99",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 5
+    },
+    {
+      "n": 4,
+      "nameHe": "אחמד טיבי",
+      "nameEn": "Ahmad Tibi",
+      "listSlot": 2,
+      "displayText": "ביבי יא צבוע, שלחת אליי את העוזר האישי, את היועץ האישי שלך, ב-20 באוקטובר, שבוע לפני הבחירות",
+      "quoteStatus": "shortened",
+      "date": "2026-11-14",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.walla.co.il/news/politics/383961344"
+      ],
+      "sourceLabel": "וואלה, 14 בנובמבר 2026",
+      "notes": "טיבי חושף שמקורבו של נתניהו פנה אליו לפני הבחירות.",
+      "art": {
+        "artKey": "hero-art-nov-04-tibi-bf17c0ab.jpg",
+        "status": "provided",
+        "sha256": "bf17c0abf855d296e4e3d651dc147b8e5a262c43e8165018205fcfafc8fd114f",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 7
+    },
+    {
+      "n": 5,
+      "nameHe": "יאיר גולן",
+      "nameEn": "Yair Golan",
+      "listSlot": 1,
+      "displayText": "מי שיקים אחדות עם נתניהו תוקע סכין בגב",
+      "quoteStatus": "exact",
+      "date": "2026-11-22",
+      "rarity": "Common",
+      "sources": [
+        "https://www.dott.co.il/1320476"
+      ],
+      "sourceLabel": "נקודה, 22 בנובמבר 2026",
+      "notes": "גולן נגד ממשלת אחדות עם נתניהו.",
+      "art": {
+        "artKey": "hero-art-nov-05-golan-110ab87b.jpg",
+        "status": "provided",
+        "sha256": "110ab87bc555cd9775b393858b2da6b9293c07252ca0f96c318cbfd2f72b71dd",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 16
+    },
+    {
+      "n": 6,
+      "nameHe": "יאיר גולן",
+      "nameEn": "Yair Golan",
+      "listSlot": 1,
+      "displayText": "אפשר להחליף את נתניהו מחר, למה מחכים?... רדו מהגגות. זה לא הזמן לאולטימטומים",
+      "quoteStatus": "shortened",
+      "date": "2026-11-24",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.israelhayom.co.il/news/politics/article/21918004"
+      ],
+      "sourceLabel": "ישראל היום, 24 בנובמבר 2026",
+      "notes": "גולן לוחץ על בנט וליברמן להחליף את נתניהו מיד.",
+      "art": {
+        "artKey": "hero-art-nov-06-golan-61309793.jpg",
+        "status": "provided",
+        "sha256": "61309793328a5995afce457c8e27b1b66cd32cb0ef52b1ac2fe05d82d9a06825",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 74
+    },
+    {
+      "n": 7,
+      "nameHe": "יאיר גולן",
+      "nameEn": "Yair Golan",
+      "listSlot": 1,
+      "displayText": "הגיע הזמן להקשיב לרצון הבוחר, ולא לרקוד לפי חליל הגזענות של נתניהו",
+      "quoteStatus": "exact",
+      "date": "2026-11-15",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.kikar.co.il/political-news/golan-attacks-yesh-yachad-likud-meetings-netanyahu"
+      ],
+      "sourceLabel": "כיכר השבת, 15 בנובמבר 2026",
+      "notes": "גולן על פגישות ישר! וביחד עם הליכוד.",
+      "art": {
+        "artKey": "hero-art-nov-07-golan-fbf3e2d6.jpg",
+        "status": "provided",
+        "sha256": "fbf3e2d6ba117ec90a3fd7c229253166489d76951ce0de5500a9ec65ea9b466e",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 18
+    },
+    {
+      "n": 8,
+      "nameHe": "אמיר אוחנה",
+      "nameEn": "Amir Ohana",
+      "listSlot": 3,
+      "displayText": "חמאס ארגון טרור, עם או בלי מס שפתיים כחלק ממו\"מ",
+      "quoteStatus": "exact",
+      "date": "2026-11-10",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.ynet.co.il/news/article/bkpkise0mx"
+      ],
+      "sourceLabel": "ynet, 10 בנובמבר 2026",
+      "notes": "יו\"ר הכנסת על הדיווח שעבאס מוכן להכיר בחמאס כארגון טרור במו\"מ.",
+      "art": {
+        "artKey": "hero-art-nov-08-ohana-178738b5.jpg",
+        "status": "provided",
+        "sha256": "178738b58d36285aad8f52647d8eb1aad68f1e76cd20f62a30c21341a3f72044",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 49
+    },
+    {
+      "n": 9,
+      "nameHe": "אמיר אוחנה",
+      "nameEn": "Amir Ohana",
+      "listSlot": 3,
+      "displayText": "הייתה פה תפירת תיקים גסה ומובהקת!",
+      "quoteStatus": "exact",
+      "date": "2026-11-26",
+      "rarity": "Rare",
+      "sources": [
+        "https://gly.co.il/item?id=74632"
+      ],
+      "sourceLabel": "גלי ישראל, 26 בנובמבר 2026",
+      "notes": "ריאיון ברדיו גלי ישראל על משפט נתניהו.",
+      "art": {
+        "artKey": "hero-art-nov-09-ohana-c6853bb5.jpg",
+        "status": "provided",
+        "sha256": "c6853bb5498c31d1fabbcb58657c8ad9e2c53f274724a5a25aabe840ecfedd9d",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 48
+    },
+    {
+      "n": 10,
+      "nameHe": "בועז ביסמוט",
+      "nameEn": "Boaz Bismuth",
+      "partyId": "LIK",
+      "listSlot": 21,
+      "displayText": "פתאום המילה 'השתמטות' התאדתה מהשפה",
+      "quoteStatus": "exact",
+      "date": "2026-11-30",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.kikar.co.il/political-news/bismuth-haredi-draft-law-interview"
+      ],
+      "sourceLabel": "כיכר השבת, 30 בנובמבר 2026",
+      "notes": "ביסמוט בראיון לכיכר השבת במשכן הכנסת, על חוק הגיוס.",
+      "art": {
+        "artKey": "hero-art-nov-10-bismuth-37ce62e5.jpg",
+        "status": "provided",
+        "sha256": "37ce62e5d91d81506ebaa315aebdec44a1f0cfbbfc6656da7f677abdf0d92c98",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 105
+    },
+    {
+      "n": 11,
+      "nameHe": "בועז ביסמוט",
+      "nameEn": "Boaz Bismuth",
+      "partyId": "LIK",
+      "listSlot": 21,
+      "displayText": "את מי שסובבו פה זה את הבוחרים, והבוחרים הם לא סביבון, הבוחרים זה עם ישראל",
+      "quoteStatus": "exact",
+      "date": "2026-11-30",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.kikar.co.il/political-news/bismuth-haredi-draft-law-interview"
+      ],
+      "sourceLabel": "כיכר השבת, 30 בנובמבר 2026",
+      "notes": "ביסמוט למצביעי בנט, ליברמן ואיזנקוט: \"הבטיחו לכם שלא ישבו תחת תמיכתם של תומכי טרור - ושיקרו לכם\".",
+      "art": {
+        "artKey": "hero-art-nov-11-bismuth-afb0302d.jpg",
+        "status": "provided",
+        "sha256": "afb0302d59dcc476be555d3d1ea60f6673ff3ba035e03757f58566c0e9957c77",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 106
+    },
+    {
+      "n": 12,
+      "nameHe": "בצלאל סמוטריץ'",
+      "nameEn": "Bezalel Smotrich",
+      "listSlot": 1,
+      "displayText": "אל תבחרו באחים המוסלמים על פני אחיכם היהודים",
+      "quoteStatus": "exact",
+      "date": "2026-11-30",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.jdn.co.il/news/2775736/"
+      ],
+      "sourceLabel": "JDN, 30 בנובמבר 2026",
+      "notes": "קריאה לחרדים לפני עצרת נגד ממשלת מיעוט.",
+      "art": {
+        "artKey": "hero-art-nov-12-smotrich-66f8252e.jpg",
+        "status": "provided",
+        "sha256": "66f8252e862da96125632eaadcf2eed684198f695d829282dffe47ef63f9137b",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 29
+    },
+    {
+      "n": 13,
+      "nameHe": "בצלאל סמוטריץ'",
+      "nameEn": "Bezalel Smotrich",
+      "listSlot": 1,
+      "displayText": "מתן כהנא בחר לסרב להצעתנו ההוגנת. הוא בחר בערבים על פני היהודים",
+      "quoteStatus": "shortened",
+      "date": "2026-11-16",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.jdn.co.il/news/2766541/"
+      ],
+      "sourceLabel": "JDN, 16 בנובמבר 2026",
+      "notes": "סמוטריץ' על סירובו של מתן כהנא להצטרף.",
+      "art": {
+        "artKey": "hero-art-nov-13-smotrich-ec81f9eb.jpg",
+        "status": "provided",
+        "sha256": "ec81f9ebfdf353c77acb5d0f96cac9f28793c102b2312dec7a343bd564643dab",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 26
+    },
+    {
+      "n": 14,
+      "nameHe": "יאיר לפיד",
+      "nameEn": "Yair Lapid",
+      "listSlot": 2,
+      "displayText": "מדובר בעוד תרגיל עוקץ שקוף של רמאי סדרתי שרימה כל שותף והפר כל הסכם",
+      "quoteStatus": "exact",
+      "date": "2026-11-28",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://13tv.co.il/item/news/politics/phl35-905487855/"
+      ],
+      "sourceLabel": "חדשות 13, 28 בנובמבר 2026",
+      "notes": "לפיד על הודעת נתניהו שהוא מוכן להיות שני ברוטציה בממשלת אחדות בראשות איזנקוט.",
+      "art": {
+        "artKey": "hero-art-nov-14-lapid-086425b0.jpg",
+        "status": "provided",
+        "sha256": "086425b0ae979f666bde12d2a23eda788814dc0174ee0177bfe22df5c9a83c2a",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 67
+    },
+    {
+      "n": 15,
+      "nameHe": "יאיר לפיד",
+      "nameEn": "Yair Lapid",
+      "listSlot": 2,
+      "displayText": "הכי נוח להשתמש במתים שאינם יכולים להתווכח איתך... אילו אבא שלי היה בחיים, היה נותן לו באבי-אביו על החוצפה",
+      "quoteStatus": "shortened",
+      "date": "2026-11-25",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.walla.co.il/news/israel/383963150"
+      ],
+      "sourceLabel": "וואלה, 25 בנובמבר 2026",
+      "notes": "לפיד מגיב לנתניהו שגייס את אביו, טומי לפיד ז\"ל.",
+      "art": {
+        "artKey": "hero-art-nov-15-lapid-1a1d3474.jpg",
+        "status": "provided",
+        "sha256": "1a1d3474462bbbb96da3364f0bd3f52ef03bf3eed4ab18418ed49614efa82f46",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 23
+    },
+    {
+      "n": 16,
+      "nameHe": "יצחק גולדקנופף",
+      "nameEn": "Yitzhak Goldknopf",
+      "listSlot": 2,
+      "displayText": "לומדי התורה נרדפים",
+      "quoteStatus": "shortened",
+      "date": "2026-11-05",
+      "rarity": "Common",
+      "sources": [
+        "https://www.ynet.co.il/news/article/rys38iyagg"
+      ],
+      "sourceLabel": "ynet, 5 בנובמבר 2026",
+      "notes": "גולדקנופף בבית הנשיא, בסבב ההתייעצויות השני להרכבת הממשלה, על מעצרי עריקים חרדים.",
+      "art": {
+        "artKey": "hero-art-nov-16-goldknopf-760c5392.jpg",
+        "status": "provided",
+        "sha256": "760c53924da3fd1e527faa88f9055cf3f48b564621858952521eab7a452392fe",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 37
+    },
+    {
+      "n": 17,
+      "nameHe": "יצחק גולדקנופף",
+      "nameEn": "Yitzhak Goldknopf",
+      "listSlot": 2,
+      "displayText": "בצלאל, הציבור החרדי זוכר היטב את התבטאויותיך נגד לומדי התורה, את הזלזול בגדולי ישראל ואת ההתחייבויות לעולם הישיבות שטרם קוימו",
+      "quoteStatus": "shortened",
+      "date": "2026-11-24",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.walla.co.il/news/politics/383962872"
+      ],
+      "sourceLabel": "וואלה, 24 בנובמבר 2026",
+      "notes": "תגובה לסמוטריץ' שהזהיר את החרדים מחבירה לשמאל.",
+      "art": {
+        "artKey": "hero-art-nov-17-goldknopf-aefca4fa.jpg",
+        "status": "provided",
+        "sha256": "aefca4fa373c776c0c59bd609a6443f4890cf8e0a3cc1b06b6d6863f6d86553c",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 33
+    },
+    {
+      "n": 18,
+      "nameHe": "מנסור עבאס",
+      "nameEn": "Mansour Abbas",
+      "listSlot": 1,
+      "displayText": "חמאס הוא ארגון טרור. זהו, נגמר האירוע",
+      "quoteStatus": "exact",
+      "date": "2026-11-28",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.davar1.co.il/709750"
+      ],
+      "sourceLabel": "דבר, 28 בנובמבר 2026",
+      "notes": "עבאס בראיון לדנה וייס בחדשות 12. אחר כך התברר שטיבי משך את חתימתו מההצעה שהגדירה את חמאס ארגון טרור.",
+      "art": {
+        "artKey": "hero-art-nov-18-abbas-f2df7e39.jpg",
+        "status": "provided",
+        "sha256": "f2df7e39d4ad7604ec7c1af27b535e10c5a80898e35cf8c360e0fd3eb69d402e",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 103
+    },
+    {
+      "n": 19,
+      "nameHe": "מנסור עבאס",
+      "nameEn": "Mansour Abbas",
+      "listSlot": 1,
+      "displayText": "נבלע המון צפרדעים, אבל אנחנו רוצים לראות את התוצר הסופי",
+      "quoteStatus": "exact",
+      "date": "2026-11-28",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.maariv.co.il/news/politics/article-1393178"
+      ],
+      "sourceLabel": "מעריב, 28 בנובמבר 2026",
+      "notes": "עבאס בראיון למעריב על הצטרפות לגוש השינוי. על ליברמן כשר ביטחון: \"אני לא יודע בסופו של דבר אם זו צפרדע או לא\".",
+      "art": {
+        "artKey": "hero-art-nov-19-abbas-26bad4de.jpg",
+        "status": "provided",
+        "sha256": "26bad4de596c25b13586f0abf1fed9290110a7fa85d34ad6328953c76497cc28",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 102
+    },
+    {
+      "n": 20,
+      "nameHe": "נפתלי בנט",
+      "nameEn": "Naftali Bennett",
+      "listSlot": 1,
+      "displayText": "תישא בתוצאות אם תנסה לבזבז זמן",
+      "quoteStatus": "exact",
+      "date": "2026-11-23",
+      "rarity": "Common",
+      "sources": [
+        "https://www.walla.co.il/news/politics/383962768"
+      ],
+      "sourceLabel": "וואלה, 23 בנובמבר 2026",
+      "notes": "בנט לנתניהו על המגעים לממשלה.",
+      "art": {
+        "artKey": "hero-art-nov-20-bennett-9bee74cc.jpg",
+        "status": "provided",
+        "sha256": "9bee74cc126d637853ef1b56b6251faebe929a670bfcedb549311c34785abec1",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 71
+    },
+    {
+      "n": 21,
+      "nameHe": "נפתלי בנט",
+      "nameEn": "Naftali Bennett",
+      "listSlot": 1,
+      "displayText": "מה עם היועצים הקטארים שלך? מה עם חקירת 7 באוקטובר?",
+      "quoteStatus": "exact",
+      "date": "2026-11-10",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.ynet.co.il/news/article/h1jgohxcmx"
+      ],
+      "sourceLabel": "ynet, 10 בנובמבר 2026",
+      "notes": "בנט מתפרץ לנאום נתניהו ביום השבעת הכנסת ה-26.",
+      "art": {
+        "artKey": "hero-art-nov-21-bennett-117791bf.jpg",
+        "status": "provided",
+        "sha256": "117791bf7a40785a3d4845735f947d0ea1da7245e2c57c79cd95c55d83a44c1a",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 21
+    },
+    {
+      "n": 22,
+      "nameHe": "עמיחי אליהו",
+      "nameEn": "Amichai Eliyahu",
+      "listSlot": 4,
+      "displayText": "גוש השינוי - הסינווארים של הכנסת",
+      "quoteStatus": "shortened",
+      "date": "2026-11-16",
+      "rarity": "Common",
+      "sources": [
+        "https://www.israelhayom.co.il/news/politics/article/21866968"
+      ],
+      "sourceLabel": "ישראל היום, 16 בנובמבר 2026",
+      "notes": "ריאיון ב\"קול חי\" על המגעים לממשלת אחדות, 16.11.2026.",
+      "art": {
+        "artKey": "hero-art-nov-22-eliyahu-5096115d.jpg",
+        "status": "provided",
+        "sha256": "5096115d5947c2742e06fcc119cc5016cc70cd54c3f6bb527f700df735ad49ce",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 2
+    },
+    {
+      "n": 23,
+      "nameHe": "עמיחי אליהו",
+      "nameEn": "Amichai Eliyahu",
+      "listSlot": 4,
+      "displayText": "אם אתם לא תשתנו, הילדים שלכם ימותו, וזה לא בגללנו, זה בגללכם... במקום להיות בורים ועמי ארצות רוכבי גמלים, תלמדו מהמוסר היהודי",
+      "quoteStatus": "shortened",
+      "date": "2026-11-24",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.walla.co.il/news/politics/383962810"
+      ],
+      "sourceLabel": "וואלה, 24 בנובמבר 2026",
+      "notes": "נאום במליאה בדיון על הקמת ועדה למיגור הפשיעה בחברה הערבית, 23.11.2026; הח\"כים הערבים צעקו \"גזען\".",
+      "art": {
+        "artKey": "hero-art-nov-23-eliyahu-ce694dbb.jpg",
+        "status": "provided",
+        "sha256": "ce694dbbaaae7cc23efb2a7f8c146868ac2a8540ea7bd221596107604de4a439",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 1
+    },
+    {
+      "n": 24,
+      "nameHe": "אביגדור ליברמן",
+      "nameEn": "Avigdor Liberman",
+      "listSlot": 1,
+      "displayText": "שר הביטחון הוא ליצן גדול, יש לו ניסיון בקרקס",
+      "quoteStatus": "exact",
+      "date": "2026-11-16",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.walla.co.il/news/politics/383961641"
+      ],
+      "sourceLabel": "וואלה, 16 בנובמבר 2026",
+      "notes": "ליברמן על שר הביטחון ישראל כ\"ץ, אחרי מינויו ליו\"ר ועדת החוץ והביטחון.",
+      "art": {
+        "artKey": "hero-art-nov-24-liberman-cc544cfe.jpg",
+        "status": "provided",
+        "sha256": "cc544cfe777c713733af029b54fd43a65e26aa4fad909f92869e77d923676636",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 11
+    },
+    {
+      "n": 25,
+      "nameHe": "אופיר כץ",
+      "nameEn": "Ofir Katz",
+      "partyId": "LIK",
+      "listSlot": 8,
+      "displayText": "אני מבקש, בלי טיסות לחו\"ל בשבועיים-שלושה הקרובים",
+      "quoteStatus": "shortened",
+      "date": "2026-11-23",
+      "rarity": "Common",
+      "sources": [
+        "https://www.i24news.co.il/news/news/politics/likud-meeting-recordings-gush-hashinui-attack-flig"
+      ],
+      "sourceLabel": "i24NEWS, 23 בנובמבר 2026",
+      "notes": "הנחיה של יו\"ר הקואליציה בישיבת סיעת הליכוד, מהקלטה שפורסמה ב-i24NEWS.",
+      "art": {
+        "artKey": "hero-art-nov-25-oferkatz-6cacf58d.jpg",
+        "status": "provided",
+        "sha256": "6cacf58da94df92ba2e4c9972120324274fd371f5eebcc1e929dabd98caf73a0",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 52
+    },
+    {
+      "n": 26,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben-Gvir",
+      "listSlot": 1,
+      "displayText": "אתם ברא, המשפחות שלכם ברא, תומכי טרור ברא",
+      "quoteStatus": "exact",
+      "date": "2026-11-25",
+      "rarity": "Common",
+      "sources": [
+        "https://www.walla.co.il/news/politics/383963109"
+      ],
+      "sourceLabel": "וואלה, 25 בנובמבר 2026",
+      "notes": "קריאה לעבר ח\"כים ערבים במליאה.",
+      "art": {
+        "artKey": "hero-art-nov-26-bengvir-38be5c80.jpg",
+        "status": "provided",
+        "sha256": "38be5c807a3f718d655829d158cd5c57496270f3a99d2b63a843efbbe555a225",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 8
+    },
+    {
+      "n": 27,
+      "nameHe": "אלמוג כהן",
+      "nameEn": "Almog Cohen",
+      "partyId": "LIK",
+      "listSlot": 13,
+      "displayText": "לא תהיה סליחה ולא מחילה... זה סיום הברית",
+      "quoteStatus": "shortened",
+      "date": "2026-11-29",
+      "rarity": "Common",
+      "sources": [
+        "https://www.jdn.co.il/news/2774775/"
+      ],
+      "sourceLabel": "JDN, 29 בנובמבר 2026",
+      "notes": "אלמוג כהן נגד המגעים של החרדים עם גוש השינוי.",
+      "art": {
+        "artKey": "hero-art-nov-27-almogcohen-6fe08d92.jpg",
+        "status": "provided",
+        "sha256": "6fe08d92b6a5ad1a5179a14aeea89b05bce4aae64fa9ecfde32f7980f320cba9",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 46
+    },
+    {
+      "n": 28,
+      "nameHe": "בנימין נתניהו",
+      "nameEn": "Benjamin Netanyahu",
+      "listSlot": 1,
+      "displayText": "אסור שתקום פה ממשלה שתלויה ברע\"מ או ברשימה המשותפת. שתיהן מסכימות שצריך לחסל את מדינת ישראל",
+      "quoteStatus": "shortened",
+      "date": "2026-11-10",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.ynet.co.il/news/article/h1jgohxcmx"
+      ],
+      "sourceLabel": "ynet, 10 בנובמבר 2026",
+      "notes": "רגע: נאום \"האחדות\" של נתניהו באולם שאגאל ביום השבעת הכנסת ה-26 הפך למתקפה על המפלגות הערביות. גולן יצא במחאה, קריב הורחק, בנט התפרץ, בן גביר צעק ושרה נתניהו התערבה. איזנקוט: \"נאום הזוי, מפלג, מלא שנאה\".",
+      "art": {
+        "artKey": "hero-art-nov-28-netanyahu-f44844f9.jpg",
+        "status": "provided",
+        "sha256": "f44844f92cf659a7ca76bab900964b2188410874e912242d5a448c65a47a4c37",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 100
+    },
+    {
+      "n": 29,
+      "nameHe": "חנמאל דורפמן",
+      "nameEn": "Chanamel Dorfman",
+      "partyId": "OTZ",
+      "listSlot": 7,
+      "displayText": "בקיצור, הדוקטור לטרור הוא גם דוקטור לאלימות",
+      "quoteStatus": "exact",
+      "date": "2026-11-23",
+      "rarity": "Common",
+      "sources": [
+        "https://www.c14.co.il/article/1804144"
+      ],
+      "sourceLabel": "ערוץ 14, 23 בנובמבר 2026",
+      "notes": "ציוץ אחרי שטיבי העיף את הטלפון של הקומיקאי גיא הוכמן בכנסת.",
+      "art": {
+        "artKey": "hero-art-nov-29-dorfman-62ca5a4c.jpg",
+        "status": "provided",
+        "sha256": "62ca5a4c498f772ff536ec848b1b6f334fd4e042d1aeecd45cd63564489c14c5",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 87
+    },
+    {
+      "n": 30,
+      "nameHe": "טלי גוטליב",
+      "nameEn": "Tally Gotliv",
+      "listSlot": 2,
+      "displayText": "הפשיעה אצל הערבים ואצל היהודים שונה, כי אנחנו לא רוצחים אנשים סתם",
+      "quoteStatus": "exact",
+      "date": "2026-11-24",
+      "rarity": "Common",
+      "sources": [
+        "https://www.israelhayom.co.il/israelnow/article/21920153"
+      ],
+      "sourceLabel": "ישראל היום, 24 בנובמבר 2026",
+      "notes": "התבטאות בדיון על הפשיעה בחברה הערבית.",
+      "art": {
+        "artKey": "hero-art-nov-30-gotliv-5112c1de.jpg",
+        "status": "provided",
+        "sha256": "5112c1de9b1438fb8ea03f334c63458f2934cbafab27b5c32b9cbb4639dfb7fc",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "f",
+      "pickN": 3
+    },
+    {
+      "n": 31,
+      "nameHe": "יוסף ג'בארין",
+      "nameEn": "Yousef Jabareen",
+      "listSlot": 1,
+      "displayText": "הליכוד היא מכונת הסתה משומנת",
+      "quoteStatus": "exact",
+      "date": "2026-11-23",
+      "rarity": "Common",
+      "sources": [
+        "https://www.walla.co.il/news/politics/383962718"
+      ],
+      "sourceLabel": "וואלה, 23 בנובמבר 2026",
+      "notes": "יו\"ר המשותפת על התבטאות ח\"כ הליכוד גולדשמידט.",
+      "art": {
+        "artKey": "hero-art-nov-31-jabareen-ee6ca6a5.jpg",
+        "status": "provided",
+        "sha256": "ee6ca6a5d37dbc4a2e07054b3effa6ff947048aa14ac35ac3a8b6901bfa6d3fd",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 24
+    },
+    {
+      "n": 32,
+      "nameHe": "יעקב אשר",
+      "nameEn": "Yaakov Asher",
+      "listSlot": 1,
+      "displayText": "אנחנו עם הגב אל הקיר",
+      "quoteStatus": "exact",
+      "date": "2026-11-16",
+      "rarity": "Common",
+      "sources": [
+        "https://hm-news.co.il/668895"
+      ],
+      "sourceLabel": "hm-news, 16 בנובמבר 2026",
+      "notes": "יו\"ר יהדות התורה בראיון ל\"הפטריוטים\", על המגעים עם כל המערכת — כולל השמאל. \"הליכוד סחב אותנו שנה וחצי\".",
+      "art": {
+        "artKey": "hero-art-nov-32-asher-317c77f2.jpg",
+        "status": "provided",
+        "sha256": "317c77f21f94f596a630dbf51226377ea28949c615d27c67ac62be46611fced8",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 101
+    },
+    {
+      "n": 33,
+      "nameHe": "יצחק פינדרוס",
+      "nameEn": "Yitzhak Pindrus",
+      "listSlot": 3,
+      "displayText": "עולם הישיבות חייב להישאר ללא פגע. לא יכולה ליפול ציפורן או שערה משערות ראשו של בחור ישיבה אחד",
+      "quoteStatus": "shortened",
+      "date": "2026-11-24",
+      "rarity": "Common",
+      "sources": [
+        "https://www.kikar.co.il/interviews/yitzhak-pindrus"
+      ],
+      "sourceLabel": "כיכר השבת, 24 בנובמבר 2026",
+      "notes": "ריאיון לכיכר השבת על חוק הגיוס.",
+      "art": {
+        "artKey": "hero-art-nov-33-pindrus-955eecd5.jpg",
+        "status": "provided",
+        "sha256": "955eecd5e4ddb75bd8077b214ca4ba6c3a3fc8740561b5cb0649a4f178558b06",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 35
+    },
+    {
+      "n": 34,
+      "nameHe": "ישראל כ\"ץ",
+      "nameEn": "Israel Katz",
+      "listSlot": 6,
+      "displayText": "לא אאפשר לליברמן להפוך את ועדת החוץ והביטחון לקרקס פוליטי",
+      "quoteStatus": "shortened",
+      "date": "2026-11-16",
+      "rarity": "Common",
+      "sources": [
+        "https://www.c14.co.il/article/1791550"
+      ],
+      "sourceLabel": "ערוץ 14, 16 בנובמבר 2026",
+      "notes": "שר הביטחון על מינוי ליברמן ליו\"ר ועדת החוץ והביטחון הזמנית.",
+      "art": {
+        "artKey": "hero-art-nov-34-katz-0be61c7a.jpg",
+        "status": "provided",
+        "sha256": "0be61c7a2eaf122a08c2ddba608ec5af17315504e0a54d9ca9f0799c85e85248",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 12
+    },
+    {
+      "n": 35,
+      "nameHe": "צביקה מור",
+      "nameEn": "Zvika Mor",
+      "partyId": "RZ",
+      "listSlot": 5,
+      "displayText": "יום של אבל",
+      "quoteStatus": "exact",
+      "date": "2026-11-18",
+      "rarity": "Common",
+      "sources": [
+        "https://www.inn.co.il/news/711140"
+      ],
+      "sourceLabel": "ערוץ 7, 18 בנובמבר 2026",
+      "notes": "רגע: ח\"כ צביקה מור קרע את בגדו מעל דוכן הכנסת במחאה על בחירת מתן כהנא ליו\"ר הכנסת בקולות המפלגות הערביות.",
+      "art": {
+        "artKey": "hero-art-nov-35-mor-ad022632.jpg",
+        "status": "provided",
+        "sha256": "ad022632bb38bb2a0fb8b81ddbcb9b7269968ca01dea3771b8fca82a79f92e2e",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 107
+    },
+    {
+      "n": 36,
+      "nameHe": "שלמה קרעי",
+      "nameEn": "Shlomo Karhi",
+      "partyId": "LIK",
+      "listSlot": 23,
+      "displayText": "החרדים מתנהגים כמו אישה מוכה, איזנקוט ישתמש בהם - ויזרוק אותם",
+      "quoteStatus": "exact",
+      "date": "2026-11-24",
+      "rarity": "Common",
+      "sources": [
+        "https://www.walla.co.il/news/politics/383962890"
+      ],
+      "sourceLabel": "וואלה, 24 בנובמבר 2026",
+      "notes": "קרעי על המגעים של החרדים עם איזנקוט.",
+      "art": {
+        "artKey": "hero-art-nov-36-karhi-8ecb2db9.jpg",
+        "status": "provided",
+        "sha256": "8ecb2db9d6a34a721ff2578dafc8f5194e05290ddaba87b16d61612413bad7b4",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 50
+    },
+    {
+      "n": 37,
+      "nameHe": "שמחה רוטמן",
+      "nameEn": "Simcha Rothman",
+      "listSlot": 4,
+      "displayText": "אני רואה את המערכת טובעת עוד ועוד בשקרים של עצמה",
+      "quoteStatus": "exact",
+      "date": "2026-11-25",
+      "rarity": "Common",
+      "sources": [
+        "https://www.c14.co.il/article/1808884"
+      ],
+      "sourceLabel": "ערוץ 14, 25 בנובמבר 2026",
+      "notes": "ריאיון במשדר מיוחד של חדשות 14 על משפט נתניהו.",
+      "art": {
+        "artKey": "hero-art-nov-37-rothman-5b41b952.jpg",
+        "status": "provided",
+        "sha256": "5b41b9522d812ec75e8596c82a108e82b7caf454bf1e8965083056aa05a38739",
+        "note": "648x988 JPEG q74 (deploy budget; 864px drawing on card-shaped 63:96 paper), Studio2 W49 doodle art, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "pickN": 79
+    }
+  ]
+}

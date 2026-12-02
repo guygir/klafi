@@ -17,7 +17,7 @@ test("heard-you: golden invite line with the player's own link and the real star
 });
 
 test("heard-you: new notes show once for everyone (old '1' flag no longer counts as seen)", () => {
-  assert.match(app, /const HEARD_YOU_NOTES = "invite-1";/);
+  assert.match(app, /const HEARD_YOU_NOTES = "season-2";/);
   assert.match(app, /localStorage\.getItem\(HEARD_YOU_KEY\) === HEARD_YOU_NOTES/);
   assert.match(app, /localStorage\.setItem\(HEARD_YOU_KEY, HEARD_YOU_NOTES\)/);
 });

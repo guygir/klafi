@@ -155,6 +155,8 @@ export function sessionFromHomeRow(row) {
     preparedPulls: extras.preparedPulls || [],
     pendingRankRewards: extras.pendingRankRewards || [],
     pendingTradeNotices: extras.pendingTradeNotices || [],
+    season: extras.season || 1,
+    seasonHistory: Array.isArray(extras.seasonHistory) ? extras.seasonHistory : [],
     favorites: extras.favorites || [],
     publicBinderSlug: extras.publicBinderSlug || null,
     factionId: row.faction_id || null,

@@ -113,7 +113,7 @@ test("set badges: one per pullable release set, named from the release sets, in 
     { id: "party-leaders", total: 2, nameHe: "מנהיגי המפלגות" },
     { id: "set-5", total: 1, nameHe: "רגעים" },
   ]);
-  const expanded = expandAchievementCatalog([{ id: "set-complete", rule: "setComplete", target: 0, tier: "hard" }, { id: "x", rule: "unique", target: 1 }], cards, releaseSets);
+  const expanded = expandAchievementCatalog([{ id: "set-complete", rule: "setComplete", target: 0, tier: "hard" }, { id: "x", rule: "unique", target: 1 }], cards, releaseSets, Date.parse("2026-11-15T12:00:00+02:00"));
   assert.deepEqual(expanded.map(({ id }) => id), ["set-complete:party-leaders", "set-complete:set-5", "x"]);
   assert.equal(expanded[0].target, 2);
   assert.equal(expanded[0].nameHe, "סדרת מנהיגי המפלגות מלאה");

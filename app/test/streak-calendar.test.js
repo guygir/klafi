@@ -13,6 +13,7 @@ import {
   ELECTION_GRID_DATES,
   ELECTION_GRID_END,
   ELECTION_GRID_START,
+  SEASON_3_START_DAY,
   STREAK_STAR_TIERS,
   streakRewardForDay,
   visitStreakExtras,
@@ -136,6 +137,17 @@ test("reward days stay on the ladder without a warehouse hold", () => {
   assert.equal(publicStreakCalendar(session).showPopup, false);
   assert.deepEqual(visitStreakExtras(session).visitDay, "2026-09-26");
   assert.equal(visitStreakExtras(session).visitDates.includes("2026-09-21"), true);
+});
+
+test("1 January 2027 is marked as the Season 3 start on the December and January grids", () => {
+  assert.equal(SEASON_3_START_DAY, "2027-01-01");
+  for (const visitDay of ["2026-12-02", "2027-01-15"]) {
+    const calendar = publicStreakCalendar({ visitStreak: 1, visitDay, visitDates: [visitDay] });
+    const marked = calendar.days.filter((cell) => cell.seasonStart);
+    assert.deepEqual(marked.map((cell) => [cell.date, cell.seasonStart]), [["2027-01-01", 3]]);
+  }
+  const november = publicStreakCalendar({ visitStreak: 1, visitDay: "2026-11-10", visitDates: ["2026-11-10"] });
+  assert.equal(november.days.some((cell) => cell.seasonStart), false);
 });
 
 test("a mid-grid start checks only stored visit dates", () => {
