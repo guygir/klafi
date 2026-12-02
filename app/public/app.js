@@ -4752,7 +4752,18 @@ function printRunFor(card) {
   return isPossibleNumberedCard(card) ? catalogNumberedCopies(card) : 0;
 }
 
-function holderLine(count, numbered = false, card = null) {
+// The holder snapshot is refreshed hourly, so a card the viewer got since then is not in its count yet.
+function viewerHolderCount(card, count) {
+  if (model.showcase || !card) return count;
+  const holds = plainOwnedCount(card) > 0 || binderNumberedCount(card.id) > 0;
+  if (!holds) return count;
+  const acquired = Date.parse(binderAcquiredAtMap()[card.id] || "");
+  const computed = Date.parse(model.cardHolders?.computedAt || "");
+  const counted = count > 0 && (!Number.isFinite(acquired) || !Number.isFinite(computed) || acquired <= computed);
+  return counted ? count : count + 1;
+}
+
+function holderLine(count, numbered = false, card = null, { viewerHolds = false } = {}) {
   if (numbered) {
     const of = printRunFor(card);
     if (of > 0) return `${count}/${of} שחקנים שונים מחזיקים עותק ממוספר`;
@@ -4761,6 +4772,7 @@ function holderLine(count, numbered = false, card = null) {
     return `${count} שחקנים שונים מחזיקים עותק ממוספר`;
   }
   if (count <= 0) return "אף שחקן עדיין לא מחזיק בקלף הזה";
+  if (count === 1 && viewerHolds) return "אף שחקן אחר לא מחזיק קלף זה";
   if (count === 1) return "שחקן אחד מחזיק בקלף הזה";
   return `${count} שחקנים שונים מחזיקים בקלף הזה`;
 }
@@ -4787,6 +4799,7 @@ async function hydrateCardHolders() {
       holders: payload.holders || {},
       numberedHolders: payload.numberedHolders || {},
       numberedPulls: Array.isArray(payload.numberedPulls) ? payload.numberedPulls : [],
+      computedAt: payload.computedAt || null,
     };
     model.cardHoldersReady = true;
     if (model.showcase) renderShowcaseBinder();
@@ -9495,7 +9508,8 @@ function openNumberedPreview(cardId, index, of) {
 function paintDialogHolders(card = model.byId.get(model.dialogCardId)) {
   if (!card) return;
   if (elements.dialogHolders) {
-    elements.dialogHolders.textContent = holderLine(holderCountFor(card, false), false, card);
+    const viewerHolds = !model.showcase && (plainOwnedCount(card) > 0 || binderNumberedCount(card.id) > 0);
+    elements.dialogHolders.textContent = holderLine(viewerHolderCount(card, holderCountFor(card, false)), false, card, { viewerHolds });
     elements.dialogHolders.hidden = !model.cardHoldersReady;
   }
   if (elements.dialogNumberedPulls) {
