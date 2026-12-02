@@ -1743,7 +1743,7 @@ body:has(#app[data-theme="pack-v2"]) {
   place-items: center;
   color: #f7f2e8;
   font-family: "Noto Serif Hebrew", serif;
-  font-size: clamp(8px, 5.6cqw, 20px);
+  font-size: max(8px, 5.6cqw);
   font-weight: 600;
   line-height: 1.12;
 }
@@ -1834,3 +1834,138 @@ body:has(#app[data-theme="pack-v2"]) {
 /* Numbered badge: first in DOM order (the overflow trims from the end, so it is never hidden),
    and drawn at the visual left end of the medal row (the row lays out left to right). */
 .binder-badge-medals .badge-medallion.is-pinned { order: -1; }
+
+/* Paper-art sets (doodles on cream paper): the art fades into the same paper and the text is ink.
+   White text on a black fade disappears into the white paper of the drawing. */
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-image-zone {
+  background: #faf7f0;
+}
+
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-image-zone .card-art {
+  filter: none;
+}
+
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-image-zone::after {
+  background: linear-gradient(
+    180deg,
+    rgba(250, 247, 240, 0) 0%,
+    rgba(250, 247, 240, 0) 60%,
+    rgba(250, 247, 240, 0.4) 68%,
+    rgba(250, 247, 240, 0.88) 78%,
+    #faf7f0 85%
+  );
+}
+
+/* The cream halo is wider than the text boxes: clipping it leaves a hard rectangle on the art. */
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-face.front .card-name-zone,
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-party-zone {
+  overflow: visible;
+}
+
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-face.front .card-name-zone {
+  color: #1f2421;
+  text-shadow: 0 0 2px #faf7f0, 0 0 6px #faf7f0, 0 0 12px rgba(250, 247, 240, 0.9), 0 0 22px rgba(250, 247, 240, 0.7);
+}
+
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-party-zone {
+  color: rgba(31, 36, 33, 0.8);
+  text-shadow: 0 0 3px #faf7f0, 0 0 8px rgba(250, 247, 240, 0.9);
+}
+
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-rarity-zone {
+  color: #8a6a1f;
+}
+
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-quote-zone {
+  color: #1f2421;
+  border-top: max(1px, 0.3cqw) solid rgba(31, 36, 33, 0.16);
+}
+
+/* Scrollbars: a slim seal-green pill on a faint paper track, gold on hover.
+   Chrome/Firefox use scrollbar-color; Safari only reads the ::-webkit-scrollbar parts. */
+:root {
+  scrollbar-color: color-mix(in srgb, var(--pack-seal, #175b56) 55%, transparent) color-mix(in srgb, var(--pack-paper-deep, #d8cbb5) 45%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pack-paper-deep, #d8cbb5) 45%, transparent);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pack-seal, #175b56) 55%, transparent) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--pack-gold, #b38d3f) padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.contained-tabs.collector-seasons,
+#app[data-density="airy-v2"] .contained-tabs.collector-seasons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4px 0 10px;
+}
+
+/* Header season pill: sits in the gap between the brand icons and the player name. */
+.season-badge {
+  position: relative;
+  flex: 0 0 auto;
+  margin-inline: auto;
+  overflow: hidden;
+  padding: 3px 12px 4px;
+  border: 1px solid var(--pack-gold, #b38d3f);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pack-paper, #f5efe3) 88%, var(--pack-gold, #b38d3f));
+  color: var(--pack-seal, #175b56);
+  cursor: pointer;
+  font: 700 12px/1.2 "IBM Plex Sans Hebrew", sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  animation: season-badge-glow 2.6s ease-in-out infinite;
+}
+
+.season-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 244, 214, 0.85) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat;
+  animation: season-badge-shine 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* The meta block normally grows to fill the row; with the pill shown it shrinks so the pill centers in the gap. */
+.season-badge:not([hidden]) + .masthead-meta { flex: 0 1 auto; }
+
+.season-badge:hover { border-color: var(--pack-seal, #175b56); }
+.season-badge:focus-visible { outline: 2px solid var(--pack-seal, #175b56); outline-offset: 2px; }
+
+@keyframes season-badge-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pack-gold, #b38d3f) 45%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--pack-gold, #b38d3f) 0%, transparent), 0 0 12px color-mix(in srgb, var(--pack-gold, #b38d3f) 40%, transparent); }
+}
+
+@keyframes season-badge-shine {
+  0%, 35% { background-position: -150% 0; }
+  70%, 100% { background-position: 250% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-badge,
+  .season-badge::after { animation: none; }
+}
+
+@media (max-width: 340px) {
+  .season-badge { display: none; }
+}

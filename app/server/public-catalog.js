@@ -198,6 +198,21 @@ const MOMENT_SETS = Object.freeze({
     why: "Selected for Set 8 (צדיקים) from the accepted quote pool.",
     rationale: "Set 8 quote with supplied art.",
   },
+  "set-9": {
+    idPrefix: "SET9",
+    letters: "נוב",
+    nameHe: "נובמבר",
+    nameEn: "November",
+    releaseSetId: "set-9",
+    releaseOrder: 15,
+    binderGroup: "set-9",
+    sourceIdPrefix: "set9",
+    indexField: "set9Index",
+    fallbackSet: "LIK",
+    unplacedLine: true,
+    why: "Selected for the November set (Season 2) from the W49 news review.",
+    rationale: "November quote with Studio2 doodle art.",
+  },
 });
 
 export function runtimeMomentCard(candidate, extras = {}, setId = "set-5") {
@@ -303,12 +318,17 @@ export function runtimeSet8Card(candidate, extras = {}) {
   return runtimeMomentCard(candidate, extras, "set-8");
 }
 
-export function catalogExtrasFromStudio(studio, set5, set6, set7, set8) {
+export function runtimeSet9Card(candidate, extras = {}) {
+  return runtimeMomentCard(candidate, extras, "set-9");
+}
+
+export function catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9) {
   return {
     set5: set5 || { candidates: [] },
     set6: set6 || { candidates: [] },
     set7: set7 || { candidates: [] },
     set8: set8 || { candidates: [] },
+    set9: set9 || { candidates: [] },
     parties: studio?.parties || [],
     members: studio?.members || [],
     criticalBloc: studio?.editorialPolicy?.criticalBloc || [],
@@ -347,6 +367,7 @@ export function expandPublicCatalog(cards, specials = { sets: [], cards: [] }, e
   const set6Cards = (extras.set6?.candidates || []).map((candidate) => runtimeSet6Card(candidate, extras));
   const set7Cards = (extras.set7?.candidates || []).map((candidate) => runtimeSet7Card(candidate, extras));
   const set8Cards = (extras.set8?.candidates || []).map((candidate) => runtimeSet8Card(candidate, extras));
+  const set9Cards = (extras.set9?.candidates || []).map((candidate) => runtimeSet9Card(candidate, extras));
   const expanded = [
     ...cards,
     ...(specials.cards || []).map((card) => runtimeSpecialCard(card, specials)),
@@ -354,6 +375,7 @@ export function expandPublicCatalog(cards, specials = { sets: [], cards: [] }, e
     ...set6Cards,
     ...set7Cards,
     ...set8Cards,
+    ...set9Cards,
   ];
   return attachMembershipNotes(expanded, extras.members || []);
 }

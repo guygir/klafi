@@ -1,3 +1,5 @@
+import { currentSeasonId } from "../public/seasons.js";
+import { seasonRankLevel } from "./session-season.js";
 import pg from "pg";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
@@ -18,7 +20,7 @@ import {
   takePlainInstanceForCard,
 } from "./numbered.js";
 import { emptyTodayPulse, jerusalemDayRange } from "../public/today-pulse.js";
-import { numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
+import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
 import { raceTargetForSavedFaction, visibleDailyRaceLeaders } from "./daily-race.js";
 import {
   LEAGUE_MAX,
@@ -125,6 +127,8 @@ function extrasFromSession(session) {
     claimedRankRewards: session.claimedRankRewards || [],
     pendingRankRewards: session.pendingRankRewards || [],
     pendingTradeNotices: session.pendingTradeNotices || [],
+    ...(session.season ? { season: session.season } : {}),
+    ...(Array.isArray(session.seasonHistory) && session.seasonHistory.length ? { seasonHistory: session.seasonHistory } : {}),
     currentQuiz: session.currentQuiz || null,
     loginDay: session.loginDay || null,
     loginStreak: session.loginStreak || 0,
@@ -568,6 +572,8 @@ export class PostgresStore {
       claimedRankRewards: extras.claimedRankRewards || [],
       pendingRankRewards: extras.pendingRankRewards || [],
       pendingTradeNotices: extras.pendingTradeNotices || [],
+      ...(extras.season ? { season: extras.season } : {}),
+      ...(Array.isArray(extras.seasonHistory) ? { seasonHistory: extras.seasonHistory } : {}),
       quizWonDay: row.quiz_won_day,
       currentQuiz: extras.currentQuiz || null,
       loginDay: extras.loginDay || null,
@@ -1438,7 +1444,7 @@ export class PostgresStore {
     const [sessions, numbered] = await Promise.all([
       this.pool.query(
         `SELECT s.token, s.display_name, s.idle_pull_count, s.pack_count,
-                s.avatar_id, s.faction_id, s.highest_rank,
+                s.avatar_id, s.faction_id, s.highest_rank, COALESCE((s.extras->>'season')::integer, 1) AS season,
                 COALESCE((s.extras->>'loginStreak')::integer, 0) AS login_streak,
                 COALESCE((s.extras->>'visitStreak')::integer, 0) AS visit_streak,
                 s.extras->>'publicBinderSlug' AS binder_slug,
@@ -1460,7 +1466,7 @@ export class PostgresStore {
       bag[row.card_id] = row.copies;
       numberedByToken.set(row.session_token, bag);
     }
-    const allCollectors = sessions.rows
+    const entries = sessions.rows
       .map((row) => {
         const inventory = row.inventory || {};
         return {
@@ -1474,13 +1480,19 @@ export class PostgresStore {
           factionId: row.faction_id || null,
           loginStreak: row.login_streak || 0,
           visitStreak: row.visit_streak || 0,
-          rankLevel: row.highest_rank || 1,
+          rankLevel: seasonRankLevel(row.highest_rank, row.season, currentSeasonId()),
           binderSlug: row.binder_slug || null,
         };
-      })
+      });
+    const allCollectors = [...entries]
       .sort((a, b) => b.stars - a.stars || b.ownedUnique - a.ownedUnique || b.packs - a.packs)
       .map((entry, index) => ({ ...entry, rank: index + 1 }));
     const { collectors, collectorCount, yourCollectorRank } = takeCollectorBoard(allCollectors);
+    const collectorsBySeason = collectorBoardsBySeason(sessions.rows.map((row, index) => ({
+      entry: entries[index],
+      inventory: row.inventory || {},
+      numbered: numberedByToken.get(row.token) || {},
+    })), cardsById, now);
     const numberedBoard = takeNumberedBoard(allCollectors);
     const factions = factionStandingsFromCollectors(allCollectors);
 
@@ -1496,7 +1508,7 @@ export class PostgresStore {
     // No saved party: no board, and no scan.
     const packRows = targetPartyId ? await this.pool.query(
       `SELECT i.session_token, s.display_name, i.card_id, i.acquired_by,
-              s.avatar_id, s.faction_id, s.highest_rank,
+              s.avatar_id, s.faction_id, s.highest_rank, COALESCE((s.extras->>'season')::integer, 1) AS season,
               COALESCE((s.extras->>'loginStreak')::integer, 0) AS login_streak,
               COALESCE((s.extras->>'visitStreak')::integer, 0) AS visit_streak,
               s.extras->>'publicBinderSlug' AS binder_slug
@@ -1516,7 +1528,7 @@ export class PostgresStore {
         factionId: row.faction_id || null,
         loginStreak: row.login_streak || 0,
         visitStreak: row.visit_streak || 0,
-        rankLevel: row.highest_rank || 1,
+        rankLevel: seasonRankLevel(row.highest_rank, row.season, currentSeasonId()),
         binderSlug: row.binder_slug || null,
         cards: 0,
       };
@@ -1535,7 +1547,7 @@ export class PostgresStore {
         factionId: current?.faction_id || null,
         loginStreak: current?.login_streak || 0,
         visitStreak: current?.visit_streak || 0,
-        rankLevel: current?.highest_rank || 1,
+        rankLevel: seasonRankLevel(current?.highest_rank, current?.season, currentSeasonId()),
         binderSlug: current?.binder_slug || null,
         cards: 0,
       });
@@ -1549,6 +1561,7 @@ export class PostgresStore {
       collectors,
       collectorCount,
       yourCollectorRank,
+      collectorsBySeason,
       ...numberedBoard,
       factions,
       dailyChallenge: { day, targetPartyId, targetPartyNameHe, leaders: dailyParty },
@@ -1756,7 +1769,7 @@ export class PostgresStore {
     if (!memberTokens.length) return [];
     const [result, numbered] = await Promise.all([
       this.pool.query(
-        `SELECT s.token, s.display_name, s.avatar_id, s.faction_id, s.highest_rank,
+        `SELECT s.token, s.display_name, s.avatar_id, s.faction_id, s.highest_rank, COALESCE((s.extras->>'season')::integer, 1) AS season,
                 COALESCE((s.extras->>'loginStreak')::integer, 0) AS login_streak,
                 COALESCE((s.extras->>'visitStreak')::integer, 0) AS visit_streak,
                 s.extras->>'publicBinderSlug' AS binder_slug,
@@ -1795,7 +1808,7 @@ export class PostgresStore {
         factionId: row?.faction_id || null,
         loginStreak: row?.login_streak || 0,
         visitStreak: row?.visit_streak || 0,
-        rankLevel: row?.highest_rank || 1,
+        rankLevel: seasonRankLevel(row?.highest_rank, row?.season, currentSeasonId()),
         binderSlug: row?.binder_slug || null,
         ...leagueMemberScore(session, cardsById),
       };

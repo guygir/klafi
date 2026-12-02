@@ -18,12 +18,12 @@
   <meta property="og:image" content="https://klafi.vercel.app/design-assets/hero-art-kalpi.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <title>קְלָפִי · KLAFI</title>
-  <script src="/boot-warmup.js?v=catalog-reload-153"></script>
+  <script src="/boot-warmup.js?v=season-2-set-9"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&family=Noto+Serif+Hebrew:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=trades-want-all-tick" />
-  <link rel="stylesheet" href="/theme-pack-v2.css?v=numbered-pin-156" />
+  <link rel="stylesheet" href="/styles.css?v=season-2" />
+  <link rel="stylesheet" href="/theme-pack-v2.css?v=season-2-badge-mid" />
   <link rel="stylesheet" href="/walkout-sunburst.css?v=card-surface-157" />
   <link rel="stylesheet" href="/packrip.css?v=card-surface-157" />
 </head>
@@ -106,6 +106,7 @@
           })();
         </script>
       </div>
+      <button id="season-badge" class="season-badge" type="button" aria-haspopup="dialog" hidden></button>
       <div class="masthead-meta">
         <button id="player-name" class="player-name" type="button" aria-haspopup="dialog">
           <span id="player-name-label">השם שלי</span>
@@ -434,6 +435,7 @@
           </article>
           <article id="community-panel-collectors" class="work-card leaderboard-desk" role="tabpanel" aria-labelledby="community-tab-collectors" tabindex="0">
             <p class="work-kicker">טבלת האספנים</p>
+            <div id="collector-seasons" class="contained-tabs collector-seasons" role="tablist" aria-label="טבלה לפי עונה" hidden></div>
             <p id="collector-rank" class="work-note" hidden></p>
             <div id="collector-board" class="leaderboard-list"></div>
           </article>
@@ -779,6 +781,7 @@
     <p class="eyebrow">שינויים אחרונים <span id="heard-you-version" class="today-faction-hint"></span></p>
     <h2 id="heard-you-title">ביקשתם? קיבלתם!</h2>
     <ul class="heard-you-list">
+      <li class="heard-you-season"><strong>עונה 2 התחילה!</strong> סט נובמבר עלה, והחבילות נשלפות ממנו בלבד. בכל עונה הרמה מתחילה מחדש מרמה 1 — לכן הרמה שלכם התאפסה. הקלפים, ההישגים והאווטארים מעונה 1 נשמרים באלבום, והרמה שסיימתם בה מופיעה בבחירת העונה.</li>
       <li>ניתן להקטין ולהגדיל את האלבום ע״י צביטה של המסך או גלילה בעכבר האמצעי.</li>
       <li>ניתן לקפל תפריטים כדי שיהיה יותר מקום במסך לראות את הקלפים.</li>
       <li>הסתברויות שליפת הקלפים הותאמו יותר טוב לכוכבים.</li>
@@ -1012,6 +1015,6 @@
       <button id="share-sheet-save" class="secondary-action" type="button">שמירת תמונה</button>
     </div>
   </dialog>
-  <script type="module" src="/app.js?v=trades-want-all-tick"></script>
+  <script type="module" src="/app.js?v=season-2-badge"></script>
 </body>
 </html>

@@ -5,9 +5,12 @@ import { publicTradeNotices } from "./trade-notices.js";
 import { publicStreakCalendar } from "./streak-calendar.js";
 import { referralStarGate } from "./referral.js";
 import { heldNumberedCopies, progressionUnique, regularInventory } from "./numbered.js";
+import { currentSeasonId, publicSeasons } from "../public/seasons.js";
+import { bestLevelEver, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 
 export function slimPublicState(session, shell, now = Date.now(), { electionPreview = false } = {}) {
-  const idleIds = new Set(shell.idleCardIds || []);
+  const season = currentSeasonId(now);
+  const idleIds = new Set(shell.seasonIdleCardIds?.[season] || shell.idleCardIds || []);
   const inventory = session.inventory || {};
   // Numbered copies are not regular copies (level progress, unique counts).
   const regular = regularInventory(inventory, session.numberedByCard || {});
@@ -17,13 +20,14 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
   const idleTotal = idleIds.size || shell.totals?.idleEligible || 1;
   const thresholds = levelThresholds(idleTotal, totalLevels, shell.gameConfig?.progression?.thresholdOverrides);
   const computedLevel = thresholds.reduce((result, threshold, index) => unique >= threshold ? index + 1 : result, 1);
-  const level = Math.max(computedLevel, Math.min(ranks.length, session.highestRank || 1));
+  const level = Math.max(computedLevel, Math.min(ranks.length, seasonHighestRank(session, season)));
+  const avatarLevel = bestLevelEver(session, level);
   const capped = Math.min(level, totalLevels);
   const start = thresholds[capped - 1] ?? 0;
   const target = level < totalLevels ? thresholds[level] : thresholds[totalLevels - 1];
   const avatars = (shell.gameConfig?.avatars || []).map((avatar) => ({
     ...avatar,
-    unlocked: level >= (avatar.unlockLevel || 1),
+    unlocked: avatarLevel >= (avatar.unlockLevel || 1),
     selected: session.avatarId === avatar.id,
   }));
   return {
@@ -44,7 +48,8 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
     nextIdleAt: session.nextIdleAt,
     idlePullCount: session.idlePullCount ?? 0,
     packAvailable: Boolean((session.unseenPulls || []).length),
-    highestRank: session.highestRank || 1,
+    highestRank: seasonHighestRank(session, season),
+    season: { ...publicSeasons(now), history: seasonHistoryOf(session) },
     loginStreak: session.loginStreak || 0,
     visitStreak: session.visitStreak || 0,
     streakCalendar: publicStreakCalendar(session, { electionPreview }),

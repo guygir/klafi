@@ -16,7 +16,7 @@ const publicDir = path.resolve(here, "../public");
 const projectRoot = path.resolve(here, "../..");
 
 async function loadCatalogSources() {
-  const [cards, specials, studio, set5, set6, set7, set8] = await Promise.all([
+  const [cards, specials, studio, set5, set6, set7, set8, set9] = await Promise.all([
     readFile(path.resolve(here, "../data/cards.json"), "utf8").then(JSON.parse),
     readFile(path.resolve(here, "../data/specials-content.json"), "utf8").then(JSON.parse),
     readFile(path.resolve(here, "../data/studio-content.json"), "utf8").then(JSON.parse),
@@ -24,8 +24,9 @@ async function loadCatalogSources() {
     readFile(path.join(projectRoot, "docs/intake/research/set6-wip-pool.json"), "utf8").then(JSON.parse),
     readFile(path.join(projectRoot, "docs/intake/research/set7-wip-pool.json"), "utf8").then(JSON.parse),
     readFile(path.join(projectRoot, "docs/intake/research/set8-wip-pool.json"), "utf8").then(JSON.parse),
+    readFile(path.join(projectRoot, "docs/intake/research/set9-wip-pool.json"), "utf8").then(JSON.parse),
   ]);
-  return { cards, specials, studio, set5, set6, set7, set8, extras: catalogExtrasFromStudio(studio, set5, set6, set7, set8) };
+  return { cards, specials, studio, set5, set6, set7, set8, set9, extras: catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9) };
 }
 
 test("static catalog.json matches the public card expansion", async () => {

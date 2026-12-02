@@ -48,6 +48,7 @@ import {
 import { destroyPackRip, mountPackRip, packRipMarkup, preloadPackRipAssets, schedulePackRipPrefetch } from "./packrip.js";
 import { createSfx, revealClipForStage, sfxRarityKey } from "./sfx.js";
 import { normalizeNumberedCopiesByRarity, numberedCopiesFor } from "./numbered-copies.js";
+import { seasonNameHe, seasonOfSet } from "./seasons.js";
 const SESSION_KEY = "kalpi-alpha-session";
 const HIDDEN_TRADES_KEY = "klafi:hidden-trades";
 const STUDIO_KEY = "kalpi-studio-secret";
@@ -65,8 +66,10 @@ const EVENT_PREDICTION_STALE_MS = 60_000;
 const PENDING_IDLE_SEEN_KEY = "kalpi-pending-idle-seen";
 const PENDING_REPORTS_KEY = "kalpi-pending-reports";
 const PENDING_MUTATIONS_KEY = "kalpi-pending-mutations";
-const STATIC_DATA_VERSION = "visible-sets-8-promo-02";
-const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8"];
+/** Sets drawn as ink doodles on cream paper: the card fades into paper with ink text. */
+const PAPER_ART_SET_IDS = new Set(["set-9"]);
+const STATIC_DATA_VERSION = "visible-sets-9-season-2-quotes";
+const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8", "set-9"];
 const TRADE_BOARD_PAGE_SIZE = 3;
 const WALKOUT_STAGES = ["blank", "quote", "party", "identity", "portrait"];
 
@@ -129,6 +132,8 @@ const model = {
   previewMode: false,
   binderFilter: "ALL",
   binderParty: "",
+  binderSeason: null,
+  collectorSeason: null,
   binderOwnedOnly: false,
   binderMissingOnly: false,
   binderPage: 0,
@@ -207,6 +212,7 @@ const elements = {
   soundToggle: document.querySelector("#sound-toggle"),
   leafToggle: document.querySelector("#leaf-toggle"),
   openHeardYou: document.querySelector("#open-heard-you"),
+  seasonBadge: document.querySelector("#season-badge"),
   heardYouDialog: document.querySelector("#heard-you-dialog"),
   closeHeardYou: document.querySelector("#close-heard-you"),
   heardYouOk: document.querySelector("#heard-you-ok"),
@@ -3374,8 +3380,15 @@ function dismissLevelDialog() {
 function renderProgression({ announce = false } = {}) {
   const progression = model.serverState?.progression;
   if (!progression) return;
-  elements.levelNumber.textContent = `רמה ${progression.level}/${progression.totalLevels}`;
-  elements.levelNumber.setAttribute("aria-label", `רמה ${progression.level} מתוך ${progression.totalLevels} שפתוחות כרגע`);
+  const { current: season, seasons } = seasonInfo();
+  const seasonLabel = seasons.length > 1 ? `${seasonNameHe(season)} · ` : "";
+  elements.levelNumber.textContent = `${seasonLabel}רמה ${progression.level}/${progression.totalLevels}`;
+  elements.levelNumber.setAttribute("aria-label", `${seasonLabel}רמה ${progression.level} מתוך ${progression.totalLevels} שפתוחות כרגע`);
+  if (elements.seasonBadge) {
+    elements.seasonBadge.hidden = seasons.length < 2;
+    elements.seasonBadge.textContent = seasonNameHe(season);
+    elements.seasonBadge.setAttribute("aria-label", `${seasonNameHe(season)} · מה חדש`);
+  }
   const streak = Number(model.serverState?.visitStreak) || 0;
   const showStreak = streak >= 3;
   // The today avatar flame is the door to the rewards calendar, so it returns from the first visit day.
@@ -4276,14 +4289,53 @@ const FILTER_SET_SHORT = {
   "set-6": "ליכודיאדה",
   "set-7": "העצמה נשית",
   "set-8": "צדיקים",
+  "set-9": "נובמבר",
   "decisions": "החלטות",
   "records": "הישגים",
 };
 
+/** Current season and the seasons that have started, from the server state (shell config before it lands). */
+function seasonInfo() {
+  const info = model.serverState?.season || model.gameConfig?.seasons || {};
+  const seasons = Array.isArray(info.seasons) && info.seasons.length ? info.seasons : [{ id: 1, nameHe: seasonNameHe(1) }];
+  const current = Number(info.current) || seasons.at(-1).id;
+  return { current, seasons, history: Array.isArray(info.history) ? info.history : [] };
+}
+
+/** The season the binder shows: the current one unless the player picked an older album. */
+function binderSeasonId() {
+  const { current, seasons } = seasonInfo();
+  const picked = Number(model.binderSeason) || current;
+  return seasons.some(({ id }) => id === picked) ? picked : current;
+}
+
+function binderSeasonPicker() {
+  const { seasons } = seasonInfo();
+  if (seasons.length < 2) return "";
+  const active = binderSeasonId();
+  return `<label class="filter-party filter-season-pick${active !== seasonInfo().current ? " active" : ""}">
+      <span class="filter-sort-label">עונה</span>
+      <select data-binder-season aria-label="בחירת עונה">
+        ${[...seasons].reverse().map(({ id, nameHe }) => `<option value="${id}"${id === active ? " selected" : ""}>${escapeHtml(nameHe || seasonNameHe(id))}</option>`).join("")}
+      </select>
+    </label>`;
+}
+
+/** Album line suffix: which season, and the level an older season ended on. */
+function binderSeasonNote() {
+  const { seasons, current, history } = seasonInfo();
+  if (seasons.length < 2) return "";
+  const season = binderSeasonId();
+  const ended = season !== current ? history.find((entry) => Number(entry.season) === season) : null;
+  return ` · ${seasonNameHe(season)}${ended ? ` · סיימתם ברמה ${ended.level}` : ""}`;
+}
+
 function openBinderReleaseIds() {
   const catalog = model.catalog || [];
   const hidden = new Set(["decisions", "records"]);
-  return binderOpenReleaseIds(model.gameConfig?.releaseSets, catalog, LIVE_RELEASE_SET_IDS, hidden);
+  const season = binderSeasonId();
+  return binderOpenReleaseIds(model.gameConfig?.releaseSets, catalog, LIVE_RELEASE_SET_IDS, hidden)
+    .filter((id) => seasonOfSet(id) === season);
 }
 
 function filterSetChip(set, label, count, active) {
@@ -4505,7 +4557,7 @@ function stampForCard(card) {
 
 function catalogNumberedSets() {
   const configured = model.gameConfig?.progression?.numberedSets;
-  return Array.isArray(configured) && configured.length ? configured : ["set-5", "set-7", "set-8"];
+  return Array.isArray(configured) && configured.length ? configured : ["set-5", "set-7", "set-8", "set-9"];
 }
 
 function catalogNumberedCopies(card) {
@@ -4640,6 +4692,7 @@ function renderShowcaseBinder() {
   }
   if (elements.showcaseFilters) {
     elements.showcaseFilters.innerHTML = [
+      binderSeasonPicker(),
       `<label class="filter-party${model.binderParty ? " active" : ""}">
         <span>מפלגה</span>
         <select data-showcase-party aria-label="סינון לפי מפלגה">
@@ -4739,7 +4792,7 @@ function cardMarkup(card, instance = {}, { reveal = false, progressiveStage = nu
   const lastCopyWarning = tradeCopies && warnLastCopy && copies === 1;
   const frame = cardDisplayFrame(card);
   return `
-    <article class="kalpi-card ${presentation.finishClass} ${progressive} ${reveal ? "reveal" : ""}" data-card-surface="${escapeHtml(surface)}" data-card-frame="${escapeHtml(frame)}" style="--pip:${presentation.pip}" aria-label="קלף ${escapeHtml(presentation.title)}${instance.numberedIndex ? `. ממוספר ${instance.numberedIndex} מתוך ${instance.numberedOf}` : ""}${presentation.trustLabel ? `. ${escapeHtml(presentation.trustLabel)}` : ""}">
+    <article class="kalpi-card ${presentation.finishClass} ${progressive} ${reveal ? "reveal" : ""}" data-card-surface="${escapeHtml(surface)}" data-card-frame="${escapeHtml(frame)}"${PAPER_ART_SET_IDS.has(card?.releaseSetId) ? ' data-card-art="paper"' : ""} style="--pip:${presentation.pip}" aria-label="קלף ${escapeHtml(presentation.title)}${instance.numberedIndex ? `. ממוספר ${instance.numberedIndex} מתוך ${instance.numberedOf}` : ""}${presentation.trustLabel ? `. ${escapeHtml(presentation.trustLabel)}` : ""}">
       <section class="card-face front">
         <span class="card-pip" aria-hidden="true"></span>
         <div class="card-image-zone">
@@ -5820,7 +5873,7 @@ function renderBinder() {
   }
   elements.binderPercent.textContent = `${percent}%`;
   elements.binderPercent.title = binderProgressCopy(owned, total);
-  elements.binderCount.textContent = binderProgressCopy(owned, total);
+  elements.binderCount.textContent = `${binderProgressCopy(owned, total)}${binderSeasonNote()}`;
   setEmptyNote(
     elements.binderEmpty,
     waitingOwnership ? "טוענים את האוסף…" : "פתחו קלף כדי להתחיל.",
@@ -5894,6 +5947,7 @@ function renderBinder() {
         ${partyOptions.map(([id, name]) => `<option value="${escapeHtml(id)}"${model.binderParty === id ? " selected" : ""}>${escapeHtml(name)}</option>`).join("")}
       </select>
     </label>`,
+    binderSeasonPicker(),
     `<label class="filter-party filter-set-pick${model.binderFilter !== "ALL" ? " active" : ""}">
       <span class="filter-sort-label">סדרה</span>
       <select data-binder-set aria-label="סינון לפי סדרה">
@@ -6025,7 +6079,13 @@ function badgeCountOf(badge) {
   return badge?.earned && badge.id === "numbered-first" ? Math.max(1, Math.round(Number(badge.count) || 1)) : 0;
 }
 
-function badgeArtwork(id, { tier = "simple", earned = true, sheen = false, secret = false, count = 0 } = {}) {
+/** A later-season copy of a badge (`rank-three:s2`) shares the base badge's copy and icon. */
+function seasonBaseBadgeId(id) {
+  return String(id || "").replace(/:s\d+$/, "");
+}
+
+function badgeArtwork(rawId, { tier = "simple", earned = true, sheen = false, secret = false, count = 0 } = {}) {
+  const id = seasonBaseBadgeId(rawId);
   const shown = !secret && count > 0 ? String(Math.min(999, count)) : "";
   if (shown) {
     const size = shown.length > 2 ? 9 : shown.length > 1 ? 12 : 15;
@@ -6289,7 +6349,7 @@ function hebrewBadge(badge) {
     const short = FILTER_SET_SHORT[badge.setId];
     return { name: short ? `סדרת ${short} מלאה` : badge.name, description: badge.description };
   }
-  const copy = BADGE_COPY[badge.id];
+  const copy = BADGE_COPY[badge.id] || BADGE_COPY[seasonBaseBadgeId(badge.id)];
   return { name: copy?.[0] || badge.name, description: copy?.[1] || badge.description };
 }
 
@@ -6457,7 +6517,8 @@ function achievementList() {
   const server = model.serverState.achievements.filter((badge) => !isHeartedAchievement(badge));
   return server.map((badge) => {
     const fallback = local.find((item) => item.id === badge.id);
-    if (badge.earned || !fallback?.earned) return badge;
+    // A season badge counts that season only; local measures read the whole collection.
+    if (badge.earned || badge.season || !fallback?.earned) return badge;
     return { ...badge, earned: true, progress: badge.target };
   });
 }
@@ -6498,9 +6559,12 @@ function renderAchievements() {
       </button>`;
     }).join("");
   }
+  const { current: season, seasons } = seasonInfo();
+  const pastSeason = (badge) => Number(badge.season) > 0 && Number(badge.season) !== season;
   elements.achievementGrid.innerHTML = badges
     .filter((badge) => achievementTier(badge) === model.achievementTier)
-    .sort((left, right) => Number(Boolean(left.hidden)) - Number(Boolean(right.hidden)))
+    .sort((left, right) => Number(pastSeason(left)) - Number(pastSeason(right))
+      || Number(Boolean(left.hidden)) - Number(Boolean(right.hidden)))
     .map((badge) => {
     const secret = Boolean(badge.hidden) && !badge.earned;
     const copy = secret ? { name: "?", description: "שחקו עוד כדי לגלות..." } : hebrewBadge(badge);
@@ -6513,6 +6577,7 @@ function renderAchievements() {
       <span class="achievement-seal" aria-hidden="true">${badgeArtwork(badge.id, { tier, earned: badge.earned && !secret, sheen: tier === "hard" && badge.earned && takeBadgeSheen(badge.id), secret, count: badgeCountOf(badge) })}</span>
       <div>
         <strong>${escapeHtml(copy.name)}</strong>
+        ${seasons.length > 1 && badge.season ? `<span class="achievement-season${pastSeason(badge) ? " past" : ""}">${escapeHtml(seasonNameHe(badge.season))}</span>` : ""}
         <p>${escapeHtml(copy.description)}</p>
         ${secret ? "" : `<div class="achievement-track" role="img" aria-label="${progress} מתוך ${target}">
           <span style="width:${percent}%"></span>
@@ -7741,10 +7806,11 @@ function renderGrowth() {
   if (elements.factionBoard) elements.factionBoard.innerHTML = "";
   renderFactionMembers();
   renderAllParties();
-  const collectorEntries = (model.leaderboards?.collectors || []).slice(0, 10);
-  const collectorTotal = Number(model.leaderboards?.collectorCount) || collectorEntries.length;
+  const collectorView = collectorSeasonBoard();
+  const collectorEntries = (collectorView.collectors || []).slice(0, 10);
+  const collectorTotal = Number(collectorView.collectorCount) || collectorEntries.length;
   const currentCollector = collectorEntries.find(({ current }) => current);
-  const yourRank = currentCollector?.rank || model.leaderboards?.yourCollectorRank;
+  const yourRank = currentCollector?.rank || collectorView.yourCollectorRank;
   if (elements.collectorRank) {
     if (yourRank && collectorTotal) {
       elements.collectorRank.hidden = false;
@@ -7817,6 +7883,37 @@ function renderGrowth() {
 
   syncCommunityPage();
 }
+
+/** Collector board for the picked season ("all" = every season, the board the party war reads). */
+function collectorSeasonBoard() {
+  const boards = model.leaderboards?.collectorsBySeason || {};
+  const { current, seasons } = seasonInfo();
+  const picks = seasons.length > 1 ? [current, ...seasons.map(({ id }) => id).filter((id) => id !== current).reverse(), "all"] : [];
+  if (!picks.includes(model.collectorSeason)) model.collectorSeason = picks[0] ?? "all";
+  const strip = document.querySelector("#collector-seasons");
+  if (strip) {
+    strip.hidden = picks.length < 2;
+    strip.innerHTML = picks.map((pick) => {
+      const active = pick === model.collectorSeason;
+      const label = pick === "all" ? "כל העונות" : seasonNameHe(pick);
+      return `<button type="button" role="tab" aria-selected="${active}" class="${active ? "active" : ""}" data-collector-season="${pick}">${escapeHtml(label)}</button>`;
+    }).join("");
+  }
+  const picked = model.collectorSeason === "all" ? null : boards[model.collectorSeason];
+  return picked || {
+    collectors: model.leaderboards?.collectors || [],
+    collectorCount: model.leaderboards?.collectorCount,
+    yourCollectorRank: model.leaderboards?.yourCollectorRank,
+  };
+}
+
+document.querySelector("#collector-seasons")?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-collector-season]");
+  if (!button) return;
+  const value = button.dataset.collectorSeason;
+  model.collectorSeason = value === "all" ? "all" : Number(value);
+  renderGrowth();
+});
 
 function fillFactionSelect() {
   if (!elements.factionSelect || !model.serverState) return;
@@ -10306,8 +10403,8 @@ elements.leafToggle?.addEventListener("click", () => {
   renderLeafToggle();
 });
 const HEARD_YOU_KEY = "klafi-heard-you-seen";
-/** Last-resort label; the build stamps v1.<PR number> into <meta name="klafi-version"> (scripts/build-version.mjs). */
-const HEARD_YOU_VERSION = "v1.158";
+/** Last-resort label; the build stamps v<season>.<n> into <meta name="klafi-version"> (scripts/build-version.mjs). */
+const HEARD_YOU_VERSION = "v2.0";
 
 function paintHeardYouVersion(version) {
   const tag = String(version || "").trim();
@@ -10315,12 +10412,12 @@ function paintHeardYouVersion(version) {
 }
 function builtHeardYouVersion() {
   const stamped = document.querySelector('meta[name="klafi-version"]')?.content?.trim() || "";
-  return /^v1\.\d+$/.test(stamped) ? stamped : HEARD_YOU_VERSION;
+  return /^v\d+\.\d+$/.test(stamped) ? stamped : HEARD_YOU_VERSION;
 }
 paintHeardYouVersion(builtHeardYouVersion());
 
 /** Bump when the notes change: every player (old "1" flag included) sees the popup once more. */
-const HEARD_YOU_NOTES = "invite-1";
+const HEARD_YOU_NOTES = "season-2";
 function heardYouSeen() {
   try { return localStorage.getItem(HEARD_YOU_KEY) === HEARD_YOU_NOTES; } catch { return true; }
 }
@@ -10381,6 +10478,7 @@ function dismissHeardYou() {
   if (elements.heardYouDialog?.open) elements.heardYouDialog.close();
 }
 elements.openHeardYou?.addEventListener("click", () => maybeShowHeardYou({ force: true }));
+elements.seasonBadge?.addEventListener("click", () => maybeShowHeardYou({ force: true }));
 elements.closeHeardYou?.addEventListener("click", dismissHeardYou);
 elements.heardYouOk?.addEventListener("click", dismissHeardYou);
 elements.heardYouDialog?.addEventListener("click", (event) => {
@@ -10956,6 +11054,14 @@ elements.binderFilters.addEventListener("change", (event) => {
     renderBinder();
     return;
   }
+  const seasonPick = event.target.closest("[data-binder-season]");
+  if (seasonPick) {
+    model.binderSeason = Number(seasonPick.value) || null;
+    model.binderFilter = "ALL";
+    model.binderPage = 0;
+    renderBinder();
+    return;
+  }
   const setPick = event.target.closest("[data-binder-set]");
   if (setPick) {
     model.binderFilter = setPick.value;
@@ -11047,6 +11153,13 @@ elements.showcaseFilters?.addEventListener("click", (event) => {
   renderShowcaseBinder();
 });
 elements.showcaseFilters?.addEventListener("change", (event) => {
+  const seasonPick = event.target.closest("[data-binder-season]");
+  if (seasonPick) {
+    model.binderSeason = Number(seasonPick.value) || null;
+    model.binderFilter = "ALL";
+    renderShowcaseBinder();
+    return;
+  }
   const select = event.target.closest("[data-showcase-party]");
   if (!select) return;
   model.binderParty = select.value;

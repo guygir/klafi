@@ -7,10 +7,19 @@
 import { IDLE_BACKLOG_CAP } from "./idle-config.js";
 import { collectionStars, numberedHeldByCard } from "./stars.js";
 import { heldNumberedCopies, regularInventoryOf } from "./numbered.js";
+import { seasonById, seasonNameHe, seasonOfCard, seasonOfSet, startedSeasons } from "../public/seasons.js";
+import { seasonHistoryOf, sessionSeason } from "./session-season.js";
 
 export const ACHIEVEMENT_TIERS = Object.freeze(["simple", "medium", "hard"]);
 /** A catalog row with this rule and no setId expands to one badge per pullable release set. */
 export const SET_COMPLETE_RULE = "setComplete";
+/**
+ * Rules that restart every season: the season-1 row keeps its id (old stamps stay earned) and
+ * counts season-1 cards; each later season adds its own row, id `${id}:s${season}`.
+ */
+export const PER_SEASON_RULES = Object.freeze(new Set(["unique", "stars", "rank", "rare"]));
+/** Rules that read season-1 cards only (party leaders, named card lists). */
+const SEASON_ONE_RULES = Object.freeze(new Set(["leaders", "leaderParties"]));
 /** Default names look like «שחקן 1a2b» (see store.createSession). */
 const DEFAULT_NAME = /^שחקן [0-9a-f]{4}$/i;
 const DEFAULT_AVATAR = "kid-boy";
@@ -33,6 +42,8 @@ export function normalizeAchievementDefinition(item) {
       ? { cardIds: item.cardIds.map((id) => String(id)).filter(Boolean).slice(0, 12) }
       : {}),
     ...(item.hidden ? { hidden: true } : {}),
+    ...(Number.isInteger(Number(item.season)) && Number(item.season) > 0 ? { season: Number(item.season) } : {}),
+    ...(item.seasonScoped ? { seasonScoped: true } : {}),
   };
 }
 
@@ -53,20 +64,86 @@ export function pullableSets(cards, releaseSets = []) {
     .sort((left, right) => (order.get(left.id) ?? 999) - (order.get(right.id) ?? 999));
 }
 
-/** Catalog as players see it: each generic set-complete row becomes one badge per pullable set. */
-export function expandAchievementCatalog(catalog = [], cards = [], releaseSets = []) {
-  const sets = pullableSets(cards, releaseSets);
+function definitionSeason(definition, cards) {
+  if (definition.season) return definition.season;
+  if (definition.setId) return seasonOfSet(definition.setId);
+  if (SEASON_ONE_RULES.has(definition.rule)) return 1;
+  if (definition.rule === "ownCards" && definition.cardIds?.length) {
+    const card = cards.find(({ id }) => id === definition.cardIds[0]);
+    return card ? seasonOfCard(card) : 1;
+  }
+  return null;
+}
+
+/**
+ * Catalog as players see it: each generic set-complete row becomes one badge per pullable set of a
+ * started season, and each per-season row gets one badge per started season. A badge tied to a
+ * season carries `season`; the rest are global.
+ */
+export function expandAchievementCatalog(catalog = [], cards = [], releaseSets = [], nowMs = Date.now()) {
+  const seasons = startedSeasons(nowMs).map(({ id }) => id);
+  const started = new Set(seasons);
+  const sets = pullableSets(cards, releaseSets).filter((set) => started.has(seasonOfSet(set.id)));
   return catalog.flatMap((definition) => {
-    if (definition.rule !== SET_COMPLETE_RULE || definition.setId) return [definition];
-    return sets.map((set) => ({
-      ...definition,
-      id: `${definition.id}:${set.id}`,
-      setId: set.id,
-      nameHe: `סדרת ${set.nameHe} מלאה`,
-      descriptionHe: `אספו את כל ${set.total} הקלפים בסדרה «${set.nameHe}».`,
-      target: set.total,
-    }));
+    if (definition.rule === SET_COMPLETE_RULE && !definition.setId) {
+      return sets.map((set) => ({
+        ...definition,
+        id: `${definition.id}:${set.id}`,
+        setId: set.id,
+        season: seasonOfSet(set.id),
+        nameHe: `סדרת ${set.nameHe} מלאה`,
+        descriptionHe: `אספו את כל ${set.total} הקלפים בסדרה «${set.nameHe}».`,
+        target: set.total,
+      }));
+    }
+    if (PER_SEASON_RULES.has(definition.rule) && !definition.season) {
+      return seasons.map((season) => (season === 1
+        ? { ...definition, season: 1, seasonScoped: true }
+        : {
+          ...definition,
+          id: `${definition.id}:s${season}`,
+          season,
+          seasonScoped: true,
+          nameHe: `${definition.nameHe || definition.name || definition.id} · ${seasonNameHe(season)}`,
+        }));
+    }
+    const season = definitionSeason(definition, cards);
+    return [season ? { ...definition, season } : definition];
   });
+}
+
+/** Level the session reached in a season: the live rank in its own season, the archive otherwise. */
+export function seasonLevel(session, season) {
+  if (sessionSeason(session) === season) return Math.max(1, session?.highestRank || 1);
+  return seasonHistoryOf(session).find((entry) => entry.season === season)?.level || 1;
+}
+
+/** Session and card list cut down to one season, for per-season measures. */
+function seasonScope(session, cards, season) {
+  const otherSeason = new Set(cards.filter((card) => seasonOfCard(card) !== season).map(({ id }) => id));
+  const keep = (bag = {}) => Object.fromEntries(Object.entries(bag || {}).filter(([id]) => !otherSeason.has(id)));
+  return {
+    session: {
+      ...session,
+      inventory: keep(session?.inventory),
+      ...(session?.numberedByCard ? { numberedByCard: keep(session.numberedByCard) } : {}),
+      highestRank: seasonLevel(session, season),
+    },
+    cards: cards.filter((card) => !otherSeason.has(card.id)),
+  };
+}
+
+/** Measures per definition: a season-scoped badge reads its season only. Memoised per call. */
+function measuresBy(session, cards, extra = {}, options = {}) {
+  const cache = new Map();
+  return (definition) => {
+    const key = definition.seasonScoped ? definition.season || 1 : 0;
+    if (!cache.has(key)) {
+      const scope = key ? seasonScope(session, cards, key) : { session, cards };
+      cache.set(key, achievementMeasures(scope.session, scope.cards, extra, options));
+    }
+    return cache.get(key);
+  };
 }
 
 export function collectionStarCount(session, cards) {
@@ -206,10 +283,10 @@ export function undeservedAchievementStamps(session, cards, catalog = []) {
   const definitions = all
     .filter((definition) => stamps[definition.id] && COPY_COUNT_RULES.has(definition.rule));
   if (!definitions.length || !Object.keys(numberedHeldByCard(session)).length) return early;
-  const regular = achievementMeasures(session, cards);
-  const legacy = achievementMeasures(session, cards, {}, { countNumbered: true });
+  const regular = measuresBy(session, cards);
+  const legacy = measuresBy(session, cards, {}, { countNumbered: true });
   return [...early, ...definitions
-    .filter((definition) => !qualifies(definition, regular) && qualifies(definition, legacy))
+    .filter((definition) => !qualifies(definition, regular(definition)) && qualifies(definition, legacy(definition)))
     .map(({ id }) => id)];
 }
 
@@ -238,6 +315,7 @@ export function achievementProgress(definition, measures, earnedAt = null) {
     id: definition.id,
     ...(definition.setId ? { setId: definition.setId } : {}),
     ...(hidden ? { hidden: true } : {}),
+    ...(definition.season ? { season: definition.season, seasonNameHe: seasonById(definition.season).nameHe } : {}),
     name: secret ? "?" : (definition.nameHe || definition.name),
     description: secret ? "שחקו עוד כדי לגלות..." : (definition.descriptionHe || definition.description),
     tier: normalizeTier(definition.tier),
@@ -263,13 +341,13 @@ export function achievementPages(list) {
 }
 
 export function achievementState(session, cards, catalog = []) {
-  const measures = achievementMeasures(session, cards);
+  const measures = measuresBy(session, cards);
   // A read shows the badge as not earned right away; the next write removes the stamp itself.
   const undeserved = new Set(undeservedAchievementStamps(session, cards, catalog));
   const stamps = { ...(session.achievementsEarned || {}) };
   for (const id of undeserved) delete stamps[id];
   const definitions = catalog.length ? catalog : FALLBACK;
-  const list = definitions.map((definition) => achievementProgress(definition, measures, stamps[definition.id]));
+  const list = definitions.map((definition) => achievementProgress(definition, measures(definition), stamps[definition.id]));
   return { achievements: list, achievementPages: achievementPages(list) };
 }
 
@@ -277,8 +355,8 @@ export function achievementState(session, cards, catalog = []) {
 export function pendingAchievementStamps(session, cards, catalog = [], extra = {}) {
   const stamps = session?.achievementsEarned || {};
   const definitions = catalog.length ? catalog : FALLBACK;
-  const measures = achievementMeasures(session, cards, extra);
-  return definitions.filter((definition) => !stamps[definition.id] && qualifies(definition, measures)).map(({ id }) => id);
+  const measures = measuresBy(session, cards, extra);
+  return definitions.filter((definition) => !stamps[definition.id] && qualifies(definition, measures(definition))).map(({ id }) => id);
 }
 
 /** Session mutator: stamps earnedAt for newly qualified badges. Returns the new ids. */

@@ -1,7 +1,16 @@
+import { currentSeasonId, seasonOfSet } from "../public/seasons.js";
+
 export const SPECIFIC_CARD_ODDS = Object.freeze({
   Rare: 1,
   Uncommon: 1.5,
   Common: 2,
+});
+
+/** Season 2 on: a specific Rare is x, a specific Uncommon 2x, a specific Common 4x. */
+export const SEASON_2_CARD_ODDS = Object.freeze({
+  Rare: 1,
+  Uncommon: 2,
+  Common: 4,
 });
 
 export function rarityWeightsForCounts(counts = {}, ratio = SPECIFIC_CARD_ODDS) {
@@ -28,6 +37,7 @@ export const DEFAULT_PACK_SETS = Object.freeze([
   { id: "set-6", weight: 0, includeEventCards: false, rarities: { Common: 70, Uncommon: 22, Rare: 8 } },
   { id: "set-7", weight: 0, includeEventCards: false, rarities: { Common: 70, Uncommon: 22, Rare: 8 } },
   { id: "set-8", weight: 0, includeEventCards: false, rarities: { Common: 70, Uncommon: 22, Rare: 8 } },
+  { id: "set-9", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 17, Uncommon: 12, Rare: 8 }, SEASON_2_CARD_ODDS) },
 ]);
 
 const RARITY_TIERS = Object.freeze(["Common", "Uncommon", "Rare"]);
@@ -115,6 +125,8 @@ export function setUnlockAt(release) {
 
 export function isPackSetOpen(packSet, release, currentMs) {
   if (!packSet || packSet.weight <= 0) return false;
+  // Packs only pull the current season. Older seasons stay collectible in the binder.
+  if (seasonOfSet(packSet.id) !== currentSeasonId(currentMs)) return false;
   if (release?.runtimeState === "held") return false;
   const unlock = setUnlockAt(release);
   if (unlock && Date.parse(unlock) > currentMs) return false;

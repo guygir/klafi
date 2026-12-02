@@ -1,8 +1,10 @@
+import { currentSeasonId } from "../public/seasons.js";
+import { seasonRankLevel } from "./session-season.js";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { collectionStars } from "./stars.js";
-import { numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
+import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
 import { factionStandingsFromCollectors } from "./faction-standings.js";
 import { guardPool, postgresPoolOptions } from "./postgres-pool.js";
 import { openSpecialWindow } from "./special-window.js";
@@ -108,6 +110,7 @@ export function slimLeaderboards(config, collectors = [], factions = [], now = D
     collectors,
     collectorCount: extras.collectorCount ?? collectors.length,
     yourCollectorRank: extras.yourCollectorRank ?? collectors.find((entry) => entry.current)?.rank ?? null,
+    collectorsBySeason: extras.collectorsBySeason || {},
     numberedCollectors: extras.numberedCollectors || [],
     numberedCollectorCount: extras.numberedCollectorCount ?? 0,
     yourNumberedRank: extras.yourNumberedRank ?? null,
@@ -288,7 +291,7 @@ async function collectorBoards(db, config, now, token) {
   const [sessions, numbered] = await Promise.all([
     db.query(
       `SELECT s.token, s.display_name, s.idle_pull_count, s.pack_count,
-              s.avatar_id, s.faction_id, s.highest_rank,
+              s.avatar_id, s.faction_id, s.highest_rank, COALESCE((s.extras->>'season')::integer, 1) AS season,
               COALESCE((s.extras->>'loginStreak')::integer, 0) AS login_streak,
               COALESCE((s.extras->>'visitStreak')::integer, 0) AS visit_streak,
               s.extras->>'publicBinderSlug' AS binder_slug,
@@ -310,7 +313,7 @@ async function collectorBoards(db, config, now, token) {
     bag[row.card_id] = row.copies;
     numberedByToken.set(row.session_token, bag);
   }
-  const allCollectors = sessions.rows
+  const entries = sessions.rows
     .map((row) => {
       const inventory = row.inventory || {};
       return {
@@ -324,13 +327,19 @@ async function collectorBoards(db, config, now, token) {
         factionId: row.faction_id || null,
         loginStreak: row.login_streak || 0,
         visitStreak: row.visit_streak || 0,
-        rankLevel: row.highest_rank || 1,
+        rankLevel: seasonRankLevel(row.highest_rank, row.season, currentSeasonId(now)),
         binderSlug: row.binder_slug || null,
       };
-    })
+    });
+  const allCollectors = [...entries]
     .sort((a, b) => b.stars - a.stars || b.ownedUnique - a.ownedUnique || b.packs - a.packs)
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
   const { collectors, collectorCount, yourCollectorRank } = takeCollectorBoard(allCollectors);
+  const collectorsBySeason = collectorBoardsBySeason(sessions.rows.map((row, index) => ({
+    entry: entries[index],
+    inventory: row.inventory || {},
+    numbered: numberedByToken.get(row.token) || {},
+  })), cardIndex, now);
   const factions = factionStandingsFromCollectors(allCollectors);
   const viewerFaction = token
     ? sessions.rows.find((row) => row.token === token)?.faction_id || null
@@ -338,6 +347,7 @@ async function collectorBoards(db, config, now, token) {
   return slimLeaderboards(config, collectors, factions, now, {
     collectorCount,
     yourCollectorRank,
+    collectorsBySeason,
     ...takeNumberedBoard(allCollectors),
     factionId: viewerFaction,
   });

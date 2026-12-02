@@ -11,6 +11,8 @@ import { slimPublicState } from "../server/slim-state.js";
 
 const { appRoot } = runtimePaths();
 const readJson = async (rel) => JSON.parse(await readFile(path.join(appRoot, rel), "utf8"));
+// Level 15 needs 120 cards: season 1 has them, so these run on a season-1 day.
+const SEASON_1 = Date.parse("2026-11-15T12:00:00+02:00");
 const FIFTEEN = [0, 2, 5, 9, 14, 20, 27, 35, 44, 54, 65, 77, 90, 104, 120];
 
 test("15 levels: 104 for סגן רוה״מ, exactly 120 for ראש הממשלה", () => {
@@ -43,12 +45,12 @@ test("titles: 15 names with סגן רוה״מ at 14, in code and in studio-conte
 test("slim and full progression agree at 104, 110, 119 and 120", async () => {
   const shell = await readJson("public/shell.json");
   const studio = await readJson("data/studio-content.json");
-  const ids = shell.idleCardIds;
+  const ids = shell.seasonIdleCardIds[1];
   const cards = ids.map((id) => ({ id, set: "S", releaseSetId: "set-5", idleEligible: true, rarity: "Common" }));
   for (const [owned, level, target, rank] of [[104, 14, 120, "סגן רוה״מ"], [110, 14, 120, "סגן רוה״מ"], [119, 14, 120, "סגן רוה״מ"], [120, 15, 120, "ראש הממשלה"]]) {
     const session = { inventory: Object.fromEntries(ids.slice(0, owned).map((id) => [id, 1])), instances: [], unseenPulls: [], highestRank: 1 };
-    const full = progressionState(session, cards, studio.gameConfig.progression);
-    const slim = slimPublicState(session, shell).progression;
+    const full = progressionState(session, cards, studio.gameConfig.progression, SEASON_1);
+    const slim = slimPublicState(session, shell, SEASON_1).progression;
     for (const p of [full, slim]) {
       assert.equal(p.level, level, `${owned} cards`);
       assert.equal(p.totalLevels, 15);
@@ -66,8 +68,8 @@ test("prime-minister avatar: locked at 14, unlocked at 15", async () => {
   const avatars = await readJson("data/avatars.json");
   assert.equal(avatars.avatars.find(({ id }) => id === "prime-minister").unlockLevel, 15);
   const shell = await readJson("public/shell.json");
-  const ids = shell.idleCardIds;
-  const at = (owned) => slimPublicState({ inventory: Object.fromEntries(ids.slice(0, owned).map((id) => [id, 1])), instances: [], unseenPulls: [] }, shell)
+  const ids = shell.seasonIdleCardIds[1];
+  const at = (owned) => slimPublicState({ inventory: Object.fromEntries(ids.slice(0, owned).map((id) => [id, 1])), instances: [], unseenPulls: [] }, shell, SEASON_1)
     .avatars.find(({ id }) => id === "prime-minister");
   assert.equal(at(119).unlocked, false);
   assert.equal(at(120).unlocked, true);
@@ -76,7 +78,7 @@ test("prime-minister avatar: locked at 14, unlocked at 15", async () => {
 test("server: reaching 120 queues and grants the level-15 bonus card once, never level 14 again", async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), "level-15-"));
   t.after(() => rm(dataDir, { recursive: true, force: true }));
-  const clock = { value: Date.now() };
+  const clock = { value: SEASON_1 };
   const make = () => createKalpiApp({ ...runtimePaths(), dataDir, databaseUrl: null, debugEnabled: false, now: () => clock.value });
   let server;
   const boot = async (handler) => {
@@ -97,7 +99,7 @@ test("server: reaching 120 queues and grants the level-15 bonus card once, never
   const catalog = (await api("/api/catalog")).body.cards;
   await stop();
   const shell = await readJson("public/shell.json");
-  const ids = shell.idleCardIds;
+  const ids = shell.seasonIdleCardIds[1];
   assert.ok(catalog.length > 100);
   const file = path.join(dataDir, "state.json");
   const state = JSON.parse(await readFile(file, "utf8"));
