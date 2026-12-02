@@ -10059,14 +10059,28 @@ function fitShareQuote(context, quote, maxWidth, maxHeight, high, low) {
   return { size: Math.max(floor, size), lines, lineHeight };
 }
 
+// Mirrors the paper-art card CSS: doodles on cream fade into cream and the text is ink.
+const SHARE_PAPER = "#faf7f0";
+const SHARE_INK = "#1f2421";
+
 function paintFullartShareIdentity(context, card, presentation, { x, y, width, height }) {
+  const paper = PAPER_ART_SET_IDS.has(card?.releaseSetId);
   const fade = context.createLinearGradient(0, y, 0, y + height);
-  fade.addColorStop(0, "rgba(0, 0, 0, 0)");
-  fade.addColorStop(0.63, "rgba(0, 0, 0, 0)");
-  fade.addColorStop(0.71, "rgba(0, 0, 0, 0.22)");
-  fade.addColorStop(0.83, "rgba(0, 0, 0, 0.78)");
-  fade.addColorStop(0.91, "#000");
-  fade.addColorStop(1, "#000");
+  if (paper) {
+    fade.addColorStop(0, "rgba(250, 247, 240, 0)");
+    fade.addColorStop(0.6, "rgba(250, 247, 240, 0)");
+    fade.addColorStop(0.68, "rgba(250, 247, 240, 0.4)");
+    fade.addColorStop(0.78, "rgba(250, 247, 240, 0.88)");
+    fade.addColorStop(0.85, SHARE_PAPER);
+    fade.addColorStop(1, SHARE_PAPER);
+  } else {
+    fade.addColorStop(0, "rgba(0, 0, 0, 0)");
+    fade.addColorStop(0.63, "rgba(0, 0, 0, 0)");
+    fade.addColorStop(0.71, "rgba(0, 0, 0, 0.22)");
+    fade.addColorStop(0.83, "rgba(0, 0, 0, 0.78)");
+    fade.addColorStop(0.91, "#000");
+    fade.addColorStop(1, "#000");
+  }
   context.fillStyle = fade;
   context.fillRect(x, y, width, height);
 
@@ -10109,14 +10123,21 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
 
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillStyle = "#f7f2e8";
+  context.fillStyle = paper ? SHARE_INK : "#f7f2e8";
   context.font = `600 ${nameSize}px 'Noto Serif Hebrew', Fraunces, serif`;
   const nameBlock = nameLines.length * nameSize * 1.15;
   const nameStart = nameBand.top + (nameBand.height - nameBlock) / 2 + nameSize * 0.42;
   context.textBaseline = "alphabetic";
+  if (paper) {
+    context.save();
+    context.shadowColor = SHARE_PAPER;
+    context.shadowBlur = nameSize * 0.35;
+    drawWrappedLines(context, nameLines, centerX, nameStart, nameSize * 1.15);
+    context.restore();
+  }
   drawWrappedLines(context, nameLines, centerX, nameStart, nameSize * 1.15);
 
-  context.fillStyle = "rgba(247, 242, 232, 0.72)";
+  context.fillStyle = paper ? "rgba(31, 36, 33, 0.8)" : "rgba(247, 242, 232, 0.72)";
   context.font = `500 ${metaSize}px 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif`;
   context.textBaseline = "middle";
   context.fillText(partyLine, centerX, partyY);
@@ -10127,11 +10148,15 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
   context.arc(centerX + partyWidth / 2 + pip * 1.6, partyY, pip, 0, Math.PI * 2);
   context.fill();
 
-  context.fillStyle = "#c4a35a";
+  context.fillStyle = paper ? "#8a6a1f" : "#c4a35a";
   context.font = `500 ${metaSize}px 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif`;
   context.fillText(`${presentation.rarityMark} ${presentation.rarityName}`, centerX, rarityY);
 
-  context.fillStyle = "#f7f2e8";
+  if (paper) {
+    context.fillStyle = "rgba(31, 36, 33, 0.16)";
+    context.fillRect(x + (width - textWidth) / 2, quoteBox.top, textWidth, Math.max(1, width * 0.003));
+  }
+  context.fillStyle = paper ? SHARE_INK : "#f7f2e8";
   context.font = `600 ${quoteFit.size}px 'Noto Serif Hebrew', Fraunces, serif`;
   context.textBaseline = "alphabetic";
   const quoteBlock = quoteFit.lines.length * quoteFit.lineHeight;
@@ -10197,7 +10222,8 @@ async function paintShareCardFace(context, card, box) {
   context.save();
   roundedRectPath(context, box.x, box.y, box.width, box.height, radius);
   context.clip();
-  context.fillStyle = frame === "fullart-v1" ? "#050505" : "#f4efe4";
+  const paper = frame === "fullart-v1" && PAPER_ART_SET_IDS.has(card?.releaseSetId);
+  context.fillStyle = paper ? SHARE_PAPER : frame === "fullart-v1" ? "#050505" : "#f4efe4";
   context.fillRect(box.x, box.y, box.width, box.height);
 
   if (presentation.artKey) {
