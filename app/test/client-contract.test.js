@@ -393,6 +393,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /streakLadderRedeem/);
   assert.doesNotMatch(javascript, /function armDoubleTap/);
   assert.doesNotMatch(javascript, /addEventListener\("dblclick"/);
+  // Accepted-trade popup cards open the card popup like trade-board cards (#181).
+  assert.match(javascript, /class="trade-thumb" data-card-id="\$\{escapeHtml\(cardId\)\}" data-trade-choice-card=/);
   assert.doesNotMatch(javascript, /לחיצה כפולה/);
   assert.match(javascript, /function openTodayLadderPrize/);
   assert.match(javascript, /body: \{ day: cell\.cycleDay \}/);

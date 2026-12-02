@@ -720,6 +720,7 @@ function publicState(session, now, cards, config = {}) {
     quizWonToday: Boolean(config.quizEnabled) && session.quizWonDay === jerusalemDay(now),
     tradeUnlocked: Boolean(session.tradeUnlocked) || Object.keys(session.inventory || {}).length >= (config.tradeUnlockMinCards ?? 15),
     tradeUnlockTarget: config.tradeUnlockMinCards ?? 15,
+    maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
     tradeBonusClaimedThisWeek: session.tradeBonusWeek === jerusalemWeek(now),
     pendingTradeNotices: publicTradeNotices(session),
     now,
@@ -923,6 +924,7 @@ export async function createKalpiApp({
   electionPreview = false,
   quizEnabled = false,
   tradeUnlockMinCards = 15,
+  maxActiveTrades = Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
   studioSecret = process.env.STUDIO_SECRET || null,
   studioSecretEnabled = studioSecretPathEnabled(),
   studioUserIds = process.env.STUDIO_USER_IDS,
@@ -2938,6 +2940,7 @@ export async function createKalpiApp({
                 wantedCardId: input.wantedCardId,
                 createdAt: new Date(now()).toISOString(),
                 expiresAt: new Date(now() + TRADE_TTL_MS).toISOString(),
+                maxActiveTrades,
               });
               const trades = await store.listTrades(token, { tradeUnlockMinCards });
               if (created?.blocked) {

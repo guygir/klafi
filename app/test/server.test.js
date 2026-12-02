@@ -774,15 +774,38 @@ test("players can see and accept open trades from other collectors", async (t) =
     body: { offeredCardId: offered.id, wantedCardId: wanted.id },
   });
   assert.equal(Date.parse(created.body.trade.expiresAt) - Date.parse(created.body.trade.createdAt), 24 * 60 * 60 * 1000);
-  // One open offer at a time: a second offer while the first is open is blocked.
-  const secondOffer = await api(running.base, "/api/trades", {
+  // Trying to double-offer the single owned copy is rejected (copy already reserved).
+  const overReserved = await api(running.base, "/api/trades", {
     token: ownerToken,
     method: "POST",
     body: { offeredCardId: offered.id, wantedCardId: wanted.id },
   });
-  assert.equal(secondOffer.status, 409);
-  assert.equal(secondOffer.body.error, "ACTIVE_TRADE_EXISTS");
+  assert.equal(overReserved.status, 400);
   assert.ok(Array.isArray(created.body.trades));
+  // Player can hold up to 3 concurrent open offers; a 4th is blocked with ACTIVE_TRADE_EXISTS.
+  const extraCards = catalog.slice(2, 6);
+  for (const extra of extraCards.slice(0, 3)) {
+    await api(running.base, "/api/debug/unlock-card", { token: ownerToken, method: "POST", body: { cardId: extra.id } });
+  }
+  const secondSlot = await api(running.base, "/api/trades", {
+    token: ownerToken,
+    method: "POST",
+    body: { offeredCardId: extraCards[0].id, wantedCardId: wanted.id },
+  });
+  assert.equal(secondSlot.status, 201);
+  const thirdSlot = await api(running.base, "/api/trades", {
+    token: ownerToken,
+    method: "POST",
+    body: { offeredCardId: extraCards[1].id, wantedCardId: wanted.id },
+  });
+  assert.equal(thirdSlot.status, 201);
+  const fourthSlot = await api(running.base, "/api/trades", {
+    token: ownerToken,
+    method: "POST",
+    body: { offeredCardId: extraCards[2].id, wantedCardId: wanted.id },
+  });
+  assert.equal(fourthSlot.status, 409);
+  assert.equal(fourthSlot.body.error, "ACTIVE_TRADE_EXISTS");
   const visible = await api(running.base, "/api/trades", { token: accepterToken });
   const offer = visible.body.trades.find(({ tradeId }) => tradeId === created.body.trade.tradeId);
   assert.equal(offer.ownerLabel, "מציע בדיקה");
