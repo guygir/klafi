@@ -7662,6 +7662,7 @@ body {
    leftward over the avatar, so 3-digit streaks fit too. */
 .leaderboard-list > .collector-row {
   padding-inline-start: 14px;
+}
 .trade-side .trade-thumb,
 .trade-notice-cards .trade-thumb {
   position: relative;
