@@ -129,7 +129,6 @@ export function normalizeState(value = {}) {
     session.instances ??= [];
     session.packs ??= [];
     session.claimedAchievementRewards ??= [];
-    session.tradeBonusWeek ??= null;
     session.tradeUnlocked = Boolean(session.tradeUnlocked);
   }
   return state;
@@ -323,7 +322,6 @@ export class JsonStore {
         streakPrizeSkipped: false,
         achievementsEarned: {},
         claimedAchievementRewards: [],
-        tradeBonusWeek: null,
         tradeUnlocked: false,
         publicBinderSlug: ensurePublicBinderSlug({}),
         referralCode: this.freshReferralCode(),
