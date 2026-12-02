@@ -47,6 +47,7 @@ async function start(dataDir, clock, { databaseUrl = null, holderWarm = false } 
     assetsDir: path.join(projectRoot, "docs/design/assets"),
     docsDir: path.join(projectRoot, "docs"),
     debugEnabled: true,
+    tradeUnlockMinCards: 0,
     databaseUrl,
     holderWarm,
     now: () => clock.value,

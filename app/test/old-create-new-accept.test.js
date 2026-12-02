@@ -96,6 +96,7 @@ async function startFrom(repoRoot, dataDir, clock, { store = null, db = null } =
     assetsDir: path.join(repoRoot, "docs/design/assets"),
     docsDir: path.join(repoRoot, "docs"),
     debugEnabled: true,
+    tradeUnlockMinCards: 0,
     store,
     now: () => clock.value,
     numberedRandom: () => 0.99,

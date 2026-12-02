@@ -11,20 +11,23 @@ export const LIVE_RELEASE_SET_IDS = Object.freeze([
   "set-8",
 ]);
 
-export function isLiveReleaseSet(id) {
-  return LIVE_RELEASE_SET_IDS.includes(id);
+export function isLiveReleaseSet(id, extraLiveIds = []) {
+  if (!id) return false;
+  if (LIVE_RELEASE_SET_IDS.includes(id)) return true;
+  if (Array.isArray(extraLiveIds) && extraLiveIds.includes(id)) return true;
+  return String(id).startsWith("week-");
 }
 
 export function isPlayerPromoCard(card) {
   return card?.walkout?.kind === "promo" && card?.eventOnly === true;
 }
 
-export function visiblePlayerCards(cards = []) {
-  return cards.filter((card) => isLiveReleaseSet(card.releaseSetId) || isPlayerPromoCard(card));
+export function visiblePlayerCards(cards = [], extraLiveIds = []) {
+  return cards.filter((card) => isLiveReleaseSet(card.releaseSetId, extraLiveIds) || isPlayerPromoCard(card));
 }
 
-export function visibleReleaseSets(sets = []) {
-  return sets.filter((set) => isLiveReleaseSet(set.id));
+export function visibleReleaseSets(sets = [], extraLiveIds = []) {
+  return sets.filter((set) => isLiveReleaseSet(set.id, extraLiveIds));
 }
 
 export function cardIndexFromCatalog(cards = []) {

@@ -72,6 +72,7 @@ async function startVercelLike(dataDir, clock, { store = null, db = null } = {})
     assetsDir: path.join(projectRoot, "docs/design/assets"),
     docsDir: path.join(projectRoot, "docs"),
     debugEnabled: true,
+    tradeUnlockMinCards: 0,
     store,
     now: () => clock.value,
     numberedRandom: () => 0.99,

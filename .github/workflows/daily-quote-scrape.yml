@@ -1,0 +1,22 @@
+name: Daily Quote Scrape
+
+on:
+  schedule:
+    # Runs daily at 06:00 Asia/Jerusalem (03:00 UTC)
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  scrape-quotes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Klafi daily quote scrape
+        run: |
+          if [ -z "${{ secrets.KLAFI_APP_URL }}" ] || [ -z "${{ secrets.CRON_SECRET }}" ]; then
+            echo "Set KLAFI_APP_URL and CRON_SECRET repository secrets to enable automated daily scraping."
+            exit 0
+          fi
+          curl -fsS -X POST "${{ secrets.KLAFI_APP_URL }}/api/studio/pipeline/scrape" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{"maxArticles": 24}'

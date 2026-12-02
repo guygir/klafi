@@ -17,7 +17,22 @@ import {
   setUnlockAt,
   validPackConfig,
 } from "./pack-config.js";
-import { catalogExtrasFromStudio, expandPublicCatalog, runtimeSpecialCard } from "./public-catalog.js";
+import {
+  catalogExtrasFromStudio,
+  expandPublicCatalog,
+  runtimeSpecialCard,
+  runtimeWeeklyReleaseSet,
+  runtimeWeeklySetCard,
+} from "./public-catalog.js";
+import { computeCoverageScore, normalizeSourceUrl, runDailyScrape } from "./pipeline/daily-scrape.js";
+import {
+  DEFAULT_STYLE_PRESET,
+  buildCardArtReference,
+  composeWeeklySet,
+  normalizeStylePreset,
+  validateSetForPublish,
+} from "./pipeline/weekly-set.js";
+import { generateCardArt, uploadCustomCardArt } from "./pipeline/image-gen.js";
 import {
   applyLoginStreak,
   jerusalemDay,
@@ -59,6 +74,7 @@ import { levelThresholds, normalizeThresholdOverrides } from "./progression.js";
 import { numberedHeldByCard } from "./stars.js";
 import { createGithubBugFromBody } from "./github-bugs.js";
 import {
+  achievementRewardForTier,
   achievementState,
   collectionStarCount,
   expandAchievementCatalog,
@@ -247,9 +263,39 @@ async function readJsonFile(filePath, fallback) {
   }
 }
 
+const SESSION_COOKIE = "klafi_session";
+const SESSION_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
+const SESSION_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function readSessionCookie(request) {
+  const raw = request.headers?.cookie;
+  const header = Array.isArray(raw) ? raw.join("; ") : String(raw || "");
+  if (!header) return null;
+  const match = header.match(/(?:^|;\s*)klafi_session=([^;]+)/);
+  if (!match?.[1]) return null;
+  try {
+    const value = decodeURIComponent(match[1]).trim();
+    return SESSION_TOKEN_RE.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function setSessionCookie(response, token, request) {
+  if (!token || !SESSION_TOKEN_RE.test(token)) return;
+  const proto = String(request?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  const host = String(request?.headers?.host || "").toLowerCase();
+  const isLocal = host.startsWith("127.0.0.1") || host.startsWith("localhost");
+  const secure = proto === "https" || (process.env.NODE_ENV === "production" && !isLocal);
+  response.setHeader(
+    "Set-Cookie",
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Max-Age=${SESSION_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure ? "; Secure" : ""}`,
+  );
+}
+
 function bearer(request) {
   const match = request.headers.authorization?.match(/^Bearer\s+(.+)$/i);
-  return match?.[1] ?? null;
+  return match?.[1] ?? readSessionCookie(request);
 }
 
 function studioSecretFrom(request) {
@@ -476,11 +522,11 @@ function runtimeCardFromStudio(party, member, card, releaseSets = [], releasedDi
   };
 }
 
-async function readJson(request) {
+async function readJson(request, maxBytes = 16_384) {
   let body = "";
   for await (const chunk of request) {
     body += chunk;
-    if (body.length > 16_384) throw new Error("REQUEST_TOO_LARGE");
+    if (body.length > maxBytes) throw new Error("REQUEST_TOO_LARGE");
   }
   return body ? JSON.parse(body) : {};
 }
@@ -601,6 +647,10 @@ export function progressionState(session, cards, config = {}, current = Date.now
 }
 
 function syncProgression(session, cards, config, current) {
+  const minTradeCards = config?.tradeUnlockMinCards ?? 15;
+  if (!session.tradeUnlocked && Object.keys(session.inventory || {}).length >= minTradeCards) {
+    session.tradeUnlocked = true;
+  }
   const progression = progressionState({ ...session, highestRank: 1 }, cards, config, current);
   const previous = Math.max(1, session.highestRank || 1);
   if (progression.level > previous) {
@@ -668,8 +718,28 @@ function publicState(session, now, cards, config = {}) {
       && Boolean(Object.keys(session.inventory || {}).length)
       && session.quizWonDay !== jerusalemDay(now),
     quizWonToday: Boolean(config.quizEnabled) && session.quizWonDay === jerusalemDay(now),
+    tradeUnlocked: Boolean(session.tradeUnlocked) || Object.keys(session.inventory || {}).length >= (config.tradeUnlockMinCards ?? 15),
+    tradeUnlockTarget: config.tradeUnlockMinCards ?? 15,
+    maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
     pendingTradeNotices: publicTradeNotices(session),
+    now,
   };
+}
+
+function filterPoolByExactRarity(pool, rarity) {
+  if (rarity === "Rare") {
+    const rares = pool.filter((card) => String(card.rarity || "").startsWith("Rare"));
+    if (rares.length) return rares;
+  }
+  if (rarity === "Uncommon") {
+    const uncommons = pool.filter((card) => String(card.rarity || "").startsWith("Uncommon"));
+    if (uncommons.length) return uncommons;
+  }
+  if (rarity === "Common") {
+    const commons = pool.filter((card) => String(card.rarity || "").startsWith("Common"));
+    if (commons.length) return commons;
+  }
+  return pool;
 }
 
 function publicIdleState(session, now, cards, config = {}) {
@@ -703,6 +773,7 @@ function publicIdleState(session, now, cards, config = {}) {
     acquiredAt: acquiredAtByCard(session.instances, session.inventory),
     lastAcquiredAt: lastAcquiredAtByCard(session.instances, session.inventory, session.unseenPulls || []),
     pendingTradeNotices: publicTradeNotices(session),
+    now,
   };
 }
 
@@ -827,6 +898,7 @@ export async function createKalpiApp({
   samplesPath,
   demoPackPath,
   studioContentPath,
+  candidateRosterPath = studioContentPath ? path.join(path.dirname(studioContentPath), "candidate-roster-26.json") : null,
   specialsPath,
   presentationContentPath,
   eventsPath,
@@ -839,9 +911,14 @@ export async function createKalpiApp({
   debugEnabled = false,
   electionPreview = false,
   quizEnabled = false,
+  tradeUnlockMinCards = 15,
+  maxActiveTrades = Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
   studioSecret = process.env.STUDIO_SECRET || null,
   studioSecretEnabled = studioSecretPathEnabled(),
   studioUserIds = process.env.STUDIO_USER_IDS,
+  cronSecret = process.env.CRON_SECRET || null,
+  pipelineFetch = fetch,
+  pipelineEnv = process.env,
   now = () => Date.now(),
   numberedRandom = Math.random,
   rng = randomInt,
@@ -858,6 +935,35 @@ export async function createKalpiApp({
   const demoPack = await readJsonFile(demoPackPath, null);
   let studioContent = await readJsonFile(studioContentPath, null);
   const studioUserHashes = parseStudioUserIds(studioUserIds);
+  const candidateRoster = await readJsonFile(candidateRosterPath, null);
+  // Post-election scrape roster (Studio2 Step 1): every candidate of Klafi's 14
+  // game parties from the official CEC roster (app/data/candidate-roster-26.json),
+  // each with real placement + elected flag. Curated game names win where we
+  // have them (CEC names are surname-first). The LLM prompt only lists the
+  // elected + party leaders (compact); the server validates against everyone.
+  const pipelineRoster = (() => {
+    if (!candidateRoster?.parties?.length) return null;
+    const curated = new Map((studioContent?.members || []).map((m) => [`${m.partyId}:${m.slot}`, m]));
+    const members = [];
+    const promptMembers = [];
+    for (const party of candidateRoster.parties) {
+      if (!party.gamePartyId) continue;
+      for (const cand of party.candidates || []) {
+        const cur = curated.get(`${party.gamePartyId}:${cand.rank}`);
+        const member = {
+          id: `${party.gamePartyId}-C${String(cand.rank).padStart(3, "0")}`,
+          nameHe: cur?.nameHe || cand.nameHe,
+          nameEn: cur?.nameEn || "",
+          partyId: party.gamePartyId,
+          rank: cand.rank,
+          elected: Boolean(cand.elected),
+        };
+        members.push(member);
+        if (cand.elected || cand.rank === 1) promptMembers.push(member);
+      }
+    }
+    return members.length ? { parties: studioContent?.parties || [], members, promptMembers } : null;
+  })();
   const specials = await readJsonFile(specialsPath, { sets: [] });
   const set5 = docsDir
     ? await readJsonFile(path.join(docsDir, "intake/research/set5-wip-pool.json"), { candidates: [] })
@@ -877,7 +983,9 @@ export async function createKalpiApp({
   const events = eventsPath ? JSON.parse(await readFile(eventsPath, "utf8")) : { events: [] };
   let achievementCatalog = achievementsPath ? JSON.parse(await readFile(achievementsPath, "utf8")) : { achievements: [] };
   let avatarCatalog = avatarsPath ? JSON.parse(await readFile(avatarsPath, "utf8")) : { avatars: [] };
-  const allCards = expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studioContent, set5, set6, set7, set8));
+  const catalogExtras = catalogExtrasFromStudio(studioContent, set5, set6, set7, set8);
+  const baseAllCards = expandPublicCatalog(cards, specials, catalogExtras);
+  const allCards = [...baseAllCards];
   const cardsById = new Map(allCards.map((card) => [card.id, card]));
   const partyIds = new Set(cards.filter(({ set }) => set !== "SYS").map(({ set }) => set));
   // Quiz questions ask "which list?", so only party-aligned cards qualify, but from the
@@ -973,6 +1081,8 @@ export async function createKalpiApp({
     if (!packSet) return true;
     return isPackSetOpen(packSet, release, currentMs) && packCardAllowed(card, packSet);
   }
+  const baseReleaseSets = structuredClone(studioContent?.gameConfig?.releaseSets || []);
+  let dynamicWeeklySets = [];
 
   function applyReleaseSets() {
     const sets = studioContent?.gameConfig?.releaseSets || [];
@@ -988,7 +1098,52 @@ export async function createKalpiApp({
       card.idleEligible = Boolean(configured && packCardAllowed(card, packSet) && rarityBucket(card));
     }
   }
-  applyReleaseSets();
+
+  async function refreshDynamicCatalog() {
+    if (typeof store.listWeeklySets !== "function") {
+      applyReleaseSets();
+      return;
+    }
+    try {
+      dynamicWeeklySets = await store.listWeeklySets({ status: "published" });
+    } catch {
+      dynamicWeeklySets = [];
+    }
+    const dynamicCards = [];
+    const dynamicReleases = [];
+    const dynamicPackSets = [];
+    for (const weeklySet of dynamicWeeklySets) {
+      dynamicReleases.push(runtimeWeeklyReleaseSet(weeklySet));
+      dynamicPackSets.push({
+        id: weeklySet.id,
+        weight: Number(weeklySet.packWeight) || 30,
+        includeEventCards: false,
+        rarities: weeklySet.rarities || { Common: 50, Uncommon: 32, Rare: 18 },
+      });
+      for (const card of weeklySet.cards || []) {
+        dynamicCards.push(runtimeWeeklySetCard(card, weeklySet, catalogExtras));
+      }
+    }
+    allCards.splice(0, allCards.length, ...baseAllCards, ...dynamicCards);
+    cardsById.clear();
+    for (const card of allCards) cardsById.set(card.id, card);
+    if (studioContent?.gameConfig) {
+      const baseIds = new Set(baseReleaseSets.map((s) => s.id));
+      const preservedStatic = (studioContent.gameConfig.releaseSets || []).filter((s) => baseIds.has(s.id));
+      studioContent.gameConfig.releaseSets = [
+        ...(preservedStatic.length ? preservedStatic : baseReleaseSets),
+        ...dynamicReleases,
+      ];
+      const staticPackSets = (studioContent.gameConfig.pack?.sets || []).filter((s) => !String(s.id).startsWith("week-"));
+      studioContent.gameConfig.pack = normalizePackConfig({
+        ...studioContent.gameConfig.pack,
+        sets: [...staticPackSets, ...dynamicPackSets],
+      });
+    }
+    applyReleaseSets();
+  }
+
+  await refreshDynamicCatalog();
   // Players see the expanded catalog (one set-complete badge per pullable set, from allCards, the
   // same full list the leaderboards score). Studio still edits the raw rows.
   const playerAchievements = () => expandAchievementCatalog(
@@ -1002,6 +1157,7 @@ export async function createKalpiApp({
     avatars: avatarCatalog.avatars || [],
     quizEnabled,
     referralStars: referralStarGate(studioContent?.gameConfig),
+    tradeUnlockMinCards,
   });
   const stateFor = (session) => publicState(session, now(), allCards, { ...runtimeProgression(), electionPreview });
   /**
@@ -1640,7 +1796,7 @@ export async function createKalpiApp({
       const seenAt = new Date(now()).toISOString();
       if (stamped.reset) {
         const credited = creditAbandonedStreakRewards(current, seenAt);
-        if (credited) syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
+        if (credited) syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, now());
       }
       const sealed = sealPastPrizes(current, seenAt);
       if (sealed) syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
@@ -1693,7 +1849,7 @@ export async function createKalpiApp({
       leaderboards: await store.leaderboardSummary(allCards, now(), token),
       specials,
       idleReturn,
-      trades: await store.listTrades(token),
+      trades: await store.listTrades(token, { tradeUnlockMinCards }),
       events: publicEvents(store.getSession(token)),
     };
   }
@@ -1710,6 +1866,21 @@ export async function createKalpiApp({
     response.setHeader("x-request-id", requestId);
     try {
       const url = new URL(request.url, "http://localhost");
+      const canonicalHost = String(process.env.CANONICAL_HOST || "").trim().toLowerCase();
+      const requestHost = String(request.headers["x-forwarded-host"] || request.headers.host || "").split(",")[0].trim().toLowerCase();
+      const isLocalHost = !requestHost || requestHost.startsWith("localhost") || requestHost.startsWith("127.0.0.1");
+      if (
+        canonicalHost
+        && !isLocalHost
+        && requestHost !== canonicalHost
+        && request.method === "GET"
+        && !url.pathname.startsWith("/api/")
+      ) {
+        const location = `https://${canonicalHost}${url.pathname}${url.search}`;
+        response.writeHead(301, { ...SECURITY_HEADERS, location });
+        response.end();
+        return;
+      }
       const debugRequest = debugEnabled && isLoopbackRequest(request);
       const studioBySecret = debugRequest
         || (studioSecretEnabled && secretsMatch(studioSecretFrom(request), studioSecret));
@@ -1725,10 +1896,11 @@ export async function createKalpiApp({
         })();
         return studioDecision;
       };
+      const cronRequest = Boolean(cronSecret) && secretsMatch(bearer(request), cronSecret);
       if (!debugRequest) {
         response.setHeader(
           "content-security-policy",
-          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.public.blob.vercel-storage.com; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
         );
       }
       if (databaseUrl && url.pathname.startsWith("/api/") && !STATELESS_API_PATHS.has(url.pathname) && !url.pathname.startsWith("/api/public-binder/")) {
@@ -1753,6 +1925,7 @@ export async function createKalpiApp({
         const token = await store.createSession(createdAt, {
           inviteCode: input.invite || url.searchParams.get("invite") || url.searchParams.get("ref"),
         });
+        setSessionCookie(response, token, request);
         json(response, 201, { token });
         return;
       }
@@ -1896,6 +2069,317 @@ export async function createKalpiApp({
         return;
       }
 
+      // --- Automated Card-Generation Pipeline Endpoints (Studio Checkpoint 1 & 2 + Cron) ---
+      if (url.pathname.startsWith("/api/studio/pipeline/")) {
+        if (!cronRequest && !(await studioRequest())) {
+          json(response, 404, { error: "NOT_FOUND" });
+          return;
+        }
+
+        if (request.method === "GET" && url.pathname === "/api/studio/pipeline/candidates") {
+          const statusFilter = url.searchParams.get("status") || "all";
+          const limit = Number(url.searchParams.get("limit")) || 200;
+          const [candidates, runs] = await Promise.all([
+            store.listQuoteCandidates({ status: statusFilter, limit }),
+            store.listScrapeRuns(10),
+          ]);
+          const speakerCounts = {};
+          const partyCounts = {};
+          for (const card of allCards) {
+            if (card.eventOnly) continue;
+            const sp = String(card.titleHe || card.hebrewTitle || "").trim();
+            if (sp) speakerCounts[sp] = (speakerCounts[sp] || 0) + 1;
+            if (card.set) partyCounts[card.set] = (partyCounts[card.set] || 0) + 1;
+          }
+          json(response, 200, {
+            candidates,
+            runs,
+            speakerCounts,
+            partyCounts,
+            parties: (studioContent?.parties || []).map((p) => ({
+              id: p.id,
+              displayNameHe: p.displayNameHe,
+              pip: p.pip,
+            })),
+            defaultStylePreset: DEFAULT_STYLE_PRESET,
+          });
+          return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/studio/pipeline/candidates") {
+          const body = await readJson(request);
+          const sourceUrl = normalizeSourceUrl(body.sourceUrl || "");
+          const speakerNameHe = String(body.speakerNameHe || "").trim();
+          const displayText = String(body.displayText || body.originalText || "").trim();
+          if (!sourceUrl || !speakerNameHe || !displayText) {
+            json(response, 400, { error: "CANDIDATE_FIELDS_REQUIRED" });
+            return;
+          }
+          const result = await store.upsertQuoteCandidates([{
+            sourceUrl,
+            publisher: String(body.publisher || "").trim(),
+            publishedAt: body.publishedAt || new Date(now()).toISOString(),
+            speakerNameHe,
+            speakerNameEn: String(body.speakerNameEn || "").trim(),
+            partyId: String(body.partyId || "").trim(),
+            originalText: String(body.originalText || displayText).trim(),
+            displayText: displayText.slice(0, 140),
+            quoteStatus: ["exact", "shortened", "disputed"].includes(body.quoteStatus) ? body.quoteStatus : "exact",
+            contextHe: String(body.contextHe || "").trim(),
+            rationaleHe: String(body.rationaleHe || "").trim(),
+            suggestedRarity: ["Common", "Uncommon", "Rare"].includes(body.suggestedRarity) ? body.suggestedRarity : "Common",
+            suggestedScene: String(body.suggestedScene || "").trim(),
+            // "moment": a notable event (speech, walkout, clash) carried by a line said in it.
+            cardKind: body.cardKind === "moment" ? "moment" : "quote",
+            coverageScore: computeCoverageScore({
+              speakerNameHe,
+              partyId: String(body.partyId || "").trim(),
+              existingCards: allCards,
+            }),
+            status: ["pending", "approved", "rejected", "hold"].includes(body.status) ? body.status : "pending",
+          }]);
+          json(response, 201, { ...result, candidates: await store.listQuoteCandidates({ limit: 200 }) });
+          return;
+        }
+
+        const candMatch = url.pathname.match(/^\/api\/studio\/pipeline\/candidates\/([^/]+)$/);
+        if (request.method === "PATCH" && candMatch) {
+          const id = decodeURIComponent(candMatch[1]);
+          const patch = await readJson(request);
+          const updated = await store.updateQuoteCandidate(id, patch);
+          if (!updated) {
+            json(response, 404, { error: "CANDIDATE_NOT_FOUND" });
+            return;
+          }
+          json(response, 200, { candidate: updated });
+          return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/studio/pipeline/scrape") {
+          const body = await readJson(request).catch(() => ({}));
+          const result = await runDailyScrape({
+            store,
+            allCards,
+            studioContent: pipelineRoster || studioContent,
+            sources: Array.isArray(body.sources) ? body.sources : null,
+            fetchImpl: pipelineFetch,
+            env: pipelineEnv,
+            maxArticles: Math.min(40, Math.max(1, Number(body.maxArticles) || 24)),
+            fetchArticleBodies: body.fetchArticleBodies !== false,
+            allowHeuristicFallback: Boolean(body.allowHeuristicFallback),
+          });
+          json(response, 200, result);
+          return;
+        }
+
+        if (request.method === "GET" && url.pathname === "/api/studio/pipeline/sets") {
+          const statusFilter = url.searchParams.get("status") || "all";
+          const sets = await store.listWeeklySets({ status: statusFilter });
+          json(response, 200, {
+            sets: sets.map((set) => ({
+              ...set,
+              stylePreset: normalizeStylePreset(set.stylePreset),
+              publishCheck: validateSetForPublish(set),
+            })),
+            defaultStylePreset: DEFAULT_STYLE_PRESET,
+          });
+          return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/studio/pipeline/sets/compose") {
+          const body = await readJson(request).catch(() => ({}));
+          const composed = await composeWeeklySet({
+            store,
+            allCards,
+            setId: body.setId || null,
+            nameHe: body.nameHe || null,
+            nameEn: body.nameEn || null,
+            targetCount: Number(body.targetCount) || 10,
+            packWeight: Number(body.packWeight) || 30,
+            stylePreset: body.stylePreset || {},
+            candidateIds: Array.isArray(body.candidateIds) ? body.candidateIds : null,
+            nowMs: now(),
+          });
+          if (composed.error) {
+            json(response, 409, { error: composed.error });
+            return;
+          }
+          let set = composed.set;
+          const artErrors = [];
+          if (body.autoGenerateArt) {
+            for (const card of set.cards || []) {
+              try {
+                const art = await generateCardArt({
+                  weeklySet: set,
+                  card,
+                  dataDir,
+                  fetchImpl: pipelineFetch,
+                  env: pipelineEnv,
+                });
+                await store.updateWeeklySetCard(set.id, card.id, art);
+              } catch (error) {
+                artErrors.push({ cardId: card.id, error: String(error?.message || error) });
+              }
+            }
+            set = await store.getWeeklySet(set.id);
+          }
+          json(response, 201, {
+            set: { ...set, publishCheck: validateSetForPublish(set) },
+            artErrors,
+          });
+          return;
+        }
+
+        const setMatch = url.pathname.match(/^\/api\/studio\/pipeline\/sets\/([^/]+)$/);
+        if (request.method === "PATCH" && setMatch) {
+          const setId = decodeURIComponent(setMatch[1]);
+          const existing = await store.getWeeklySet(setId);
+          if (!existing) {
+            json(response, 404, { error: "WEEKLY_SET_NOT_FOUND" });
+            return;
+          }
+          const body = await readJson(request);
+          const nextPreset = body.stylePreset
+            ? normalizeStylePreset({ ...existing.stylePreset, ...body.stylePreset })
+            : normalizeStylePreset(existing.stylePreset);
+          const nextCards = (existing.cards || []).map((card) => (
+            body.rebuildPrompts && card.artStatus !== "approved"
+              ? { ...card, artPrompt: buildCardArtReference(card) }
+              : card
+          ));
+          const updated = await store.saveWeeklySet({
+            ...existing,
+            nameHe: body.nameHe !== undefined ? String(body.nameHe).trim() : existing.nameHe,
+            nameEn: body.nameEn !== undefined ? String(body.nameEn).trim() : existing.nameEn,
+            packWeight: body.packWeight !== undefined ? Math.max(0, Math.min(1000, Number(body.packWeight) || 0)) : existing.packWeight,
+            rarities: body.rarities || existing.rarities,
+            status: ["draft", "art_review", "archived"].includes(body.status) ? body.status : existing.status,
+            stylePreset: nextPreset,
+            cards: nextCards,
+          });
+          if (updated.status === "published") await refreshDynamicCatalog();
+          json(response, 200, { set: { ...updated, publishCheck: validateSetForPublish(updated) } });
+          return;
+        }
+
+        const setCardMatch = url.pathname.match(/^\/api\/studio\/pipeline\/sets\/([^/]+)\/cards\/([^/]+)$/);
+        if (request.method === "PATCH" && setCardMatch) {
+          const setId = decodeURIComponent(setCardMatch[1]);
+          const cardId = decodeURIComponent(setCardMatch[2]);
+          const patch = await readJson(request);
+          const updatedCard = await store.updateWeeklySetCard(setId, cardId, patch);
+          if (!updatedCard) {
+            json(response, 404, { error: "WEEKLY_CARD_NOT_FOUND" });
+            return;
+          }
+          const set = await store.getWeeklySet(setId);
+          if (set?.status === "published") await refreshDynamicCatalog();
+          json(response, 200, { card: updatedCard, set: { ...set, publishCheck: validateSetForPublish(set) } });
+          return;
+        }
+
+        const genArtMatch = url.pathname.match(/^\/api\/studio\/pipeline\/sets\/([^/]+)\/generate-art$/);
+        if (request.method === "POST" && genArtMatch) {
+          const setId = decodeURIComponent(genArtMatch[1]);
+          const weeklySet = await store.getWeeklySet(setId);
+          if (!weeklySet) {
+            json(response, 404, { error: "WEEKLY_SET_NOT_FOUND" });
+            return;
+          }
+          const body = await readJson(request).catch(() => ({}));
+          const targets = body.cardId
+            ? (weeklySet.cards || []).filter((c) => c.id === body.cardId)
+            : (weeklySet.cards || []).filter((c) => body.forceAll || c.artStatus !== "approved");
+          if (!targets.length) {
+            json(response, 409, { error: "NO_CARDS_TO_GENERATE" });
+            return;
+          }
+          const generated = [];
+          const errors = [];
+          for (const card of targets) {
+            try {
+              const art = await generateCardArt({
+                weeklySet,
+                card,
+                customPrompt: body.cardId && body.artPrompt ? String(body.artPrompt) : null,
+                dataDir,
+                fetchImpl: pipelineFetch,
+                env: pipelineEnv,
+              });
+              const updatedCard = await store.updateWeeklySetCard(setId, card.id, art);
+              generated.push(updatedCard);
+            } catch (error) {
+              errors.push({ cardId: card.id, error: String(error?.message || error) });
+            }
+          }
+          const refreshed = await store.getWeeklySet(setId);
+          if (refreshed && refreshed.status === "draft" && generated.length) {
+            await store.saveWeeklySet({ ...refreshed, status: "art_review" });
+          }
+          const finalSet = await store.getWeeklySet(setId);
+          json(response, errors.length && !generated.length ? 502 : 200, {
+            generatedCount: generated.length,
+            errors,
+            set: { ...finalSet, publishCheck: validateSetForPublish(finalSet) },
+          });
+          return;
+        }
+
+        const uploadArtMatch = url.pathname.match(/^\/api\/studio\/pipeline\/sets\/([^/]+)\/cards\/([^/]+)\/upload-art$/);
+        if (request.method === "POST" && uploadArtMatch) {
+          const setId = decodeURIComponent(uploadArtMatch[1]);
+          const cardId = decodeURIComponent(uploadArtMatch[2]);
+          // Manual art arrives as a base64 data URL (up to 6MB image in image-gen.js).
+          const body = await readJson(request, 9 * 1024 * 1024);
+          try {
+            const art = await uploadCustomCardArt({
+              setId,
+              cardId,
+              dataUrl: body.dataUrl,
+              dataDir,
+              fetchImpl: pipelineFetch,
+              env: pipelineEnv,
+            });
+            const updatedCard = await store.updateWeeklySetCard(setId, cardId, art);
+            if (!updatedCard) {
+              json(response, 404, { error: "WEEKLY_CARD_NOT_FOUND" });
+              return;
+            }
+            const set = await store.getWeeklySet(setId);
+            if (set?.status === "published") await refreshDynamicCatalog();
+            json(response, 200, { card: updatedCard, set: { ...set, publishCheck: validateSetForPublish(set) } });
+          } catch (error) {
+            json(response, 400, { error: String(error?.message || "UPLOAD_FAILED") });
+          }
+          return;
+        }
+
+        const publishMatch = url.pathname.match(/^\/api\/studio\/pipeline\/sets\/([^/]+)\/publish$/);
+        if (request.method === "POST" && publishMatch) {
+          const setId = decodeURIComponent(publishMatch[1]);
+          const existing = await store.getWeeklySet(setId);
+          if (!existing) {
+            json(response, 404, { error: "WEEKLY_SET_NOT_FOUND" });
+            return;
+          }
+          const check = validateSetForPublish(existing);
+          if (!check.ok) {
+            json(response, 409, { error: "PUBLISH_GATE_BLOCKED", blockers: check.blockers });
+            return;
+          }
+          const published = await store.publishWeeklySet(setId, new Date(now()).toISOString());
+          await refreshDynamicCatalog();
+          json(response, 200, {
+            set: { ...published, publishCheck: validateSetForPublish(published) },
+            liveCardsCount: allCards.length,
+          });
+          return;
+        }
+
+        json(response, 404, { error: "PIPELINE_ROUTE_NOT_FOUND" });
+        return;
+      }
+
       if (request.method === "GET" && url.pathname === "/api/bootstrap") {
         let token = bearer(request);
         await store.hydrateSession(token);
@@ -1904,6 +2388,7 @@ export async function createKalpiApp({
             inviteCode: url.searchParams.get("invite") || url.searchParams.get("ref"),
           });
         }
+        setSessionCookie(response, token, request);
         await store.ensureReferralCode(token);
         json(response, 200, await buildBootstrap(token, await studioRequest()));
         return;
@@ -1920,6 +2405,7 @@ export async function createKalpiApp({
         await store.ensureBinderSlug(token);
         await store.ensureReferralCode(token);
         await stampVisitAndGrant(token);
+        setSessionCookie(response, token, request);
         await prepareDebugTradeBoardForViewer(token, debugRequest);
         json(response, 200, {
           token,
@@ -1972,7 +2458,7 @@ export async function createKalpiApp({
         await store.expireTrades(new Date(now()).toISOString());
         await prepareDebugTradeBoardForViewer(token, debugRequest);
         json(response, 200, {
-          trades: { trades: await store.listTrades(token), simulated: false },
+          trades: { trades: await store.listTrades(token, { tradeUnlockMinCards }), simulated: false },
           leaderboards: await store.leaderboardSummary(allCards, now(), token),
           activity: await store.activitySummary(),
           specialWindow: openSpecialWindow(events.events, now(), store.getSession(token)),
@@ -2124,7 +2610,7 @@ export async function createKalpiApp({
             if (wasFull && current.unseenPulls.length < IDLE_BACKLOG_CAP) resumeIdleClockAfterCap(current, seenMs);
             if (result.accepted.size) applyLoginStreak(current, seenMs);
             if (result.credited) {
-              syncProgression(current, allCards, studioContent?.gameConfig?.progression, seenMs);
+              syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, seenMs);
             }
             return result;
           });
@@ -2225,7 +2711,7 @@ export async function createKalpiApp({
               const currentMs = now();
               const pool = activeIdleCards(allCards, currentMs);
               const reward = await store.withSession(token, async (current) => {
-                syncProgression(current, allCards, studioContent?.gameConfig?.progression, currentMs);
+                syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, currentMs);
                 const rank = current.pendingRankRewards?.shift();
                 if (!rank) return null;
                 const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(current), current.idleDuplicateStreak));
@@ -2244,6 +2730,69 @@ export async function createKalpiApp({
                   rank: reward.rank,
                   cards: [reward.instance],
                   state: stateFor(store.getSession(token)),
+                },
+              };
+            },
+          );
+          if (result.replayed) response.setHeader("idempotency-replayed", "true");
+          json(response, result.status, result.body);
+          return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/rewards/achievement") {
+          const body = await readJson(request);
+          const achievementId = String(body.achievementId || "").trim();
+          if (!achievementId) {
+            json(response, 400, { error: "ACHIEVEMENT_REQUIRED" });
+            return;
+          }
+          const result = await store.idempotent(
+            token,
+            idempotencyKey(request) || `ach-reward:${achievementId}`,
+            url.pathname,
+            async () => {
+              const currentMs = now();
+              const fullPool = activeIdleCards(allCards, currentMs);
+              const definitions = playerAchievements();
+              const definition = definitions.find(({ id }) => id === achievementId);
+              if (!definition) return { status: 404, body: { error: "ACHIEVEMENT_NOT_FOUND" } };
+              const rewardMeta = achievementRewardForTier(definition.tier);
+              const tierPool = filterPoolByExactRarity(fullPool, rewardMeta.rarity);
+              if (!tierPool.length) return { status: 409, body: { error: "NO_ACTIVE_RELEASE" } };
+              let extra = {};
+              if (definition.rule === "league") {
+                const leagues = await store.listLeagues(token).catch(() => []);
+                if (leagues.some((league) => (league.members?.length || 0) >= 2)) {
+                  extra = { league: 1 };
+                }
+              }
+              const claimed = await store.withSession(token, async (current) => {
+                stampAchievements(current, allCards, definitions, currentMs, extra);
+                if (!current.achievementsEarned?.[achievementId]) return { error: "ACHIEVEMENT_NOT_EARNED" };
+                current.claimedAchievementRewards ??= [];
+                if (current.claimedAchievementRewards.includes(achievementId)) return { error: "ALREADY_CLAIMED" };
+                const pull = generateIdlePull(idlePullOptions(tierPool, grantedCopyCounts(current), current.idleDuplicateStreak));
+                const pulledAt = new Date(currentMs).toISOString();
+                const instance = await grantCard(current, pull, {
+                  acquiredBy: `achievement-${achievementId}`,
+                  pulledAt,
+                  creditNow: true,
+                  warehouse: false,
+                });
+                current.claimedAchievementRewards.push(achievementId);
+                current.idleDuplicateStreak = instance.isNew ? 0 : current.idleDuplicateStreak + 1;
+                syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, currentMs);
+                return { instance };
+              });
+              if (claimed?.error) return { status: 409, body: { error: claimed.error } };
+              return {
+                status: 201,
+                body: {
+                  mode: "achievement-reward",
+                  achievementId,
+                  reward: rewardMeta,
+                  cards: [claimed.instance],
+                  state: await stateForToken(token),
                 },
               };
             },
@@ -2318,7 +2867,7 @@ export async function createKalpiApp({
         if (request.method === "GET" && url.pathname === "/api/trades") {
           await store.expireTrades(new Date(now()).toISOString());
           await prepareDebugTradeBoardForViewer(token, debugRequest);
-          json(response, 200, { trades: await store.listTrades(token), simulated: false });
+          json(response, 200, { trades: await store.listTrades(token, { tradeUnlockMinCards }), simulated: false });
           return;
         }
 
@@ -2332,6 +2881,17 @@ export async function createKalpiApp({
           await store.setFaction(token, factionId);
           json(response, 200, await stateForToken(token));
           return;
+        }
+
+        async function verifyTradeUnlocked(sessionToken) {
+          const current = store.getSession(sessionToken);
+          const uniqueOwned = Object.keys(current?.inventory || {}).length;
+          if (current?.tradeUnlocked) return { unlocked: true, owned: uniqueOwned };
+          if (uniqueOwned >= tradeUnlockMinCards) {
+            await store.withSession(sessionToken, (s) => { s.tradeUnlocked = true; });
+            return { unlocked: true, owned: uniqueOwned };
+          }
+          return { unlocked: false, owned: uniqueOwned, required: tradeUnlockMinCards };
         }
 
         if (request.method === "POST" && url.pathname === "/api/trades") {
@@ -2350,6 +2910,11 @@ export async function createKalpiApp({
               return;
             }
           }
+          const gate = await verifyTradeUnlocked(token);
+          if (!gate.unlocked) {
+            json(response, 403, { error: "TRADE_LOCKED_MIN_CARDS", owned: gate.owned, required: gate.required });
+            return;
+          }
           const result = await store.idempotent(
             token,
             idempotencyKey(request),
@@ -2363,8 +2928,9 @@ export async function createKalpiApp({
                 wantedCardId: input.wantedCardId,
                 createdAt: new Date(now()).toISOString(),
                 expiresAt: new Date(now() + TRADE_TTL_MS).toISOString(),
+                maxActiveTrades,
               });
-              const trades = await store.listTrades(token);
+              const trades = await store.listTrades(token, { tradeUnlockMinCards });
               if (created?.blocked) {
                 return {
                   status: 409,
@@ -2417,7 +2983,7 @@ export async function createKalpiApp({
             json(response, 409, { error: "TRADE_NOT_CANCELLABLE" });
             return;
           }
-          const trades = await store.listTrades(token);
+          const trades = await store.listTrades(token, { tradeUnlockMinCards });
           json(response, 200, { trade: trades.find(({ tradeId }) => tradeId === tradeCancel[1]), trades, simulated: false });
           return;
         }
@@ -2428,7 +2994,7 @@ export async function createKalpiApp({
             json(response, 404, { error: "NOT_FOUND" });
             return;
           }
-          const currentTrade = (await store.listTrades(token)).find(({ tradeId }) => tradeId === tradeMatch[1]);
+          const currentTrade = (await store.listTrades(token, { tradeUnlockMinCards })).find(({ tradeId }) => tradeId === tradeMatch[1]);
           const wanted = currentTrade ? cardsById.get(currentTrade.wantedCardId) : null;
           const trade = wanted ? await store.simulateTradeMatch({
             tradeId: tradeMatch[1],
@@ -2517,7 +3083,7 @@ export async function createKalpiApp({
             }
             if (!instance || instance.seenAt) return { already: true };
             const credited = creditStreakInstance(current, instance, new Date(now()).toISOString());
-            if (credited) syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
+            if (credited) syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, now());
             ackStreakCalendar(current);
             return { instance, reward };
           }
@@ -2550,6 +3116,11 @@ export async function createKalpiApp({
 
         const tradeAccept = url.pathname.match(/^\/api\/trades\/([^/]+)\/accept$/);
         if (request.method === "POST" && tradeAccept) {
+          const gate = await verifyTradeUnlocked(token);
+          if (!gate.unlocked) {
+            json(response, 403, { error: "TRADE_LOCKED_MIN_CARDS", owned: gate.owned, required: gate.required });
+            return;
+          }
           const input = await readJson(request).catch(() => ({}));
           const { TRADE_MESSAGES_HE } = await import("./trade-core.js");
           const currentTrade = (await store.listTrades(token)).find(({ tradeId }) => tradeId === tradeAccept[1]);
@@ -2567,10 +3138,11 @@ export async function createKalpiApp({
             const card = cardsById.get(cardId);
             return [cardId, card ? rarityTier(card) : "common"];
           }));
+          const acceptMs = now();
           const trade = await store.acceptTrade({
             tradeId: tradeAccept[1],
             sessionToken: token,
-            acceptedAt: new Date(now()).toISOString(),
+            acceptedAt: new Date(acceptMs).toISOString(),
             offeredCardId: input.offeredCardId || null,
             wantedCardId: input.wantedCardId || null,
             offeredFinishes,
@@ -2595,7 +3167,7 @@ export async function createKalpiApp({
           let trades = [];
           let state = null;
           try {
-            trades = await store.listTrades(token);
+            trades = await store.listTrades(token, { tradeUnlockMinCards });
           } catch {
             /* Display-only. The accept already transferred cards. */
           }
@@ -2714,15 +3286,17 @@ export async function createKalpiApp({
             return;
           }
           await store.withSession(token, async (current) => {
-            if (current.inventory[card.id]) return;
-            const unseenId = (current.unseenPulls || []).find((id) =>
-              current.instances.some((item) => item.instanceId === id && item.cardId === card.id));
-            if (unseenId) {
-              const credited = creditSeenInstances(current, [unseenId], new Date(now()).toISOString());
-              if (credited.credited) {
-                syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
+            if (current.inventory[card.id] && !input.allowDuplicate) return;
+            if (!input.allowDuplicate) {
+              const unseenId = (current.unseenPulls || []).find((id) =>
+                current.instances.some((item) => item.instanceId === id && item.cardId === card.id));
+              if (unseenId) {
+                const credited = creditSeenInstances(current, [unseenId], new Date(now()).toISOString());
+                if (credited.credited) {
+                  syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, now());
+                }
+                return;
               }
-              return;
             }
             await grantCard(current, { cardId: card.id, finish: card.rarity }, {
               acquiredBy: "debug-unlock",
@@ -3234,6 +3808,11 @@ export async function createKalpiApp({
         return;
       }
 
+      if (url.pathname.startsWith("/generated-art/")) {
+        await serveFile(request, response, path.join(dataDir, "generated-art"), url.pathname.slice("/generated-art/".length));
+        return;
+      }
+
       if (docsDir && url.pathname.startsWith("/project-docs/")) {
         if (!debugRequest) {
           json(response, 404, { error: "NOT_FOUND" });
@@ -3254,8 +3833,11 @@ export async function createKalpiApp({
         message: error.message,
         stack: process.env.NODE_ENV === "production" ? undefined : error.stack,
       }));
-      if (!response.headersSent) json(response, 500, { error: "SERVER_ERROR" });
-      else response.end();
+      if (!response.headersSent) {
+        json(response, error?.message === "REQUEST_TOO_LARGE" ? 413 : 500, {
+          error: error?.message === "REQUEST_TOO_LARGE" ? "REQUEST_TOO_LARGE" : "SERVER_ERROR",
+        });
+      } else response.end();
     }
   };
   if (holderWarm) store.refreshCardHolderSnapshot().catch(() => {});

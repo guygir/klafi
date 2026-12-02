@@ -3,7 +3,49 @@ const lookOnlyShowcase = (() => {
   if (path === "/share/binder") return true;
   return new URLSearchParams(location.search).get("showcase") === "1";
 })();
-const token = lookOnlyShowcase ? null : localStorage.getItem("kalpi-alpha-session");
+const sessionTokenPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function readSessionCookie() {
+  const match = String(document.cookie || "").match(/(?:^|;\s*)klafi_session=([^;]+)/);
+  if (!match?.[1]) return null;
+  try {
+    const value = decodeURIComponent(match[1]).trim();
+    return sessionTokenPattern.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+function writeSessionCookie(value) {
+  if (!value || !sessionTokenPattern.test(value)) return;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `klafi_session=${encodeURIComponent(value)}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+}
+function consumeRecoverToken() {
+  const params = new URLSearchParams(location.search);
+  const hashParams = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
+  const candidate = (params.get("recover") || hashParams.get("recover") || "").trim();
+  if (!sessionTokenPattern.test(candidate)) return null;
+  try {
+    const clean = new URL(location.href);
+    clean.searchParams.delete("recover");
+    if (hashParams.has("recover")) clean.hash = "";
+    history.replaceState({}, "", `${clean.pathname}${clean.search}${clean.hash}`);
+  } catch {
+    /* Keep going even if history API is restricted. */
+  }
+  return candidate;
+}
+const recoveredToken = lookOnlyShowcase ? null : consumeRecoverToken();
+const existingToken = lookOnlyShowcase ? null : (localStorage.getItem("kalpi-alpha-session") || readSessionCookie());
+// Never overwrite an existing device session with an unverified ?recover= token; app.js verifies it via /api/state first.
+if (recoveredToken && recoveredToken !== existingToken) {
+  window.__kalpiPendingRecoverToken = recoveredToken;
+}
+const storedToken = lookOnlyShowcase ? null : (existingToken || null);
+if (storedToken) {
+  try { localStorage.setItem("kalpi-alpha-session", storedToken); } catch {}
+  writeSessionCookie(storedToken);
+}
+const token = storedToken;
 const headers = token ? { authorization: `Bearer ${token}` } : {};
 const PENDING_INVITE_KEY = "klafi-pending-invite";
 function pendingInvite() {

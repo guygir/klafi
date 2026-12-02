@@ -1,0 +1,7284 @@
+{
+  "schemaVersion": 1,
+  "election": "26th Knesset",
+  "asOfDate": "2026-10-30",
+  "note": "Final official results. nameHe is the CEC submitted form (surname first). elected = rank <= final seats of the list. Lists כן and צבי were approved but did not contest the election.",
+  "sources": [
+    "https://votes26.bechirot.gov.il/",
+    "https://www.gov.il/he/pages/candidates-lists-26",
+    "https://bechirot.fyi/lists/26"
+  ],
+  "parties": [
+    {
+      "letters": "מחל",
+      "nameHe": "הליכוד בהנהגת בנימין נתניהו לראשות הממשלה",
+      "gamePartyId": "LIK",
+      "seats": 27,
+      "votes": 1167591,
+      "voteSharePct": 20.51,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "נתניהו בנימין",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "כהן אליהו",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "אוחנה אמיר",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "לוין יריב גדעון",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "רגב מרים",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "כץ ישראל",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "סער גדעון משה",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "כץ אופיר",
+          "elected": true
+        },
+        {
+          "rank": 9,
+          "nameHe": "גואילי טלי",
+          "elected": true
+        },
+        {
+          "rank": 10,
+          "nameHe": "קיש יואב",
+          "elected": true
+        },
+        {
+          "rank": 11,
+          "nameHe": "ברדוגו יעקב",
+          "elected": true
+        },
+        {
+          "rank": 12,
+          "nameHe": "זוהר מכלוף",
+          "elected": true
+        },
+        {
+          "rank": 13,
+          "nameHe": "כהן אלמוג",
+          "elected": true
+        },
+        {
+          "rank": 14,
+          "nameHe": "שיקלי עמיחי",
+          "elected": true
+        },
+        {
+          "rank": 15,
+          "nameHe": "מדן אלישע",
+          "elected": true
+        },
+        {
+          "rank": 16,
+          "nameHe": "פטר דוד",
+          "elected": true
+        },
+        {
+          "rank": 17,
+          "nameHe": "סעדה משה",
+          "elected": true
+        },
+        {
+          "rank": 18,
+          "nameHe": "כץ חיים",
+          "elected": true
+        },
+        {
+          "rank": 19,
+          "nameHe": "אמסלם דוד",
+          "elected": true
+        },
+        {
+          "rank": 20,
+          "nameHe": "עטייה חוה",
+          "elected": true
+        },
+        {
+          "rank": 21,
+          "nameHe": "ביסמוט בעז",
+          "elected": true
+        },
+        {
+          "rank": 22,
+          "nameHe": "ביטן דוד",
+          "elected": true
+        },
+        {
+          "rank": 23,
+          "nameHe": "קרעי שלמה",
+          "elected": true
+        },
+        {
+          "rank": 24,
+          "nameHe": "ברקת ניר",
+          "elected": true
+        },
+        {
+          "rank": 25,
+          "nameHe": "גמליאל דמרי גילה",
+          "elected": true
+        },
+        {
+          "rank": 26,
+          "nameHe": "גולדשמידט אלי",
+          "elected": true
+        },
+        {
+          "rank": 27,
+          "nameHe": "תדמור ארז",
+          "elected": true
+        },
+        {
+          "rank": 28,
+          "nameHe": "לרנר שלמה יוסף",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "בונצל יצחק",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "פרץ משה בנימין",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "אוחנה שוקי יהושע",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "אלקין זאב",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "הלוי עמית",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "אטיאס בובליל קרן",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "בוארון אביחי אברהם",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "נוה אפרים",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "סעדה שרון",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "מלביצקי חנוך דב",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "אוחיון נתנאל",
+          "elected": false
+        },
+        {
+          "rank": 40,
+          "nameHe": "בדרה גולן פלורה מאי",
+          "elected": false
+        },
+        {
+          "rank": 41,
+          "nameHe": "מולא מולא",
+          "elected": false
+        },
+        {
+          "rank": 42,
+          "nameHe": "רובין צביאל",
+          "elected": false
+        },
+        {
+          "rank": 43,
+          "nameHe": "וורקו גברה",
+          "elected": false
+        },
+        {
+          "rank": 44,
+          "nameHe": "שיטרית קטרין",
+          "elected": false
+        },
+        {
+          "rank": 45,
+          "nameHe": "פרידמן אלכסנדר",
+          "elected": false
+        },
+        {
+          "rank": 46,
+          "nameHe": "סילמן עידית",
+          "elected": false
+        },
+        {
+          "rank": 47,
+          "nameHe": "קלנר אריאל",
+          "elected": false
+        },
+        {
+          "rank": 48,
+          "nameHe": "דיכטר אברהם משה",
+          "elected": false
+        },
+        {
+          "rank": 49,
+          "nameHe": "גואטה ששון ששי",
+          "elected": false
+        },
+        {
+          "rank": 50,
+          "nameHe": "דנינו שלום",
+          "elected": false
+        },
+        {
+          "rank": 51,
+          "nameHe": "קטש שבתאי",
+          "elected": false
+        },
+        {
+          "rank": 52,
+          "nameHe": "הכהן רבין חיימוב אלישיב שר שלום",
+          "elected": false
+        },
+        {
+          "rank": 53,
+          "nameHe": "פיטוסי יוסף",
+          "elected": false
+        },
+        {
+          "rank": 54,
+          "nameHe": "עבד פארס",
+          "elected": false
+        },
+        {
+          "rank": 55,
+          "nameHe": "גלילי שי",
+          "elected": false
+        },
+        {
+          "rank": 56,
+          "nameHe": "יוגב מטי",
+          "elected": false
+        },
+        {
+          "rank": 57,
+          "nameHe": "אלי אייל",
+          "elected": false
+        },
+        {
+          "rank": 58,
+          "nameHe": "קלך שי שמואל יצחק",
+          "elected": false
+        },
+        {
+          "rank": 59,
+          "nameHe": "דיין עוזי",
+          "elected": false
+        },
+        {
+          "rank": 60,
+          "nameHe": "טל אבשלום",
+          "elected": false
+        },
+        {
+          "rank": 61,
+          "nameHe": "חדד אלון",
+          "elected": false
+        },
+        {
+          "rank": 62,
+          "nameHe": "קאפח דרור",
+          "elected": false
+        },
+        {
+          "rank": 63,
+          "nameHe": "זידאן סמיר",
+          "elected": false
+        },
+        {
+          "rank": 64,
+          "nameHe": "דז'ורייב אברהם",
+          "elected": false
+        },
+        {
+          "rank": 65,
+          "nameHe": "שקלים אושר",
+          "elected": false
+        },
+        {
+          "rank": 66,
+          "nameHe": "אלוש גבי גבריאל",
+          "elected": false
+        },
+        {
+          "rank": 67,
+          "nameHe": "חייקין ויטלי",
+          "elected": false
+        },
+        {
+          "rank": 68,
+          "nameHe": "זרו אלמז",
+          "elected": false
+        },
+        {
+          "rank": 69,
+          "nameHe": "טמשוט יורם",
+          "elected": false
+        },
+        {
+          "rank": 70,
+          "nameHe": "מזמר טוב יוחנן",
+          "elected": false
+        },
+        {
+          "rank": 71,
+          "nameHe": "גורל משה חיים",
+          "elected": false
+        },
+        {
+          "rank": 72,
+          "nameHe": "שטרית יוחאי",
+          "elected": false
+        },
+        {
+          "rank": 73,
+          "nameHe": "כהן אדי",
+          "elected": false
+        },
+        {
+          "rank": 74,
+          "nameHe": "שמש זאב",
+          "elected": false
+        },
+        {
+          "rank": 75,
+          "nameHe": "שתיוי אליהו",
+          "elected": false
+        },
+        {
+          "rank": 76,
+          "nameHe": "עבד עפיף",
+          "elected": false
+        },
+        {
+          "rank": 77,
+          "nameHe": "הדר מאי",
+          "elected": false
+        },
+        {
+          "rank": 78,
+          "nameHe": "בר גיל יעקב",
+          "elected": false
+        },
+        {
+          "rank": 79,
+          "nameHe": "חרלפ דור",
+          "elected": false
+        },
+        {
+          "rank": 80,
+          "nameHe": "שאשא כהן אביחי ציון",
+          "elected": false
+        },
+        {
+          "rank": 81,
+          "nameHe": "ברוך עדי",
+          "elected": false
+        },
+        {
+          "rank": 82,
+          "nameHe": "מילוא דין",
+          "elected": false
+        },
+        {
+          "rank": 83,
+          "nameHe": "בן-שושן יואל שלמה",
+          "elected": false
+        },
+        {
+          "rank": 84,
+          "nameHe": "לנקרי ציון",
+          "elected": false
+        },
+        {
+          "rank": 85,
+          "nameHe": "מור דודו",
+          "elected": false
+        },
+        {
+          "rank": 86,
+          "nameHe": "בוכניק אריאל",
+          "elected": false
+        },
+        {
+          "rank": 87,
+          "nameHe": "מיכאליס אמציה אהרון",
+          "elected": false
+        },
+        {
+          "rank": 88,
+          "nameHe": "סבאן אופיר",
+          "elected": false
+        },
+        {
+          "rank": 89,
+          "nameHe": "ניניו אהוד",
+          "elected": false
+        },
+        {
+          "rank": 90,
+          "nameHe": "סושרד עודד יהודה",
+          "elected": false
+        },
+        {
+          "rank": 91,
+          "nameHe": "לסקר מרציאנו גוליאט",
+          "elected": false
+        },
+        {
+          "rank": 92,
+          "nameHe": "שטגמן איריס רחל",
+          "elected": false
+        },
+        {
+          "rank": 93,
+          "nameHe": "פינברג צפורה",
+          "elected": false
+        },
+        {
+          "rank": 94,
+          "nameHe": "בן פנחס יוסף-איל",
+          "elected": false
+        },
+        {
+          "rank": 95,
+          "nameHe": "אברהם דוד",
+          "elected": false
+        },
+        {
+          "rank": 96,
+          "nameHe": "מתתיהו כוכבה",
+          "elected": false
+        },
+        {
+          "rank": 97,
+          "nameHe": "שרעבי רצון",
+          "elected": false
+        },
+        {
+          "rank": 98,
+          "nameHe": "דה מרקדו רחל",
+          "elected": false
+        },
+        {
+          "rank": 99,
+          "nameHe": "אלוני ממו מדינה",
+          "elected": false
+        },
+        {
+          "rank": 100,
+          "nameHe": "קליינר מיכאל",
+          "elected": false
+        },
+        {
+          "rank": 101,
+          "nameHe": "אוחנה מאיר שמעון",
+          "elected": false
+        },
+        {
+          "rank": 102,
+          "nameHe": "סלמון צפריר",
+          "elected": false
+        },
+        {
+          "rank": 103,
+          "nameHe": "לנדא אילה",
+          "elected": false
+        },
+        {
+          "rank": 104,
+          "nameHe": "מלמד יונתן גמליאל",
+          "elected": false
+        },
+        {
+          "rank": 105,
+          "nameHe": "יפרח אורנה",
+          "elected": false
+        },
+        {
+          "rank": 106,
+          "nameHe": "שלוח אליהו",
+          "elected": false
+        },
+        {
+          "rank": 107,
+          "nameHe": "קיסטר יוסף",
+          "elected": false
+        },
+        {
+          "rank": 108,
+          "nameHe": "דניאלי יצחק",
+          "elected": false
+        },
+        {
+          "rank": 109,
+          "nameHe": "נתח ברוך",
+          "elected": false
+        },
+        {
+          "rank": 110,
+          "nameHe": "החרמוני בת שבע",
+          "elected": false
+        },
+        {
+          "rank": 111,
+          "nameHe": "שישיצקי יצחק מאיר",
+          "elected": false
+        },
+        {
+          "rank": 112,
+          "nameHe": "רייף מיכאל",
+          "elected": false
+        },
+        {
+          "rank": 113,
+          "nameHe": "שמרגד יעל",
+          "elected": false
+        },
+        {
+          "rank": 114,
+          "nameHe": "שפיגל חדוה",
+          "elected": false
+        },
+        {
+          "rank": 115,
+          "nameHe": "בלומנטל נעמי",
+          "elected": false
+        },
+        {
+          "rank": 116,
+          "nameHe": "טימור אסתר",
+          "elected": false
+        },
+        {
+          "rank": 117,
+          "nameHe": "גל ענבל פריטנה",
+          "elected": false
+        },
+        {
+          "rank": 118,
+          "nameHe": "ביטון בנימין",
+          "elected": false
+        },
+        {
+          "rank": 119,
+          "nameHe": "ברוט צביקה",
+          "elected": false
+        },
+        {
+          "rank": 120,
+          "nameHe": "ביבס חיים",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "דרך",
+      "nameHe": "ישר! עם איזנקוט לראשות הממשלה מאחדים את ישראל",
+      "gamePartyId": "YSR",
+      "seats": 21,
+      "votes": 913629,
+      "voteSharePct": 16.05,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "איזנקוט גד",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "כהן יורם",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "פרקש הכהן אורית",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "אלטשולר עדי",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "כהנא מתן",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "טרופר יחיאל משה",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "מרידור שאול",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "איפרגן תאיר סולי",
+          "elected": true
+        },
+        {
+          "rank": 9,
+          "nameHe": "גני גונן אושרת",
+          "elected": true
+        },
+        {
+          "rank": 10,
+          "nameHe": "שפירא שירה",
+          "elected": true
+        },
+        {
+          "rank": 11,
+          "nameHe": "הרוש גיטי עינבר",
+          "elected": true
+        },
+        {
+          "rank": 12,
+          "nameHe": "שטרן אלעזר",
+          "elected": true
+        },
+        {
+          "rank": 13,
+          "nameHe": "אבו רוקן כמיל",
+          "elected": true
+        },
+        {
+          "rank": 14,
+          "nameHe": "בכר דבורה",
+          "elected": true
+        },
+        {
+          "rank": 15,
+          "nameHe": "ריף אלקס",
+          "elected": true
+        },
+        {
+          "rank": 16,
+          "nameHe": "יחזקאלי בליליוס ענבר",
+          "elected": true
+        },
+        {
+          "rank": 17,
+          "nameHe": "פולקמן רועי שמואל",
+          "elected": true
+        },
+        {
+          "rank": 18,
+          "nameHe": "זרי ישראל",
+          "elected": true
+        },
+        {
+          "rank": 19,
+          "nameHe": "אוחנה טל",
+          "elected": true
+        },
+        {
+          "rank": 20,
+          "nameHe": "פרץ אליסף",
+          "elected": true
+        },
+        {
+          "rank": 21,
+          "nameHe": "טבג'ה יפה",
+          "elected": true
+        },
+        {
+          "rank": 22,
+          "nameHe": "חג'בי ניר",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "ברקאי רון",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "פישר שי אנדראה",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "פולק דוד ליאן",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "כהן רועי",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "רוזן זיו",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "באש גוסלין",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "פוטרמן אלון צבי",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "מולנר טלי",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "אבריאל גיל",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "בן דוד עוזרי שירן",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "אליה אלירן",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "גלבר הלן",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "יחיאב שלומי",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "מאיר הילה",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "בן-עטיה יצקן רן",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "זקס אליענה מיי",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "זאגא גדעון",
+          "elected": false
+        },
+        {
+          "rank": 40,
+          "nameHe": "משה דוידוביץ",
+          "elected": false
+        },
+        {
+          "rank": 41,
+          "nameHe": "אברבוך אלכסנדר",
+          "elected": false
+        },
+        {
+          "rank": 42,
+          "nameHe": "ירון שי",
+          "elected": false
+        },
+        {
+          "rank": 43,
+          "nameHe": "רז רחלי",
+          "elected": false
+        },
+        {
+          "rank": 44,
+          "nameHe": "גוזלן דוד",
+          "elected": false
+        },
+        {
+          "rank": 45,
+          "nameHe": "ישראלוביץ נטע",
+          "elected": false
+        },
+        {
+          "rank": 46,
+          "nameHe": "גושן אדם",
+          "elected": false
+        },
+        {
+          "rank": 47,
+          "nameHe": "קוריאט אבי",
+          "elected": false
+        },
+        {
+          "rank": 48,
+          "nameHe": "מלמד ארז",
+          "elected": false
+        },
+        {
+          "rank": 49,
+          "nameHe": "אלמלם אבו מיכל",
+          "elected": false
+        },
+        {
+          "rank": 50,
+          "nameHe": "עמר אליאור",
+          "elected": false
+        },
+        {
+          "rank": 51,
+          "nameHe": "אלימלך ליאור",
+          "elected": false
+        },
+        {
+          "rank": 52,
+          "nameHe": "נממי שי",
+          "elected": false
+        },
+        {
+          "rank": 53,
+          "nameHe": "נחום רותם-יהב",
+          "elected": false
+        },
+        {
+          "rank": 54,
+          "nameHe": "היב יחיא",
+          "elected": false
+        },
+        {
+          "rank": 55,
+          "nameHe": "פליישר אלעד",
+          "elected": false
+        },
+        {
+          "rank": 56,
+          "nameHe": "אזיה ג'ני ג'נט",
+          "elected": false
+        },
+        {
+          "rank": 57,
+          "nameHe": "הירשפלד יהונתן נמרוד",
+          "elected": false
+        },
+        {
+          "rank": 58,
+          "nameHe": "בכר פזית",
+          "elected": false
+        },
+        {
+          "rank": 59,
+          "nameHe": "קמינסקי מיכל",
+          "elected": false
+        },
+        {
+          "rank": 60,
+          "nameHe": "צמח אוראל רתם",
+          "elected": false
+        },
+        {
+          "rank": 61,
+          "nameHe": "לביא בן-שימול סול",
+          "elected": false
+        },
+        {
+          "rank": 62,
+          "nameHe": "יואל בר",
+          "elected": false
+        },
+        {
+          "rank": 63,
+          "nameHe": "וידריך דידיו תל אביב לי",
+          "elected": false
+        },
+        {
+          "rank": 64,
+          "nameHe": "בר דוד אהוד",
+          "elected": false
+        },
+        {
+          "rank": 65,
+          "nameHe": "פרי דניאל שרית",
+          "elected": false
+        },
+        {
+          "rank": 66,
+          "nameHe": "שרבי יונגר עדי",
+          "elected": false
+        },
+        {
+          "rank": 67,
+          "nameHe": "צדקיה שלומי",
+          "elected": false
+        },
+        {
+          "rank": 68,
+          "nameHe": "קרבר אריאל",
+          "elected": false
+        },
+        {
+          "rank": 69,
+          "nameHe": "צלנר אסף צבי",
+          "elected": false
+        },
+        {
+          "rank": 70,
+          "nameHe": "קימברג אילה",
+          "elected": false
+        },
+        {
+          "rank": 71,
+          "nameHe": "זבולוני עמיר",
+          "elected": false
+        },
+        {
+          "rank": 72,
+          "nameHe": "יואלי לרנר מרב",
+          "elected": false
+        },
+        {
+          "rank": 73,
+          "nameHe": "עיאש דניאל",
+          "elected": false
+        },
+        {
+          "rank": 74,
+          "nameHe": "גלבוע שי חיים",
+          "elected": false
+        },
+        {
+          "rank": 75,
+          "nameHe": "זריהן הלר כרמל",
+          "elected": false
+        },
+        {
+          "rank": 76,
+          "nameHe": "דוד בשמת",
+          "elected": false
+        },
+        {
+          "rank": 77,
+          "nameHe": "ברנשטיין אילן",
+          "elected": false
+        },
+        {
+          "rank": 78,
+          "nameHe": "אברהם הלוי דוד",
+          "elected": false
+        },
+        {
+          "rank": 79,
+          "nameHe": "נעים ענבל",
+          "elected": false
+        },
+        {
+          "rank": 80,
+          "nameHe": "טייץ אורנה",
+          "elected": false
+        },
+        {
+          "rank": 81,
+          "nameHe": "קפלן ניבה בינה",
+          "elected": false
+        },
+        {
+          "rank": 82,
+          "nameHe": "נוימרק זוהר",
+          "elected": false
+        },
+        {
+          "rank": 83,
+          "nameHe": "קלוגר הדר שרית",
+          "elected": false
+        },
+        {
+          "rank": 84,
+          "nameHe": "בנסטי ליאור",
+          "elected": false
+        },
+        {
+          "rank": 85,
+          "nameHe": "ברויטמן אבי",
+          "elected": false
+        },
+        {
+          "rank": 86,
+          "nameHe": "מזרחי מיכל",
+          "elected": false
+        },
+        {
+          "rank": 87,
+          "nameHe": "פוטשניק איל",
+          "elected": false
+        },
+        {
+          "rank": 88,
+          "nameHe": "באשא לי",
+          "elected": false
+        },
+        {
+          "rank": 89,
+          "nameHe": "גריפין ירדן",
+          "elected": false
+        },
+        {
+          "rank": 90,
+          "nameHe": "איתן אורן",
+          "elected": false
+        },
+        {
+          "rank": 91,
+          "nameHe": "עמרי לוין",
+          "elected": false
+        },
+        {
+          "rank": 92,
+          "nameHe": "פרנקל ישראלי גלי",
+          "elected": false
+        },
+        {
+          "rank": 93,
+          "nameHe": "חיים כץ עינת",
+          "elected": false
+        },
+        {
+          "rank": 94,
+          "nameHe": "חביש מולא סילין",
+          "elected": false
+        },
+        {
+          "rank": 95,
+          "nameHe": "דז'יאן דוד הרבה",
+          "elected": false
+        },
+        {
+          "rank": 96,
+          "nameHe": "רן חסיה",
+          "elected": false
+        },
+        {
+          "rank": 97,
+          "nameHe": "מזרחי אפרת חיה",
+          "elected": false
+        },
+        {
+          "rank": 98,
+          "nameHe": "גרנות יאיר אריה",
+          "elected": false
+        },
+        {
+          "rank": 99,
+          "nameHe": "הררי אילן",
+          "elected": false
+        },
+        {
+          "rank": 100,
+          "nameHe": "זמורה עמיר",
+          "elected": false
+        },
+        {
+          "rank": 101,
+          "nameHe": "עפרוני אסתר",
+          "elected": false
+        },
+        {
+          "rank": 102,
+          "nameHe": "בורושק מתי",
+          "elected": false
+        },
+        {
+          "rank": 103,
+          "nameHe": "יזהר טל",
+          "elected": false
+        },
+        {
+          "rank": 104,
+          "nameHe": "ז'אן עידן",
+          "elected": false
+        },
+        {
+          "rank": 105,
+          "nameHe": "שרון חן",
+          "elected": false
+        },
+        {
+          "rank": 106,
+          "nameHe": "גל מירלה",
+          "elected": false
+        },
+        {
+          "rank": 107,
+          "nameHe": "כמיסה רז שאול",
+          "elected": false
+        },
+        {
+          "rank": 108,
+          "nameHe": "מזרחי אברהם",
+          "elected": false
+        },
+        {
+          "rank": 109,
+          "nameHe": "מרידור דן",
+          "elected": false
+        },
+        {
+          "rank": 110,
+          "nameHe": "גרשטיין מרקל הרטל",
+          "elected": false
+        },
+        {
+          "rank": 111,
+          "nameHe": "זהב חממי ספיר",
+          "elected": false
+        },
+        {
+          "rank": 112,
+          "nameHe": "אלבג אלי",
+          "elected": false
+        },
+        {
+          "rank": 113,
+          "nameHe": "אלבג שירה",
+          "elected": false
+        },
+        {
+          "rank": 114,
+          "nameHe": "טרכטנברג מנואל",
+          "elected": false
+        },
+        {
+          "rank": 115,
+          "nameHe": "לוי יהונתן",
+          "elected": false
+        },
+        {
+          "rank": 116,
+          "nameHe": "עבאס ג'דעאן",
+          "elected": false
+        },
+        {
+          "rank": 117,
+          "nameHe": "בר שלום עדינה",
+          "elected": false
+        },
+        {
+          "rank": 118,
+          "nameHe": "שפר גדעון",
+          "elected": false
+        },
+        {
+          "rank": 119,
+          "nameHe": "בן-עמי אהד",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "רק",
+      "nameHe": "ביחד בראשות נפתלי בנט",
+      "gamePartyId": "BYD",
+      "seats": 12,
+      "votes": 532018,
+      "voteSharePct": 9.35,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "בנט נפתלי",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "לפיד יאיר",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "טרנר אייל קרן",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "בן ארי מירב",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "אבישר בן חורין לירן",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "תיבון נעם משה",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "הירש נגרי מיכל טליה",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "גינזבורג איתן",
+          "elected": true
+        },
+        {
+          "rank": 9,
+          "nameHe": "כהן מירב",
+          "elected": true
+        },
+        {
+          "rank": 10,
+          "nameHe": "שלו יונתן",
+          "elected": true
+        },
+        {
+          "rank": 11,
+          "nameHe": "נעים ארמן ברוריה",
+          "elected": true
+        },
+        {
+          "rank": 12,
+          "nameHe": "בן ברק רם",
+          "elected": true
+        },
+        {
+          "rank": 13,
+          "nameHe": "סטרוגו אמיר",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "שירי נאור",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "זאבי ניסן",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "בליאק ולדימיר",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "אלידן-הראל אורלי",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "להב הרצנו יוראי",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "ורון שחר",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "פרידמן יסמין",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "איילון קובו אסתי",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "אטיאס מויאל נטע",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "סלטן ג'רמי",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "טור-פז משה יהודה",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "פלוטניצקי צבי גריגורי",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "קנטור אולסיה",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "דוידסון סימון",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "גיל מתי",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "טל מירון שלי",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "וינר תומר",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "איריש מלכאי רוני",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "מזאל שחר תמר",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "צרפתי הרכבי מטי",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "לין שטרן יעל",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "ברדה עמית",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "עזוז עדי עליזה",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "ארקוס ליאת חדוה",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "חיים עוז",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "קרן עידו",
+          "elected": false
+        },
+        {
+          "rank": 40,
+          "nameHe": "ויס אסף",
+          "elected": false
+        },
+        {
+          "rank": 41,
+          "nameHe": "מלאכי יחזקאל משה",
+          "elected": false
+        },
+        {
+          "rank": 42,
+          "nameHe": "גול חנה",
+          "elected": false
+        },
+        {
+          "rank": 43,
+          "nameHe": "צימרמן מרב",
+          "elected": false
+        },
+        {
+          "rank": 44,
+          "nameHe": "אבו אל היג'א מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 45,
+          "nameHe": "כהן ז'אנה",
+          "elected": false
+        },
+        {
+          "rank": 46,
+          "nameHe": "לוי הילה אינס",
+          "elected": false
+        },
+        {
+          "rank": 47,
+          "nameHe": "אדלר דבורה",
+          "elected": false
+        },
+        {
+          "rank": 48,
+          "nameHe": "עוז רוזגוביץ אלעד",
+          "elected": false
+        },
+        {
+          "rank": 49,
+          "nameHe": "סבג יוסף",
+          "elected": false
+        },
+        {
+          "rank": 50,
+          "nameHe": "סלבני כבביה מיכל",
+          "elected": false
+        },
+        {
+          "rank": 51,
+          "nameHe": "ברק אבנר",
+          "elected": false
+        },
+        {
+          "rank": 52,
+          "nameHe": "שוייצר הדר",
+          "elected": false
+        },
+        {
+          "rank": 53,
+          "nameHe": "ערד עופר",
+          "elected": false
+        },
+        {
+          "rank": 54,
+          "nameHe": "חיימוביץ יהודה",
+          "elected": false
+        },
+        {
+          "rank": 55,
+          "nameHe": "קליין בר נוי אמונה חן",
+          "elected": false
+        },
+        {
+          "rank": 56,
+          "nameHe": "כראם גסאן",
+          "elected": false
+        },
+        {
+          "rank": 57,
+          "nameHe": "אחרק אליס",
+          "elected": false
+        },
+        {
+          "rank": 58,
+          "nameHe": "שאשא שי-לי",
+          "elected": false
+        },
+        {
+          "rank": 59,
+          "nameHe": "רז חוה שרון",
+          "elected": false
+        },
+        {
+          "rank": 60,
+          "nameHe": "שילה אלידור",
+          "elected": false
+        },
+        {
+          "rank": 61,
+          "nameHe": "מרגוליס מישאל אסנת",
+          "elected": false
+        },
+        {
+          "rank": 62,
+          "nameHe": "ורהפטיג זיו",
+          "elected": false
+        },
+        {
+          "rank": 63,
+          "nameHe": "מרגלית רועי",
+          "elected": false
+        },
+        {
+          "rank": 64,
+          "nameHe": "שחר פאר-לי פנינה",
+          "elected": false
+        },
+        {
+          "rank": 65,
+          "nameHe": "לוין אליעזר",
+          "elected": false
+        },
+        {
+          "rank": 66,
+          "nameHe": "זנקו אברהם אורי",
+          "elected": false
+        },
+        {
+          "rank": 67,
+          "nameHe": "משה גוטרמן נטלי",
+          "elected": false
+        },
+        {
+          "rank": 68,
+          "nameHe": "גובזה דמוז",
+          "elected": false
+        },
+        {
+          "rank": 69,
+          "nameHe": "דוד רואי",
+          "elected": false
+        },
+        {
+          "rank": 70,
+          "nameHe": "דרורי ארז",
+          "elected": false
+        },
+        {
+          "rank": 71,
+          "nameHe": "ארקין יוני",
+          "elected": false
+        },
+        {
+          "rank": 72,
+          "nameHe": "קציר אורן",
+          "elected": false
+        },
+        {
+          "rank": 73,
+          "nameHe": "צוקרמן חטואל לידיה",
+          "elected": false
+        },
+        {
+          "rank": 74,
+          "nameHe": "ברוך נמרוד",
+          "elected": false
+        },
+        {
+          "rank": 75,
+          "nameHe": "יובל רונית",
+          "elected": false
+        },
+        {
+          "rank": 76,
+          "nameHe": "אלקובי בת שבע",
+          "elected": false
+        },
+        {
+          "rank": 77,
+          "nameHe": "קוניק-הופמן גלית",
+          "elected": false
+        },
+        {
+          "rank": 78,
+          "nameHe": "גרושקא אוריה",
+          "elected": false
+        },
+        {
+          "rank": 79,
+          "nameHe": "אברמוביץ אסף",
+          "elected": false
+        },
+        {
+          "rank": 80,
+          "nameHe": "כרמל עינת",
+          "elected": false
+        },
+        {
+          "rank": 81,
+          "nameHe": "סבג אפק משה",
+          "elected": false
+        },
+        {
+          "rank": 82,
+          "nameHe": "נוברוזוב פרצוב בטוליה טלי",
+          "elected": false
+        },
+        {
+          "rank": 83,
+          "nameHe": "הויגר טל",
+          "elected": false
+        },
+        {
+          "rank": 84,
+          "nameHe": "פולאק איתי דוד",
+          "elected": false
+        },
+        {
+          "rank": 85,
+          "nameHe": "קלריך ילי",
+          "elected": false
+        },
+        {
+          "rank": 86,
+          "nameHe": "אקרמן נמרוד",
+          "elected": false
+        },
+        {
+          "rank": 87,
+          "nameHe": "עבו שגית",
+          "elected": false
+        },
+        {
+          "rank": 88,
+          "nameHe": "מן עדי",
+          "elected": false
+        },
+        {
+          "rank": 89,
+          "nameHe": "אגרונוב טלי",
+          "elected": false
+        },
+        {
+          "rank": 90,
+          "nameHe": "אברהמי מאירי סתיו",
+          "elected": false
+        },
+        {
+          "rank": 91,
+          "nameHe": "ווגלטר עידו",
+          "elected": false
+        },
+        {
+          "rank": 92,
+          "nameHe": "בר גלעד",
+          "elected": false
+        },
+        {
+          "rank": 93,
+          "nameHe": "סימון הרצוג צביה",
+          "elected": false
+        },
+        {
+          "rank": 94,
+          "nameHe": "סטון אריק",
+          "elected": false
+        },
+        {
+          "rank": 95,
+          "nameHe": "דנה קרין אליז",
+          "elected": false
+        },
+        {
+          "rank": 96,
+          "nameHe": "פייבל אייל",
+          "elected": false
+        },
+        {
+          "rank": 97,
+          "nameHe": "יעקובובסקי איב חיים",
+          "elected": false
+        },
+        {
+          "rank": 98,
+          "nameHe": "בן ישי יעקב",
+          "elected": false
+        },
+        {
+          "rank": 99,
+          "nameHe": "הראל תומר",
+          "elected": false
+        },
+        {
+          "rank": 100,
+          "nameHe": "כחלון סימה",
+          "elected": false
+        },
+        {
+          "rank": 101,
+          "nameHe": "גבע רחל",
+          "elected": false
+        },
+        {
+          "rank": 102,
+          "nameHe": "גולן נגה",
+          "elected": false
+        },
+        {
+          "rank": 103,
+          "nameHe": "כהן אסתר",
+          "elected": false
+        },
+        {
+          "rank": 104,
+          "nameHe": "מוזס יוכבד אבגיל",
+          "elected": false
+        },
+        {
+          "rank": 105,
+          "nameHe": "טופז נורית",
+          "elected": false
+        },
+        {
+          "rank": 106,
+          "nameHe": "כהן אוריאן לי",
+          "elected": false
+        },
+        {
+          "rank": 107,
+          "nameHe": "פוקסמן אילן",
+          "elected": false
+        },
+        {
+          "rank": 108,
+          "nameHe": "אפריאט יצחק",
+          "elected": false
+        },
+        {
+          "rank": 109,
+          "nameHe": "בוחבוט נטע",
+          "elected": false
+        },
+        {
+          "rank": 110,
+          "nameHe": "וונגר מייקלסון מור",
+          "elected": false
+        },
+        {
+          "rank": 111,
+          "nameHe": "גור כהן דלית",
+          "elected": false
+        },
+        {
+          "rank": 112,
+          "nameHe": "לוי גיורא",
+          "elected": false
+        },
+        {
+          "rank": 113,
+          "nameHe": "טבצ'ניק אביטל",
+          "elected": false
+        },
+        {
+          "rank": 114,
+          "nameHe": "אוגש עופר",
+          "elected": false
+        },
+        {
+          "rank": 115,
+          "nameHe": "שחר סיגל",
+          "elected": false
+        },
+        {
+          "rank": 116,
+          "nameHe": "ביטון זיו",
+          "elected": false
+        },
+        {
+          "rank": 117,
+          "nameHe": "ויינשטיין דבורה",
+          "elected": false
+        },
+        {
+          "rank": 118,
+          "nameHe": "סומק רוני",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ודם",
+      "nameHe": "הרשימה המשותפת",
+      "gamePartyId": "JNT",
+      "seats": 11,
+      "votes": 500755,
+      "voteSharePct": 8.8,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "ג'בארין יוסף",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "טיבי אחמד",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "גטאס פאתן",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "עואודה בכר",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "כסיף עופר",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "עטאונה יוסף",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "כרכבי סבאח מהא",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "דראושה אחמד",
+          "elected": true
+        },
+        {
+          "rank": 9,
+          "nameHe": "ושאחי נהאיה",
+          "elected": true
+        },
+        {
+          "rank": 10,
+          "nameHe": "אלנסאסרה חסן",
+          "elected": true
+        },
+        {
+          "rank": 11,
+          "nameHe": "זחאלקה האיתם",
+          "elected": true
+        },
+        {
+          "rank": 12,
+          "nameHe": "נאטור איאס",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "עבדאללה גסאן",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "נוי אורלי",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "סטולר מור שושן",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "קעדאן איעתמאד",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "ואכד עומר",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "מיעארי מואייד",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "גזאווי גאנם",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "זועבי אומניה",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "סנעאללה נסר",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "ח'וריה סרי",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "כבהה לאית",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "קעדאן וליד",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "נועה לוי",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "טאהא עמאר",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "אבו גררה יונס",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "חזאן רים",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "אבו אחמד ואפי",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "שוקיר משעור רודינה",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "גבארה אלמאסה",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "אבו יונס ג'יהאד",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "פאהום שמא רנא",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "עודה סלאם",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "יורן אבינעם",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "ויצמן דיאמונד עינת",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "אבו אל זלף פוואז",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "עואד מרים",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "פרח מרים",
+          "elected": false
+        },
+        {
+          "rank": 40,
+          "nameHe": "מרגלית דויד",
+          "elected": false
+        },
+        {
+          "rank": 41,
+          "nameHe": "זהר רנא",
+          "elected": false
+        },
+        {
+          "rank": 42,
+          "nameHe": "אגבאריה מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 43,
+          "nameHe": "עלי סאלח וסאם",
+          "elected": false
+        },
+        {
+          "rank": 44,
+          "nameHe": "קיים תאופיק",
+          "elected": false
+        },
+        {
+          "rank": 45,
+          "nameHe": "רביע עומר",
+          "elected": false
+        },
+        {
+          "rank": 46,
+          "nameHe": "עמר שיף נטע",
+          "elected": false
+        },
+        {
+          "rank": 47,
+          "nameHe": "נח'אש בשאר",
+          "elected": false
+        },
+        {
+          "rank": 48,
+          "nameHe": "חידר ראמי",
+          "elected": false
+        },
+        {
+          "rank": 49,
+          "nameHe": "שואהנה זכי",
+          "elected": false
+        },
+        {
+          "rank": 50,
+          "nameHe": "אבו חוסין גמיל",
+          "elected": false
+        },
+        {
+          "rank": 51,
+          "nameHe": "ראס מגד",
+          "elected": false
+        },
+        {
+          "rank": 52,
+          "nameHe": "עואד חוסין",
+          "elected": false
+        },
+        {
+          "rank": 53,
+          "nameHe": "שקור בסאם",
+          "elected": false
+        },
+        {
+          "rank": 54,
+          "nameHe": "אחמד כמאל",
+          "elected": false
+        },
+        {
+          "rank": 55,
+          "nameHe": "סכסכ עומר",
+          "elected": false
+        },
+        {
+          "rank": 56,
+          "nameHe": "בדר נוהא",
+          "elected": false
+        },
+        {
+          "rank": 57,
+          "nameHe": "זידאן שווירי שאדי",
+          "elected": false
+        },
+        {
+          "rank": 58,
+          "nameHe": "סאלם יוסף",
+          "elected": false
+        },
+        {
+          "rank": 59,
+          "nameHe": "רינאוי מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 60,
+          "nameHe": "חאג' יחיא מטאוע",
+          "elected": false
+        },
+        {
+          "rank": 61,
+          "nameHe": "אגבאריה וסאם",
+          "elected": false
+        },
+        {
+          "rank": 62,
+          "nameHe": "חמוד עאישה",
+          "elected": false
+        },
+        {
+          "rank": 63,
+          "nameHe": "מריסאת טלאל",
+          "elected": false
+        },
+        {
+          "rank": 64,
+          "nameHe": "ג'סאר חסאן",
+          "elected": false
+        },
+        {
+          "rank": 65,
+          "nameHe": "שלבי מחמוד",
+          "elected": false
+        },
+        {
+          "rank": 66,
+          "nameHe": "ואכד חתאם",
+          "elected": false
+        },
+        {
+          "rank": 67,
+          "nameHe": "זועבי פאדי",
+          "elected": false
+        },
+        {
+          "rank": 68,
+          "nameHe": "סעיד יוסף",
+          "elected": false
+        },
+        {
+          "rank": 69,
+          "nameHe": "בסיוני עזיז",
+          "elected": false
+        },
+        {
+          "rank": 70,
+          "nameHe": "בדראן סלימאן אמיר",
+          "elected": false
+        },
+        {
+          "rank": 71,
+          "nameHe": "בכרי קאסם",
+          "elected": false
+        },
+        {
+          "rank": 72,
+          "nameHe": "ג'ומעה פאוזי",
+          "elected": false
+        },
+        {
+          "rank": 73,
+          "nameHe": "עווידה זיאד",
+          "elected": false
+        },
+        {
+          "rank": 74,
+          "nameHe": "מוסלמאני סאג'דה",
+          "elected": false
+        },
+        {
+          "rank": 75,
+          "nameHe": "מחאג'נה ח'אלד",
+          "elected": false
+        },
+        {
+          "rank": 76,
+          "nameHe": "חביבאללה אחמד",
+          "elected": false
+        },
+        {
+          "rank": 77,
+          "nameHe": "מונייר רסאן",
+          "elected": false
+        },
+        {
+          "rank": 78,
+          "nameHe": "עיראקי סאמח",
+          "elected": false
+        },
+        {
+          "rank": 79,
+          "nameHe": "מישרקי מרואן",
+          "elected": false
+        },
+        {
+          "rank": 80,
+          "nameHe": "אבו פול מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 81,
+          "nameHe": "ראבי איאד",
+          "elected": false
+        },
+        {
+          "rank": 82,
+          "nameHe": "אבו סריחאן ראפת",
+          "elected": false
+        },
+        {
+          "rank": 83,
+          "nameHe": "אבו ליל עבדאללה",
+          "elected": false
+        },
+        {
+          "rank": 84,
+          "nameHe": "טנוס נחלה",
+          "elected": false
+        },
+        {
+          "rank": 85,
+          "nameHe": "כנאנה עימראן",
+          "elected": false
+        },
+        {
+          "rank": 86,
+          "nameHe": "עוידה עואד ערין",
+          "elected": false
+        },
+        {
+          "rank": 87,
+          "nameHe": "שנאוי אניס",
+          "elected": false
+        },
+        {
+          "rank": 88,
+          "nameHe": "דוידי אפרים",
+          "elected": false
+        },
+        {
+          "rank": 89,
+          "nameHe": "מוסא נימר",
+          "elected": false
+        },
+        {
+          "rank": 90,
+          "nameHe": "אסעד סוהיל",
+          "elected": false
+        },
+        {
+          "rank": 91,
+          "nameHe": "עלי אלדין מינא",
+          "elected": false
+        },
+        {
+          "rank": 92,
+          "nameHe": "ח'טיב סמיר",
+          "elected": false
+        },
+        {
+          "rank": 93,
+          "nameHe": "חאג' מוחמד אחמד",
+          "elected": false
+        },
+        {
+          "rank": 94,
+          "nameHe": "שחאדה עסאם",
+          "elected": false
+        },
+        {
+          "rank": 95,
+          "nameHe": "ניקולא עיסא",
+          "elected": false
+        },
+        {
+          "rank": 96,
+          "nameHe": "כנאעני תאופיק",
+          "elected": false
+        },
+        {
+          "rank": 97,
+          "nameHe": "שביטה עבד אל מנאן",
+          "elected": false
+        },
+        {
+          "rank": 98,
+          "nameHe": "דהאמשה מנסור",
+          "elected": false
+        },
+        {
+          "rank": 99,
+          "nameHe": "יוספיה זוהיר",
+          "elected": false
+        },
+        {
+          "rank": 100,
+          "nameHe": "אזברגה ג'מעה",
+          "elected": false
+        },
+        {
+          "rank": 101,
+          "nameHe": "אבו מערוף עבדאללה",
+          "elected": false
+        },
+        {
+          "rank": 102,
+          "nameHe": "ח'ורי סמירה",
+          "elected": false
+        },
+        {
+          "rank": 103,
+          "nameHe": "חנין דב-בוריס",
+          "elected": false
+        },
+        {
+          "rank": 104,
+          "nameHe": "שלחת אנטואן",
+          "elected": false
+        },
+        {
+          "rank": 105,
+          "nameHe": "עבד אל חלים מואנס",
+          "elected": false
+        },
+        {
+          "rank": 106,
+          "nameHe": "אגבאריה עפו",
+          "elected": false
+        },
+        {
+          "rank": 107,
+          "nameHe": "שחאדה אנטאנס",
+          "elected": false
+        },
+        {
+          "rank": 108,
+          "nameHe": "עודה איימן",
+          "elected": false
+        },
+        {
+          "rank": 109,
+          "nameHe": "תומא סלימאן עאידה",
+          "elected": false
+        },
+        {
+          "rank": 110,
+          "nameHe": "יזבק היבה",
+          "elected": false
+        },
+        {
+          "rank": 111,
+          "nameHe": "גוז'נסקי תמר",
+          "elected": false
+        },
+        {
+          "rank": 112,
+          "nameHe": "עאמר עאדל",
+          "elected": false
+        },
+        {
+          "rank": 113,
+          "nameHe": "סוייד חנא",
+          "elected": false
+        },
+        {
+          "rank": 114,
+          "nameHe": "גטאס ראיד",
+          "elected": false
+        },
+        {
+          "rank": 115,
+          "nameHe": "סעדיה אוסאמה",
+          "elected": false
+        },
+        {
+          "rank": 116,
+          "nameHe": "ח'טיב שאוקי",
+          "elected": false
+        },
+        {
+          "rank": 117,
+          "nameHe": "ג'ראיסי ראמז",
+          "elected": false
+        },
+        {
+          "rank": 118,
+          "nameHe": "ברכה מוחמד",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "אמת",
+      "nameHe": "הדמוקרטים בראשות יאיר גולן",
+      "gamePartyId": "DEM",
+      "seats": 8,
+      "votes": 366278,
+      "voteSharePct": 6.44,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "גולן יאיר",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "לזימי נעמה",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "קריב גלעד",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "רייטן מרום אפרת",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "פינק יאיר",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "לסקי שוץ גבריאלה",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "רונן עמרי",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "רוזין מיכל",
+          "elected": true
+        },
+        {
+          "rank": 9,
+          "nameHe": "רדמן משה",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "בשיר סומייה",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "שפר נמרוד",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "זר קצנשטיין מורן",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "דאבוש אבי",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "מואטי אמילי חיה",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "אביטל תומר",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "רוזוליו נאווה חיה",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "שפע רם",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "סלאלחה עלי",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "סיון הופמן רתם",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "עציון ערן",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "מישל מורן",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "רז מוסי",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "סלאמנה גאלב",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "פיאסצקי מורג קטי",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "ח'ניפס אמיר",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "ברוך רון מהרטה",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "בדיר עאיד",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "אריאלי חן",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "ביילין גיל",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "כהן פארן יעל",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "ניסן ערן שלמה",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "רגולסקי הדס",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "באר אביתר",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "וורטמן שהם ענבל",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "מיניץ' בנימין דניאל",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "הופמן אגיב לי",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "ניב ירון",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "גולדמן אליס",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "אגמי יואב",
+          "elected": false
+        },
+        {
+          "rank": 40,
+          "nameHe": "ליכטנשטיין אבישי",
+          "elected": false
+        },
+        {
+          "rank": 41,
+          "nameHe": "דה לם אוליביה עמנואל",
+          "elected": false
+        },
+        {
+          "rank": 42,
+          "nameHe": "בן שאול ישראל צבי",
+          "elected": false
+        },
+        {
+          "rank": 43,
+          "nameHe": "לובטון-גרנות עומר",
+          "elected": false
+        },
+        {
+          "rank": 44,
+          "nameHe": "ייגר זלינגר הדס",
+          "elected": false
+        },
+        {
+          "rank": 45,
+          "nameHe": "ראובני הגר",
+          "elected": false
+        },
+        {
+          "rank": 46,
+          "nameHe": "גיל און יהודית",
+          "elected": false
+        },
+        {
+          "rank": 47,
+          "nameHe": "נבו אביטבול טל",
+          "elected": false
+        },
+        {
+          "rank": 48,
+          "nameHe": "אלפסי סימון",
+          "elected": false
+        },
+        {
+          "rank": 49,
+          "nameHe": "רזניק תומר",
+          "elected": false
+        },
+        {
+          "rank": 50,
+          "nameHe": "לוין דגן",
+          "elected": false
+        },
+        {
+          "rank": 51,
+          "nameHe": "חוסקוביץ סילביו גבריאל",
+          "elected": false
+        },
+        {
+          "rank": 52,
+          "nameHe": "מורג דרור איש שלום",
+          "elected": false
+        },
+        {
+          "rank": 53,
+          "nameHe": "כהן חיה",
+          "elected": false
+        },
+        {
+          "rank": 54,
+          "nameHe": "ביטי (שלוח) אורלי",
+          "elected": false
+        },
+        {
+          "rank": 55,
+          "nameHe": "נורי שקד מאיה",
+          "elected": false
+        },
+        {
+          "rank": 56,
+          "nameHe": "בן יהודה ערן",
+          "elected": false
+        },
+        {
+          "rank": 57,
+          "nameHe": "ברזילי רועי",
+          "elected": false
+        },
+        {
+          "rank": 58,
+          "nameHe": "פרדס אברהם",
+          "elected": false
+        },
+        {
+          "rank": 59,
+          "nameHe": "זועבי עבד אלכרים",
+          "elected": false
+        },
+        {
+          "rank": 60,
+          "nameHe": "בוטנסקי נגה",
+          "elected": false
+        },
+        {
+          "rank": 61,
+          "nameHe": "אורליק שאנה",
+          "elected": false
+        },
+        {
+          "rank": 62,
+          "nameHe": "בונה רות מלכה",
+          "elected": false
+        },
+        {
+          "rank": 63,
+          "nameHe": "שוורץ יובל",
+          "elected": false
+        },
+        {
+          "rank": 64,
+          "nameHe": "אבו ריאש פרחאן",
+          "elected": false
+        },
+        {
+          "rank": 65,
+          "nameHe": "בן דוד גל",
+          "elected": false
+        },
+        {
+          "rank": 66,
+          "nameHe": "זאנגי הדס",
+          "elected": false
+        },
+        {
+          "rank": 67,
+          "nameHe": "ברקאי מירב",
+          "elected": false
+        },
+        {
+          "rank": 68,
+          "nameHe": "זקהיים גראוס אסתר",
+          "elected": false
+        },
+        {
+          "rank": 69,
+          "nameHe": "אפרתי יוסף",
+          "elected": false
+        },
+        {
+          "rank": 70,
+          "nameHe": "מסעד ניקולא",
+          "elected": false
+        },
+        {
+          "rank": 71,
+          "nameHe": "לוינשטין לימור",
+          "elected": false
+        },
+        {
+          "rank": 72,
+          "nameHe": "פאנץ טל",
+          "elected": false
+        },
+        {
+          "rank": 73,
+          "nameHe": "מרנדה אורית",
+          "elected": false
+        },
+        {
+          "rank": 74,
+          "nameHe": "סלע-וגר מגי",
+          "elected": false
+        },
+        {
+          "rank": 75,
+          "nameHe": "כהן דפנה",
+          "elected": false
+        },
+        {
+          "rank": 76,
+          "nameHe": "בית הלחמי חנה",
+          "elected": false
+        },
+        {
+          "rank": 77,
+          "nameHe": "כהן תניה סוניה",
+          "elected": false
+        },
+        {
+          "rank": 78,
+          "nameHe": "צמח פז",
+          "elected": false
+        },
+        {
+          "rank": 79,
+          "nameHe": "אזולאי דניאל",
+          "elected": false
+        },
+        {
+          "rank": 80,
+          "nameHe": "שלום שרון",
+          "elected": false
+        },
+        {
+          "rank": 81,
+          "nameHe": "מיכאלי עידו",
+          "elected": false
+        },
+        {
+          "rank": 82,
+          "nameHe": "כהן דקלה",
+          "elected": false
+        },
+        {
+          "rank": 83,
+          "nameHe": "סגמן רועי",
+          "elected": false
+        },
+        {
+          "rank": 84,
+          "nameHe": "פלד אבשלום",
+          "elected": false
+        },
+        {
+          "rank": 85,
+          "nameHe": "איזקוב נינה רחל",
+          "elected": false
+        },
+        {
+          "rank": 86,
+          "nameHe": "ניר צביקה",
+          "elected": false
+        },
+        {
+          "rank": 87,
+          "nameHe": "רובינשטיין ינאי",
+          "elected": false
+        },
+        {
+          "rank": 88,
+          "nameHe": "דבורי אברהם מנצ'ר",
+          "elected": false
+        },
+        {
+          "rank": 89,
+          "nameHe": "קנדל יורם",
+          "elected": false
+        },
+        {
+          "rank": 90,
+          "nameHe": "שיינדורף מאשה",
+          "elected": false
+        },
+        {
+          "rank": 91,
+          "nameHe": "ורטון לורה",
+          "elected": false
+        },
+        {
+          "rank": 92,
+          "nameHe": "פרץ חנה שיינדל",
+          "elected": false
+        },
+        {
+          "rank": 93,
+          "nameHe": "פילמוס אירית",
+          "elected": false
+        },
+        {
+          "rank": 94,
+          "nameHe": "רוז אליגון תלמה",
+          "elected": false
+        },
+        {
+          "rank": 95,
+          "nameHe": "דור שמואל",
+          "elected": false
+        },
+        {
+          "rank": 96,
+          "nameHe": "רדאי פרנסס רות",
+          "elected": false
+        },
+        {
+          "rank": 97,
+          "nameHe": "צוקר דוד",
+          "elected": false
+        },
+        {
+          "rank": 98,
+          "nameHe": "מורציאנו יוסף",
+          "elected": false
+        },
+        {
+          "rank": 99,
+          "nameHe": "צוייג בנימין",
+          "elected": false
+        },
+        {
+          "rank": 100,
+          "nameHe": "ליפשיץ יוכבד",
+          "elected": false
+        },
+        {
+          "rank": 101,
+          "nameHe": "בירן מיכל",
+          "elected": false
+        },
+        {
+          "rank": 102,
+          "nameHe": "גבארה חוסניה",
+          "elected": false
+        },
+        {
+          "rank": 103,
+          "nameHe": "מאור ענת",
+          "elected": false
+        },
+        {
+          "rank": 104,
+          "nameHe": "לובלסקי מאשה",
+          "elected": false
+        },
+        {
+          "rank": 105,
+          "nameHe": "סרטני אמירה",
+          "elected": false
+        },
+        {
+          "rank": 106,
+          "nameHe": "פורז פוזמנטיר אברהם",
+          "elected": false
+        },
+        {
+          "rank": 107,
+          "nameHe": "ביילין יוסף",
+          "elected": false
+        },
+        {
+          "rank": 108,
+          "nameHe": "זנדברג תמר",
+          "elected": false
+        },
+        {
+          "rank": 109,
+          "nameHe": "מצנע עמרם",
+          "elected": false
+        },
+        {
+          "rank": 110,
+          "nameHe": "גולדמן מיכה",
+          "elected": false
+        },
+        {
+          "rank": 111,
+          "nameHe": "כהן רן",
+          "elected": false
+        },
+        {
+          "rank": 112,
+          "nameHe": "כהן רענן",
+          "elected": false
+        },
+        {
+          "rank": 113,
+          "nameHe": "וילן אבשלום",
+          "elected": false
+        },
+        {
+          "rank": 114,
+          "nameHe": "שיטרית שמעון",
+          "elected": false
+        },
+        {
+          "rank": 115,
+          "nameHe": "גלאון זהבה",
+          "elected": false
+        },
+        {
+          "rank": 116,
+          "nameHe": "אביטל קולט",
+          "elected": false
+        },
+        {
+          "rank": 117,
+          "nameHe": "אורון חיים",
+          "elected": false
+        },
+        {
+          "rank": 118,
+          "nameHe": "סנה אפרים",
+          "elected": false
+        },
+        {
+          "rank": 119,
+          "nameHe": "בר עם עוזי",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "עם",
+      "nameHe": "רע\"ם – הרשימה הערבית המאוחדת",
+      "gamePartyId": "RAM",
+      "seats": 8,
+      "votes": 337720,
+      "voteSharePct": 5.93,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "עבאס מנסור",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "סגלוביץ יואב",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "טאהא ווליד",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "אל הואשלה ואליד",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "ח'טיב יאסין אימאן",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "חוג'יראת יאסר",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "אל טורי איברהים",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "מסרי עבד אל כרים",
+          "elected": true
+        },
+        {
+          "rank": 9,
+          "nameHe": "עזאם עבד אל כרים",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "אבו לבן אברהים",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "הייב מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "אבו מוך המאם",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "אלחרומי יאסר",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "זבידאת מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "עישאן כמאל",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "עדוי אשרף",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "אל עמור סוהיב",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "זועבי נסר אלדין",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "חוסין נימר",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "דהאמשה יחיא",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "עפאן דאוד",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "גנאים ראפת",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "חג'אזי סאלח אנהאר",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "דראושה באסם",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "ותד אחמד",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "אלטורי אדם",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "חרוב איימן",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "חמודה חנאן",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "חמדאן יאסמין",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "בשותי פאטמה",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "אמארה דאהר",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "עתמה עבדו",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "הייב מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "עאסי ריאן חנין",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "נעראני מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "עבאס מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "חסן מנאל",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "מנסור זהרה",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "זריקאת מנאר",
+          "elected": false
+        },
+        {
+          "rank": 40,
+          "nameHe": "חמדאן אדיב",
+          "elected": false
+        },
+        {
+          "rank": 41,
+          "nameHe": "מחאמיד נאיל",
+          "elected": false
+        },
+        {
+          "rank": 42,
+          "nameHe": "עג'אוי פאדי",
+          "elected": false
+        },
+        {
+          "rank": 43,
+          "nameHe": "עוד אללה תחריר",
+          "elected": false
+        },
+        {
+          "rank": 44,
+          "nameHe": "אגבאריה וטפה",
+          "elected": false
+        },
+        {
+          "rank": 45,
+          "nameHe": "ג'לג'ולי עדן",
+          "elected": false
+        },
+        {
+          "rank": 46,
+          "nameHe": "חאמד מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 47,
+          "nameHe": "הייב מייתא",
+          "elected": false
+        },
+        {
+          "rank": 48,
+          "nameHe": "אגבאריה אבראהים",
+          "elected": false
+        },
+        {
+          "rank": 49,
+          "nameHe": "קאדרייה טארק",
+          "elected": false
+        },
+        {
+          "rank": 50,
+          "nameHe": "מוהרה מגד",
+          "elected": false
+        },
+        {
+          "rank": 51,
+          "nameHe": "עפאן ח'ייר",
+          "elected": false
+        },
+        {
+          "rank": 52,
+          "nameHe": "בדר ג'ביילי ח'יתאם",
+          "elected": false
+        },
+        {
+          "rank": 53,
+          "nameHe": "מרעי אחמד",
+          "elected": false
+        },
+        {
+          "rank": 54,
+          "nameHe": "גיוסי עפיף",
+          "elected": false
+        },
+        {
+          "rank": 55,
+          "nameHe": "עומרי אמיר",
+          "elected": false
+        },
+        {
+          "rank": 56,
+          "nameHe": "חוג'יראת חסן",
+          "elected": false
+        },
+        {
+          "rank": 57,
+          "nameHe": "סאלח מחמוד",
+          "elected": false
+        },
+        {
+          "rank": 58,
+          "nameHe": "מינזל זיאד",
+          "elected": false
+        },
+        {
+          "rank": 59,
+          "nameHe": "סמארה מאגדה",
+          "elected": false
+        },
+        {
+          "rank": 60,
+          "nameHe": "אשווי סאמי",
+          "elected": false
+        },
+        {
+          "rank": 61,
+          "nameHe": "טאהא כאיד",
+          "elected": false
+        },
+        {
+          "rank": 62,
+          "nameHe": "הייב ממדוח",
+          "elected": false
+        },
+        {
+          "rank": 63,
+          "nameHe": "רעד מוחמד",
+          "elected": false
+        },
+        {
+          "rank": 64,
+          "nameHe": "הינדאוי שימא",
+          "elected": false
+        },
+        {
+          "rank": 65,
+          "nameHe": "אבו עראר טלב",
+          "elected": false
+        },
+        {
+          "rank": 66,
+          "nameHe": "אל עמור אבראהים",
+          "elected": false
+        },
+        {
+          "rank": 67,
+          "nameHe": "אבו מדע'ם עטא",
+          "elected": false
+        },
+        {
+          "rank": 68,
+          "nameHe": "אל קצאצי גומעה",
+          "elected": false
+        },
+        {
+          "rank": 69,
+          "nameHe": "גנאים מסעוד",
+          "elected": false
+        },
+        {
+          "rank": 70,
+          "nameHe": "גנאים מאזן",
+          "elected": false
+        },
+        {
+          "rank": 71,
+          "nameHe": "צרצור אברהים",
+          "elected": false
+        },
+        {
+          "rank": 72,
+          "nameHe": "דהאמשה עבד אלמאלכ",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ל",
+      "nameHe": "ישראל ביתנו בראשות אביגדור ליברמן",
+      "gamePartyId": "YB",
+      "seats": 7,
+      "votes": 337450,
+      "voteSharePct": 5.93,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "ליברמן אביגדור",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "בן שטרית רפאל",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "לנקרי טליה",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "פורר עודד",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "מלינובסקי קונין יוליה",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "שרעבי שרון",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "עמאר חמד",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "סובה יבגני",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "קוליחמן אלוירה",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "אילוז דן אליהו יעקב",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "בן עמי לילי",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "בנבנישתי יעל",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "אזולאי דוד",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "מגן תלם לימור",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "בן שיטרית ישראל יאיר",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "רופא אופיר שרון אסתר",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "דקל מור",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "לוין שמיר מיכאלה אנה",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "רפוביץ אוליביה",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "מוזס יעקב",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "קור עמנואל עמי",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "פלומבוים כץ מאיה",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "מורדוכייב אדוארד אדי",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "אורון-עזני מיכל",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "בויאנגו מצא סתו",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "ביזברג אסף",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "רובין סטיבן יעקב",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "שמיר קינן שולי שולמית",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "שקד ברק מירית",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "רובין בילי",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "בן-טל עומר",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "בק משה",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "אסקרוב ברוך",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "גדלקין אלכסנדר",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ב",
+      "nameHe": "עוצמה יהודית בראשות איתמר בן גביר",
+      "gamePartyId": "OTZ",
+      "seats": 7,
+      "votes": 326793,
+      "voteSharePct": 5.74,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "בן גביר איתמר",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "גוטליב רויטל טלי",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "וסרלאוף יצחק שמעון",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "אליהו עמיחי",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "סון הר-מלך לימור",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "קרויזר יצחק",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "דורפמן חנמאל שיראי",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "אליהו צחי יצחק",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "גולדברגר יוסף יצחק",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "ניימן איתיאל יעקב",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "בבלי דוד מנחם",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "פליישר ישי יעקב",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "מירזאי שירן",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "גולן שימי",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "בדלוב יניב",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "מסלה אייצ'לותם",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "מזוז גד אפרים",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "פריזיס מרדכי",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "עמר אהרון",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "יומטוביאן אור אליה",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "פוני שירה",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "זיתונה תירן",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "מיוחס פנחס יעקב",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "שוקר לירן",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "חממי משה",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "בידוש קרן",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "שאלתיאל רועי",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "גרוסמן ידידיה-חיים",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "אוחנה דרור מאיר",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "איסאקוב רוני רונן",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "סגל יהונתן יצחק",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "גולדברג אברהם",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "פינטו שלמה חכם",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "גפשטיין דביר רחמים",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "רחמים שמעון מאיר",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ג",
+      "nameHe": "יהדות התורה והשבת אגודת ישראל – דגל התורה",
+      "gamePartyId": "UTJ",
+      "seats": 7,
+      "votes": 312632,
+      "voteSharePct": 5.49,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "אשר יעקב",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "גולדקנופ יצחק יששכר",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "פינדרוס יצחק זאב",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "פרוש מאיר",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "רוזנטל משה עזריאל",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "שטארק אלי",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "וויספיש יהודה לייב",
+          "elected": true
+        },
+        {
+          "rank": 8,
+          "nameHe": "טסלר יואל יעקב",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "זלץ דוד",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "אוחנה דוד",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "רוט משה",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "ברוכי אליהו",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "פרוש ישראל",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "רייך יצחק",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "באהם יוסף",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "גוטרמן יעקב אשר",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "דייטש יוסי",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "גרינברג שמואל",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "וינגרטן יחיאל אריה",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "רביץ יצחק",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "אברמוביץ פרץ",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "שפירא מנחם מנדל",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "כץ חיים מאיר",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "וובר אפרים",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "ראוכברגר אליעזר צבי",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "רושגולד אברהם צבי",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "דייטש אברהם בן ציון",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "אלבוים מנחם",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "אלפר מרדכי מיכאל",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "ויזל חיים מאיר",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "קלרמן שמעון ישראל",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "ויסמן ישעיהו יצחק",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "גולומב ישראל יצחק",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "ברסלר אברהם אלכסנדר זיסקינד",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "שטרית יוסף שאול",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "הקר בנימין זאב",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "בדוש פנחס שלום",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "מנדל יהושע",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "יברוב יהודה",
+          "elected": false
+        },
+        {
+          "rank": 40,
+          "nameHe": "קליין נחום יחיאל",
+          "elected": false
+        },
+        {
+          "rank": 41,
+          "nameHe": "בלוי מרדכי זאב",
+          "elected": false
+        },
+        {
+          "rank": 42,
+          "nameHe": "דירנפלד עמרם",
+          "elected": false
+        },
+        {
+          "rank": 43,
+          "nameHe": "סירוקה פנחס דוד",
+          "elected": false
+        },
+        {
+          "rank": 44,
+          "nameHe": "טירהויז אהרן",
+          "elected": false
+        },
+        {
+          "rank": 45,
+          "nameHe": "ברנר יצחק דב",
+          "elected": false
+        },
+        {
+          "rank": 46,
+          "nameHe": "דייטש שלמה",
+          "elected": false
+        },
+        {
+          "rank": 47,
+          "nameHe": "יפה מאיר",
+          "elected": false
+        },
+        {
+          "rank": 48,
+          "nameHe": "לוצקין ברוך אליעזר",
+          "elected": false
+        },
+        {
+          "rank": 49,
+          "nameHe": "סברדלוב ישראל מאיר",
+          "elected": false
+        },
+        {
+          "rank": 50,
+          "nameHe": "רובינשטיין הלל",
+          "elected": false
+        },
+        {
+          "rank": 51,
+          "nameHe": "שטרן אברהם פנחס",
+          "elected": false
+        },
+        {
+          "rank": 52,
+          "nameHe": "גולדברג שמעון",
+          "elected": false
+        },
+        {
+          "rank": 53,
+          "nameHe": "פולק שלמה אפרים",
+          "elected": false
+        },
+        {
+          "rank": 54,
+          "nameHe": "קליין יצחק אהרן",
+          "elected": false
+        },
+        {
+          "rank": 55,
+          "nameHe": "ברונר אליהו יוסף",
+          "elected": false
+        },
+        {
+          "rank": 56,
+          "nameHe": "פרנקל אברהם נחמן",
+          "elected": false
+        },
+        {
+          "rank": 57,
+          "nameHe": "ויזל אפרים פישל",
+          "elected": false
+        },
+        {
+          "rank": 58,
+          "nameHe": "שכטר מאיר",
+          "elected": false
+        },
+        {
+          "rank": 59,
+          "nameHe": "דיסלר משה אורי",
+          "elected": false
+        },
+        {
+          "rank": 60,
+          "nameHe": "לברון צבי יוסף",
+          "elected": false
+        },
+        {
+          "rank": 61,
+          "nameHe": "גיטלר נחום אהרון",
+          "elected": false
+        },
+        {
+          "rank": 62,
+          "nameHe": "רוטנר דוד נחמן",
+          "elected": false
+        },
+        {
+          "rank": 63,
+          "nameHe": "סילברסטין ישראל מרדכי",
+          "elected": false
+        },
+        {
+          "rank": 64,
+          "nameHe": "גרליץ מיכאל דוב",
+          "elected": false
+        },
+        {
+          "rank": 65,
+          "nameHe": "שוק שמואל",
+          "elected": false
+        },
+        {
+          "rank": 66,
+          "nameHe": "ברילנט שלמה",
+          "elected": false
+        },
+        {
+          "rank": 67,
+          "nameHe": "ברים יצחק מאיר",
+          "elected": false
+        },
+        {
+          "rank": 68,
+          "nameHe": "בן גד אפרים יוחנן",
+          "elected": false
+        },
+        {
+          "rank": 69,
+          "nameHe": "ויכלדר חיים ברוך",
+          "elected": false
+        },
+        {
+          "rank": 70,
+          "nameHe": "פינקל דוד",
+          "elected": false
+        },
+        {
+          "rank": 71,
+          "nameHe": "בקנרוט יחזקאל שרגא",
+          "elected": false
+        },
+        {
+          "rank": 72,
+          "nameHe": "רייכמן חיים יהודה",
+          "elected": false
+        },
+        {
+          "rank": 73,
+          "nameHe": "כהן ישראל חיים",
+          "elected": false
+        },
+        {
+          "rank": 74,
+          "nameHe": "גרבר יעקב",
+          "elected": false
+        },
+        {
+          "rank": 75,
+          "nameHe": "מילר ישראל",
+          "elected": false
+        },
+        {
+          "rank": 76,
+          "nameHe": "יעקבי אבשלום",
+          "elected": false
+        },
+        {
+          "rank": 77,
+          "nameHe": "שפיצר דוד",
+          "elected": false
+        },
+        {
+          "rank": 78,
+          "nameHe": "עמר לירון",
+          "elected": false
+        },
+        {
+          "rank": 79,
+          "nameHe": "זורגר יעקב חיים",
+          "elected": false
+        },
+        {
+          "rank": 80,
+          "nameHe": "גולד מנחם מנדל",
+          "elected": false
+        },
+        {
+          "rank": 81,
+          "nameHe": "פרויליך יואל",
+          "elected": false
+        },
+        {
+          "rank": 82,
+          "nameHe": "הר אבן אביר",
+          "elected": false
+        },
+        {
+          "rank": 83,
+          "nameHe": "שטרן אברהם",
+          "elected": false
+        },
+        {
+          "rank": 84,
+          "nameHe": "אלקיים עופר",
+          "elected": false
+        },
+        {
+          "rank": 85,
+          "nameHe": "גליק בנימין זאב",
+          "elected": false
+        },
+        {
+          "rank": 86,
+          "nameHe": "עזרא עופר",
+          "elected": false
+        },
+        {
+          "rank": 87,
+          "nameHe": "גרינוולד יעקב",
+          "elected": false
+        },
+        {
+          "rank": 88,
+          "nameHe": "ויסנשטרן אלקנה",
+          "elected": false
+        },
+        {
+          "rank": 89,
+          "nameHe": "גנץ יעקב יוסף",
+          "elected": false
+        },
+        {
+          "rank": 90,
+          "nameHe": "זיסמן אריה יהודה",
+          "elected": false
+        },
+        {
+          "rank": 91,
+          "nameHe": "לייזר ישראל",
+          "elected": false
+        },
+        {
+          "rank": 92,
+          "nameHe": "גולדנטל שלמה יהודה",
+          "elected": false
+        },
+        {
+          "rank": 93,
+          "nameHe": "רודיך מנחם מנדל",
+          "elected": false
+        },
+        {
+          "rank": 94,
+          "nameHe": "מילר דוד",
+          "elected": false
+        },
+        {
+          "rank": 95,
+          "nameHe": "פרנקל ישראל",
+          "elected": false
+        },
+        {
+          "rank": 96,
+          "nameHe": "וייס אפרים",
+          "elected": false
+        },
+        {
+          "rank": 97,
+          "nameHe": "גרוס חיים",
+          "elected": false
+        },
+        {
+          "rank": 98,
+          "nameHe": "מושקוביץ יונה",
+          "elected": false
+        },
+        {
+          "rank": 99,
+          "nameHe": "לוין אברהם יעקב",
+          "elected": false
+        },
+        {
+          "rank": 100,
+          "nameHe": "פרנק משה",
+          "elected": false
+        },
+        {
+          "rank": 101,
+          "nameHe": "ברים חיים אורי",
+          "elected": false
+        },
+        {
+          "rank": 102,
+          "nameHe": "ארנטרוי אלחנן",
+          "elected": false
+        },
+        {
+          "rank": 103,
+          "nameHe": "ברנשטיין מנחם שמעון שלמה אריה",
+          "elected": false
+        },
+        {
+          "rank": 104,
+          "nameHe": "מן משה",
+          "elected": false
+        },
+        {
+          "rank": 105,
+          "nameHe": "קליין חיים",
+          "elected": false
+        },
+        {
+          "rank": 106,
+          "nameHe": "שורץ מנחם",
+          "elected": false
+        },
+        {
+          "rank": 107,
+          "nameHe": "גפני אליהו",
+          "elected": false
+        },
+        {
+          "rank": 108,
+          "nameHe": "ויזבינסקי יעקב",
+          "elected": false
+        },
+        {
+          "rank": 109,
+          "nameHe": "לנדאו יחזקאל שאול",
+          "elected": false
+        },
+        {
+          "rank": 110,
+          "nameHe": "חדד שמעון",
+          "elected": false
+        },
+        {
+          "rank": 111,
+          "nameHe": "יעקובוביץ יוסף צבי",
+          "elected": false
+        },
+        {
+          "rank": 112,
+          "nameHe": "בוימל אריה צבי",
+          "elected": false
+        },
+        {
+          "rank": 113,
+          "nameHe": "ברטלר יצחק",
+          "elected": false
+        },
+        {
+          "rank": 114,
+          "nameHe": "סורוצקין אליעזר",
+          "elected": false
+        },
+        {
+          "rank": 115,
+          "nameHe": "שורץ אברהם",
+          "elected": false
+        },
+        {
+          "rank": 116,
+          "nameHe": "מקלב ישראל מאיר אורי",
+          "elected": false
+        },
+        {
+          "rank": 117,
+          "nameHe": "זייברט חנוך",
+          "elected": false
+        },
+        {
+          "rank": 118,
+          "nameHe": "גפני משה רפאל",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "שס",
+      "nameHe": "התאחדות הספרדים שומרי תורה תנועתו של מרן הרב עובדיה יוסף זצ\"ל",
+      "gamePartyId": "SHS",
+      "seats": 6,
+      "votes": 299533,
+      "voteSharePct": 5.26,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "דרעי אריה מכלוף",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "אזולאי ינון",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "מלכיאלי מיכאל משה",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "בן צור יואב",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "ביטון חיים",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "עמוס דרור דוד",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "אבוטבול משה",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "בוסו אוריאל מנחם",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "טייב יוסף",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "מישרקי יונתן",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "אילנתנוב יוסי",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "מלול ארז",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "מושיאשוילי סימיון",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "כהן אוריאל",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "צדקה יעקב ישראל",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "נמני רפאל",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "בן נאים משה",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "רפאל ערן אביחי משיח",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "אשר בנימין אריאל",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "מור יוסף נתנאל",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "בוטבול יהודה",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "קקון יוסי יוסף חיים",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "זבולון אלחנן",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "אלמלח יצחק",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "אלפלס נתנאל",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "אמסלם אברהם אבי",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "כהן רפאל",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "גבאי אורן",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "אלחרר שלמה",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "סברלי חיים",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "עזרן שלמה",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "סיתאלכיל בני",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "ברנז רפאל",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "מרציאנו יעקב דוד",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "ביטון עמי",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "אשש מאור מאיר",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "גדסי אלדד פנחס",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "וקנין יחיאל",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "פרץ יגאל",
+          "elected": false
+        },
+        {
+          "rank": 40,
+          "nameHe": "חנו יניב",
+          "elected": false
+        },
+        {
+          "rank": 41,
+          "nameHe": "מלכה שלמה",
+          "elected": false
+        },
+        {
+          "rank": 42,
+          "nameHe": "אדמוני יעקב",
+          "elected": false
+        },
+        {
+          "rank": 43,
+          "nameHe": "ויזגן מרדכי",
+          "elected": false
+        },
+        {
+          "rank": 44,
+          "nameHe": "טנגי יצחק",
+          "elected": false
+        },
+        {
+          "rank": 45,
+          "nameHe": "סויונוב שלמה זלמן",
+          "elected": false
+        },
+        {
+          "rank": 46,
+          "nameHe": "אשרם יגאל כלפו",
+          "elected": false
+        },
+        {
+          "rank": 47,
+          "nameHe": "דוד בצלאל",
+          "elected": false
+        },
+        {
+          "rank": 48,
+          "nameHe": "שושן אליהו דוד",
+          "elected": false
+        },
+        {
+          "rank": 49,
+          "nameHe": "כהן נפתלי",
+          "elected": false
+        },
+        {
+          "rank": 50,
+          "nameHe": "צרויה יחיאל",
+          "elected": false
+        },
+        {
+          "rank": 51,
+          "nameHe": "אמרון חיים",
+          "elected": false
+        },
+        {
+          "rank": 52,
+          "nameHe": "מרציאנו שמואל",
+          "elected": false
+        },
+        {
+          "rank": 53,
+          "nameHe": "אסולין צבי",
+          "elected": false
+        },
+        {
+          "rank": 54,
+          "nameHe": "גולן אריאל יקותיאל",
+          "elected": false
+        },
+        {
+          "rank": 55,
+          "nameHe": "מועלם יוסף חיים",
+          "elected": false
+        },
+        {
+          "rank": 56,
+          "nameHe": "מתתיהו טל",
+          "elected": false
+        },
+        {
+          "rank": 57,
+          "nameHe": "עובדיה כפיר",
+          "elected": false
+        },
+        {
+          "rank": 58,
+          "nameHe": "אנקונינה אלי",
+          "elected": false
+        },
+        {
+          "rank": 59,
+          "nameHe": "אוקנין יוסף",
+          "elected": false
+        },
+        {
+          "rank": 60,
+          "nameHe": "דוד מנחם",
+          "elected": false
+        },
+        {
+          "rank": 61,
+          "nameHe": "פרץ שלמה נתנאל",
+          "elected": false
+        },
+        {
+          "rank": 62,
+          "nameHe": "זיגדון חנן גבי",
+          "elected": false
+        },
+        {
+          "rank": 63,
+          "nameHe": "קרעי אליהו",
+          "elected": false
+        },
+        {
+          "rank": 64,
+          "nameHe": "אוזן אורי",
+          "elected": false
+        },
+        {
+          "rank": 65,
+          "nameHe": "רבוך יעקב ישראל",
+          "elected": false
+        },
+        {
+          "rank": 66,
+          "nameHe": "חדד יצחק",
+          "elected": false
+        },
+        {
+          "rank": 67,
+          "nameHe": "שרביט אברהם",
+          "elected": false
+        },
+        {
+          "rank": 68,
+          "nameHe": "חדד שלמה",
+          "elected": false
+        },
+        {
+          "rank": 69,
+          "nameHe": "פנחסי מרדכי חי",
+          "elected": false
+        },
+        {
+          "rank": 70,
+          "nameHe": "תורגמן יוסף",
+          "elected": false
+        },
+        {
+          "rank": 71,
+          "nameHe": "יפת משה",
+          "elected": false
+        },
+        {
+          "rank": 72,
+          "nameHe": "בראנס יוסף-חיים",
+          "elected": false
+        },
+        {
+          "rank": 73,
+          "nameHe": "קייקוב רוברט ראובן",
+          "elected": false
+        },
+        {
+          "rank": 74,
+          "nameHe": "מצליח ינון",
+          "elected": false
+        },
+        {
+          "rank": 75,
+          "nameHe": "כפרי רענן",
+          "elected": false
+        },
+        {
+          "rank": 76,
+          "nameHe": "טקטוק דורון שושן",
+          "elected": false
+        },
+        {
+          "rank": 77,
+          "nameHe": "נימני אפריים אפי",
+          "elected": false
+        },
+        {
+          "rank": 78,
+          "nameHe": "מנחם אלעד",
+          "elected": false
+        },
+        {
+          "rank": 79,
+          "nameHe": "פילו ראובן יוסף",
+          "elected": false
+        },
+        {
+          "rank": 80,
+          "nameHe": "ברנס מאיר דוד",
+          "elected": false
+        },
+        {
+          "rank": 81,
+          "nameHe": "חיים יהודה",
+          "elected": false
+        },
+        {
+          "rank": 82,
+          "nameHe": "ממליה שלום",
+          "elected": false
+        },
+        {
+          "rank": 83,
+          "nameHe": "באחג' אליהו דוד",
+          "elected": false
+        },
+        {
+          "rank": 84,
+          "nameHe": "בוטבול מלאכי",
+          "elected": false
+        },
+        {
+          "rank": 85,
+          "nameHe": "אביטל אברהם",
+          "elected": false
+        },
+        {
+          "rank": 86,
+          "nameHe": "נדר ישראל",
+          "elected": false
+        },
+        {
+          "rank": 87,
+          "nameHe": "מנחם יונתן",
+          "elected": false
+        },
+        {
+          "rank": 88,
+          "nameHe": "בלעיש אליהו מאיר",
+          "elected": false
+        },
+        {
+          "rank": 89,
+          "nameHe": "בצלאלי אבטליון",
+          "elected": false
+        },
+        {
+          "rank": 90,
+          "nameHe": "קזיוף שי",
+          "elected": false
+        },
+        {
+          "rank": 91,
+          "nameHe": "טרוזמן עדי",
+          "elected": false
+        },
+        {
+          "rank": 92,
+          "nameHe": "דנינו יהודה",
+          "elected": false
+        },
+        {
+          "rank": 93,
+          "nameHe": "אטיאס אברהם ישראל",
+          "elected": false
+        },
+        {
+          "rank": 94,
+          "nameHe": "דרעי אבי",
+          "elected": false
+        },
+        {
+          "rank": 95,
+          "nameHe": "זגדון ראובן",
+          "elected": false
+        },
+        {
+          "rank": 96,
+          "nameHe": "מלייב ישראל",
+          "elected": false
+        },
+        {
+          "rank": 97,
+          "nameHe": "קקון מאיר ישראל",
+          "elected": false
+        },
+        {
+          "rank": 98,
+          "nameHe": "אבוחצירא דן בנימין",
+          "elected": false
+        },
+        {
+          "rank": 99,
+          "nameHe": "דנינו יעקב",
+          "elected": false
+        },
+        {
+          "rank": 100,
+          "nameHe": "חקשורי שי",
+          "elected": false
+        },
+        {
+          "rank": 101,
+          "nameHe": "סויסה אשר",
+          "elected": false
+        },
+        {
+          "rank": 102,
+          "nameHe": "כלפון עמי",
+          "elected": false
+        },
+        {
+          "rank": 103,
+          "nameHe": "כהן רועי",
+          "elected": false
+        },
+        {
+          "rank": 104,
+          "nameHe": "חדד אברהם",
+          "elected": false
+        },
+        {
+          "rank": 105,
+          "nameHe": "אבולוף הכהן יניב",
+          "elected": false
+        },
+        {
+          "rank": 106,
+          "nameHe": "נגר אסף",
+          "elected": false
+        },
+        {
+          "rank": 107,
+          "nameHe": "אביטן שמעון",
+          "elected": false
+        },
+        {
+          "rank": 108,
+          "nameHe": "בנסל דוד",
+          "elected": false
+        },
+        {
+          "rank": 109,
+          "nameHe": "קסטוריאנו עמיאל",
+          "elected": false
+        },
+        {
+          "rank": 110,
+          "nameHe": "דוידוב מיכאל",
+          "elected": false
+        },
+        {
+          "rank": 111,
+          "nameHe": "נגר אברהם",
+          "elected": false
+        },
+        {
+          "rank": 112,
+          "nameHe": "אברקי דוד",
+          "elected": false
+        },
+        {
+          "rank": 113,
+          "nameHe": "יניב מיכאל",
+          "elected": false
+        },
+        {
+          "rank": 114,
+          "nameHe": "כהן אהרן מרדכי",
+          "elected": false
+        },
+        {
+          "rank": 115,
+          "nameHe": "בן-שטרית עדן",
+          "elected": false
+        },
+        {
+          "rank": 116,
+          "nameHe": "פרץ שלמה",
+          "elected": false
+        },
+        {
+          "rank": 117,
+          "nameHe": "אביטל חגי",
+          "elected": false
+        },
+        {
+          "rank": 118,
+          "nameHe": "חזן שמואל",
+          "elected": false
+        },
+        {
+          "rank": 119,
+          "nameHe": "מרגי יעקב",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ט",
+      "nameHe": "הציונות הדתית בראשות בצלאל סמוטריץ' וזהות בראשות משה פייגלין",
+      "gamePartyId": "RZ",
+      "seats": 6,
+      "votes": 290549,
+      "voteSharePct": 5.11,
+      "passedThreshold": true,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "סמוטריץ בצלאל יואל",
+          "elected": true
+        },
+        {
+          "rank": 2,
+          "nameHe": "פייגלין משה זלמן",
+          "elected": true
+        },
+        {
+          "rank": 3,
+          "nameHe": "סטרוק אורית מלכה",
+          "elected": true
+        },
+        {
+          "rank": 4,
+          "nameHe": "רוטמן שמחה דן",
+          "elected": true
+        },
+        {
+          "rank": 5,
+          "nameHe": "מור צבי",
+          "elected": true
+        },
+        {
+          "rank": 6,
+          "nameHe": "איתם איתמר מרדכי",
+          "elected": true
+        },
+        {
+          "rank": 7,
+          "nameHe": "סוכות צבי ידידיה",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "זאגא יצחק חי",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "בן חיים רעות",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "פציניאש וולדמן עומר",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "מוטר ארקדי",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "טל אוהד",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "קירשברג רועי",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "רחמים עומר",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "חסון סימון",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "ששון שמואל",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "נהיר שיראל",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "וישינגרד צבי",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "ברנשטיין איריס",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "תם איתן",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "שוורצמן יהודה",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "פלד משה",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "איזבוצקי אלעד",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "בכר יוסף",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "גרינצייג חגי",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "זאוברמן נתן משה",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "טובלסקי סטניסלב",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "דיסקין אברהם חיים אלבר",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "לייבלר שולמית אסתר",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "וולדיגר מיכל מרים",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "שושן יוסף חיים",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "מענדלסון אלישע",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "נויבר פליקס",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "די",
+      "nameHe": "המילואימניקים והכלכלית בראשות יועז הנדל וירון זליכה",
+      "gamePartyId": "RSE",
+      "seats": 0,
+      "votes": 155199,
+      "voteSharePct": 2.73,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "הנדל יועז",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "זליכה ירון",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "וילף עינת",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "ווליבוביץ חביב",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "אדומי יואב שלמה",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "לנגמן אופיר שי",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "דמרי שלומי",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "גלבוע ליאור",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "פרץ תהילה",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "ביטון שלום",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "קינן עמליה",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "בורנשטיין הילה",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "גיטלר איתי",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "אלישע משה",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "פז מאור",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "שבח דוד",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "לוי דוד",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "נקי סתיו",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "טגן בתאל",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "כריסי חוברה הדס רנה",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "לוי רוית",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "לזמי אליאן",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "נתן גבריאל",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "ספירט חפציבה",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "עמית אריה אליעד",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "ששון יניב",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "סלונימסקי יוגב יבגני",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "אליהו ניר",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "מזרחי איתמר חי",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "קארבאט יזהר",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "בן דוד דור רון",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "נגר מנחם",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "מיקיטן יעקב-גל",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "ליליאן ברק",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "פורמן גיא",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "עזיז זדה אמיר",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ך",
+      "nameHe": "עמך ישראל בראשות עופר וינטר",
+      "gamePartyId": "AMH",
+      "seats": 0,
+      "votes": 95764,
+      "voteSharePct": 1.68,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "ווינטר עופר",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "חדאד יוסף",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "שם טוב נטעלי",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "בן ארי ערן",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "חסן-נחום פלר",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "דרעי ללי",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "בודנרו רונן",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "בן ציון דוד נחום",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "עזרא אביב חיים",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "ג'ינו אלי",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "קראוניק זריפה סגלית",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "רובין אריק מת'יו",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "אבראהים עלמאדין",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "הר ציון משה",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "חיים אידלברג לילך",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "טולדנו משה",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "מלכה רז",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "לוי דור יצחק",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "נר",
+      "nameHe": "צבע שחור – מגן עולם התורה",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 11271,
+      "voteSharePct": 0.2,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "באומרינד אליהו אליעזר",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "דגני דרור אליהו",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "יששכר יונתן",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "הכהן רבין חיימוב יצחק חי רפאל",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "טרבלסי יוסף",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "מילר יעקב חיים",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "שאמה יעקב",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "שפירא דוב בער",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "לוי משה",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "דוויק משה",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "כהן יהודה",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "זבולני ג'ד יאיר",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "בר - שלום יוסף",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "כהן משה",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "שחף הילל",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "לוי יוסף",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "כהן אלעזר",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "וקנין אהרן חיים",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "זך",
+      "nameHe": "הציבור החרדי בראשות מוטי ליטנר",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 10604,
+      "voteSharePct": 0.19,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "ליטנר פנחס מרדכי",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "פרדי אשר",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "יפה מרים נחמה",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "גלאנץ זיוה רנית",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "רובינשטיין מרדכי",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "אדלרשטיין יצחק",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "אונגאר אהרן",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "אופנהיימר יהודה",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "גוטליב חיים יהודה לייב",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "קאופמן יונה שלמה",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "גולדברג אליהו",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "אוחנה ראובן",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ני",
+      "nameHe": "נעם לישראל למען עתיד הילדים בראשות אבי מעוז",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 9928,
+      "voteSharePct": 0.17,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "מעוז אביגדור",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "טבול שמעון",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "ליבמן אליהו שלום",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "אלון ליאורה",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "חיימוב יסכה איילת השחר",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "אביטן ישראל יאיר",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "אוזן אליהו",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "מאיר אילון",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "באבד אלקנה",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "וינברג איתן",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "מאיר אריאל",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "אשר ארז",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "דביר יעקב",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "נאה יהושע אליעזר",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "כהן אלישבע",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "רדה מאור",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "בי",
+      "nameHe": "צומת בית ישראל",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 5713,
+      "voteSharePct": 0.1,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "יברקן דסטה",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "גרין משה",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "אשטמקר יניב",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "דויטש רם טופז",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "אלעזר טקלה תמיר",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "אלימלך ניצן ניסן",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "כהנא אפרים יובל",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "אליאס אינס",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "בלאי אסממאו",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "לינד דוד",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "קוה אבי",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "רייף גיא",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ד",
+      "nameHe": "השותפות לכולם",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 4077,
+      "voteSharePct": 0.07,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "אלקרינאוי, טלאל",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "אבו עאנם עבדאללה",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "שליאן בשארה",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "כהן אליעזר עופר",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "גול-ורדי עודד",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "בדר אסתיבן ג'ון",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "שחאדה עאדל",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "צדק",
+      "nameHe": "שרשר לאהבה ואחדות העם",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 2086,
+      "voteSharePct": 0.04,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "שוילי איתן",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "שוילי תמר",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "אלמקייס אילן",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "אסחר שירזי רעיה",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "אשתי היתם",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "מזרחי אייל דוד",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "מזל תרים מאיר",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "ברוכים שמעון",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "אמרן ישראל",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "רוזנברג ארז מאיר",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "חן יוגב",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "הירש מהללאל",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "בד",
+      "nameHe": "מפלגת ביחד נצליח – רשימה משותפת ערבית יהודית בראשות אבי שקד",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 1438,
+      "voteSharePct": 0.03,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "שקד אבי",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "עטאונה נעים",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "עאטללה חאתם",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "סלימאן האלה",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "אמריח דראר",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "ווהבי נדא",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "עזאם מונא",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "סוידאן בונאנה",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "ערוק עומר",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "צף",
+      "nameHe": "הפיראטים – צפים לטוב",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 1049,
+      "voteSharePct": 0.02,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "שם טוב אוהד יעקב",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "כוזר ויסגרבר נועם",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "אריאלי דן",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "רום מיטל",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "קלייטמן רועי אברהם",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "מלטין לידיה",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "רובין לילך",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "פלבר דניאל בנימין",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "אילון דוד",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "גולדשטיין קיט לורנס",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "הופמן תהילה רון",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "ורטהימר אביטל",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "הללה סולברג רעי",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "סטו ריינהרד",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "שגב ניר",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "זיו מרון רמי",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "כהן נתנאל",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "אלמקיאס חיים",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "חלמיש אהוד שחר",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "וינשטיין יואב דוד",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "נהיר דור-שמשון",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "גור אורי",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "רומנו נתנאל",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "אורן אור-מרדכי",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "י",
+      "nameHe": "ישראל תחילה בראשות שרן השכל",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 933,
+      "voteSharePct": 0.02,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "השכל שרן מרים",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "דנינו רועי חיים",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "יופטרו ניר",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "מוגרבי ואיל",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "פדר עמית עדי",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "ברוק תומר יצחק",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "רוזענבערג הארי ג'ק",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "בינו פנחס",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "לוי כפיר",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "מנגסטו אלון",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "פרקס דניאל אלחנדרו",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "פהלבני אדיר",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "קך",
+      "nameHe": "סדר-חדש לכינון חוקה, להפרדת רשויות ולבחירות אישיות",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 918,
+      "voteSharePct": 0.02,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "אופק אביטל חי",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "נאור לביא",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "בטיטו דניאל",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "שמש זהבית",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "קוין פאולה",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "טובול ז'ק יעקב",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "שביט יוסף",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "חלילי אליז",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "שביט רינת",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "שורץ דורון",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "בטיטו ירין",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "אלגריסי רינה אלישבע",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "בירקי טירהס",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "זנזורי שלום",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "אלגריסי אנט ארלט",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "זיידן רוי",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "בחמן מקסים",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "סויסה אורלי",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "זינגר גונן נועם",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "גנוסיס סיני נדב",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "קומורובסקי אייל",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "אלישאיב ויאצ'סלב ירון",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "בר ציון אורי",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "הלוי חן",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "פה",
+      "nameHe": "אני ואתה מפלגת העם הישראלית",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 871,
+      "voteSharePct": 0.02,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "גלעדי אלון",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "גלעדי ז'ולסון מאיה",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "זלכה איציק",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "פורטנוב לודמילה",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "שוהם עזרא",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "אמויאל משה",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "שרעבי יהודה",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "קץ",
+      "nameHe": "משפט צדק",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 778,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "עמיר רננה לריסה",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "עמיר גאולה",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "יהודי אליעזר",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "כהן יצחק",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "יודין יליזבטה",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "וישנבצקי טטיאנה",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "קלמן אליהו חיים יפים",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "מאירסון דינה",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "נקי",
+      "nameHe": "התיקון לשיטת הבחירות והממשל",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 761,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "סלמוביץ משה",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "קבלאן יארה",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "שרמן יהל",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "סיני-סימוני שרון",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "סורוצקי רומן",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "סבג יהונתן בוריס",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "עראף אכרם",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "אלון חן",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "בן עזרא ליאת",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "להב אשר",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "אברמסון רעות",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "ירמיאס לסקר רוני",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "סלמוביץ עדן",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "בקר",
+      "nameHe": "אורות השחר בראשות ניסים לוק",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 747,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "לוק נסים",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "הר שמש בניהו",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "אנסבכר יאיר שלמה",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "אבוקרט יצחק",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "הלברטל דב",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "דרומי שי",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "לוין סלומיה נתנאלה",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "סיניוב ויקטור",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "קופ אריה",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "כהן משה יוסף",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "אדרעי יוסף",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "אלון אריאל יהודה",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "גוטסמן סיגלית",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "קה",
+      "nameHe": "קול הנשים",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 712,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "ישראל שדמי עמיר",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "בוהדנה אמה",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "בן אבו טליה",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "רוזנר גדי",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "עכו זהבית",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "אבקסיס אמיר שלמה",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "קהימקר שמואל",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "כץ מיכאל נפתלי",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "שלם ערן",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "בוהדנה נדב יצחק",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "בוהדנה ניר מבורך שלומי",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "אמסלם שירן",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "בוהדנה עידן",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "אבו צמח לירון",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "לזר בוהדנה מורן",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "רץ",
+      "nameHe": "הקהל – מפלגה כלל חרדית שנציגיה נבחרים על ידי הציבור בראשות הרב שלמה אלבוים",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 580,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "אלבוים שלמה",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "אדלר ברוך מנדל",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "גבאי דוד",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "קובן ידידיה צבי אמיתי",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "פרידמן משה זאב",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "בר לב אליסף",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "צמח אלחנן יוסף",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "הוד יצחק",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ק",
+      "nameHe": "תקומה",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 569,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "פדרמן אלקנא",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "נגר לוטם",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "כהן שירה",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "אברהם מרים",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "פרץ חיימוביץ ליאנה מירלה",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "לוי נחמן",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "יאבא דוד",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "נהרי נעמה",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "ארנין נמרוד",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "צדוק איתן",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "אליהו ינאי",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "רמתי שמואל",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "סויסה דור דניאל חיים",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "נף",
+      "nameHe": "שמע בראשות נפתלי גולדמן",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 524,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "גולדמן נפתלי בורוך",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ז",
+      "nameHe": "בטח – בטחון חברתי בראשות סמיון גרפמן",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 501,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "גרפמן סמיון",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "חניס לובוב",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "זלטקין דמיטרי",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "נץ",
+      "nameHe": "ביטחון אישי",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 482,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "טופצ'יאשוילי מיכאל",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "קיקוזשוילי גבריאל",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "קיקוזשווילי איליה",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "חונדיאשוילי מקואלה",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "יוסבאשוילי נודרי",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "קיקוזשוילי יפית",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "יק",
+      "nameHe": "גה\"ת – גוש התנ\"כי",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 399,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "ליפקין דניס",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "קל ברכה",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "חווא חנא",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "פרידמן בנימין דוד",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "ה",
+      "nameHe": "גן עדן בראשות ישוע ישראל בן דוד",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 322,
+      "voteSharePct": 0.01,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "בן דוד ישוע ישראל",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "בן יששכר יעקב",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "כהן יעקב ליאור",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "דה רוטשילד טליה",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "פודברי דוד",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "בדש רז כמוס",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "אברהם מור-חיים",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "זץ",
+      "nameHe": "ברית עולם לגאולת ישראל",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 252,
+      "voteSharePct": 0,
+      "passedThreshold": false,
+      "contested": true,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "ליפשיץ עופר פינחס",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "סבו לב",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "עכאשה היאם",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "זיאדה האני",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "שפירא שמעון",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "פולקמן חגי אליעזר",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "בדווי מוצלח",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "פולקמן אדווה",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "לור משיח עזיז",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "הואשלה יוסף אלאמר",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "מריח עבד אלעדים",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "כן",
+      "nameHe": "כחול לבן בראשות בני גנץ",
+      "gamePartyId": "BW",
+      "seats": 0,
+      "votes": 0,
+      "voteSharePct": 0,
+      "passedThreshold": false,
+      "contested": false,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "גנץ בנימין",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "תמנו פנינה (פנחש)",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "בלוך גאולה עליזה",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "קונקול רועי",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "אבידר צאליק רתם",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "שוסטר אלון נתן",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "מרעי מופיד",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "אוליאל מלכה יהודית",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "בזיז אריאל",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "סילפן מוריה",
+          "elected": false
+        },
+        {
+          "rank": 11,
+          "nameHe": "בן אברהם ג'וליאנה",
+          "elected": false
+        },
+        {
+          "rank": 12,
+          "nameHe": "לב-כהן מוניקה יעל",
+          "elected": false
+        },
+        {
+          "rank": 13,
+          "nameHe": "זולדן שי",
+          "elected": false
+        },
+        {
+          "rank": 14,
+          "nameHe": "קידר לילי",
+          "elected": false
+        },
+        {
+          "rank": 15,
+          "nameHe": "דוד שי",
+          "elected": false
+        },
+        {
+          "rank": 16,
+          "nameHe": "פרץ בן",
+          "elected": false
+        },
+        {
+          "rank": 17,
+          "nameHe": "עמר שרונה",
+          "elected": false
+        },
+        {
+          "rank": 18,
+          "nameHe": "שלו וודיסלבסקי רות",
+          "elected": false
+        },
+        {
+          "rank": 19,
+          "nameHe": "יוסף נאהי",
+          "elected": false
+        },
+        {
+          "rank": 20,
+          "nameHe": "אסייג דוד",
+          "elected": false
+        },
+        {
+          "rank": 21,
+          "nameHe": "מנטבר נעה",
+          "elected": false
+        },
+        {
+          "rank": 22,
+          "nameHe": "סטרבורבדיס עמנואל אליהו",
+          "elected": false
+        },
+        {
+          "rank": 23,
+          "nameHe": "רהב ציון",
+          "elected": false
+        },
+        {
+          "rank": 24,
+          "nameHe": "גרבי מיכאל שי",
+          "elected": false
+        },
+        {
+          "rank": 25,
+          "nameHe": "אדרי משה מור",
+          "elected": false
+        },
+        {
+          "rank": 26,
+          "nameHe": "שקד ישעיהו",
+          "elected": false
+        },
+        {
+          "rank": 27,
+          "nameHe": "זימבריס יוסף",
+          "elected": false
+        },
+        {
+          "rank": 28,
+          "nameHe": "ולנטי רות",
+          "elected": false
+        },
+        {
+          "rank": 29,
+          "nameHe": "גוטליב מיכאל",
+          "elected": false
+        },
+        {
+          "rank": 30,
+          "nameHe": "אבן זיו יגאל",
+          "elected": false
+        },
+        {
+          "rank": 31,
+          "nameHe": "אומיאל פדידה אפרת",
+          "elected": false
+        },
+        {
+          "rank": 32,
+          "nameHe": "ארדיטי יסמין",
+          "elected": false
+        },
+        {
+          "rank": 33,
+          "nameHe": "עמית עומר",
+          "elected": false
+        },
+        {
+          "rank": 34,
+          "nameHe": "סאלם רועי",
+          "elected": false
+        },
+        {
+          "rank": 35,
+          "nameHe": "עמית טליה חוה",
+          "elected": false
+        },
+        {
+          "rank": 36,
+          "nameHe": "רבינוביץ משה עדי",
+          "elected": false
+        },
+        {
+          "rank": 37,
+          "nameHe": "מאירמן רז",
+          "elected": false
+        },
+        {
+          "rank": 38,
+          "nameHe": "ענבר פקלמן ברק",
+          "elected": false
+        },
+        {
+          "rank": 39,
+          "nameHe": "פלד אמיר",
+          "elected": false
+        }
+      ]
+    },
+    {
+      "letters": "צבי",
+      "nameHe": "תנועת אחי תנועתו של הרב יורם אברג'ל זצ\"ל",
+      "gamePartyId": null,
+      "seats": 0,
+      "votes": 0,
+      "voteSharePct": 0,
+      "passedThreshold": false,
+      "contested": false,
+      "candidates": [
+        {
+          "rank": 1,
+          "nameHe": "אלמלך יובל",
+          "elected": false
+        },
+        {
+          "rank": 2,
+          "nameHe": "אפל ישראל אביחי",
+          "elected": false
+        },
+        {
+          "rank": 3,
+          "nameHe": "ראובן ארז",
+          "elected": false
+        },
+        {
+          "rank": 4,
+          "nameHe": "דיין אברהם",
+          "elected": false
+        },
+        {
+          "rank": 5,
+          "nameHe": "כהן אדיר",
+          "elected": false
+        },
+        {
+          "rank": 6,
+          "nameHe": "יחזקאל חנן",
+          "elected": false
+        },
+        {
+          "rank": 7,
+          "nameHe": "דדון יהודה",
+          "elected": false
+        },
+        {
+          "rank": 8,
+          "nameHe": "וודאג'ה גרמה גד",
+          "elected": false
+        },
+        {
+          "rank": 9,
+          "nameHe": "סויסה יצחק שניר רפאל",
+          "elected": false
+        },
+        {
+          "rank": 10,
+          "nameHe": "נהרי יואל יקיר",
+          "elected": false
+        }
+      ]
+    }
+  ]
+}

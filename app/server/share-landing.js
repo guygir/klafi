@@ -114,10 +114,11 @@ export function serveShareLanding(request, response, card, extras = {}) {
   if (extras.gift) play.searchParams.set("gift", "1");
   const titleHe = card.titleHe || card.hebrewTitle || card.title || "קְלָפִי";
   const quote = String(card.walkout?.text || "").trim();
+  const externalArt = card.artUrl && /^https?:\/\//i.test(card.artUrl) ? card.artUrl : null;
   const imagePath = card.artKey
     ? `/design-assets/${encodeURIComponent(card.artKey)}`
     : "/design-assets/hero-art-kalpi.png";
-  const image = `${origin}${imagePath}`;
+  const image = externalArt || `${origin}${imagePath}`;
   const title = `קְלָפִי · ${titleHe}`;
   const description = quote || "אוספים את הבחירות.";
   const shareUrl = `${origin}/share/${encodeURIComponent(card.id)}`;

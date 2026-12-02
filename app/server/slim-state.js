@@ -4,7 +4,7 @@ import { IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_STARTER_READY } from "./idle-c
 import { publicTradeNotices } from "./trade-notices.js";
 import { publicStreakCalendar } from "./streak-calendar.js";
 import { referralStarGate } from "./referral.js";
-import { heldNumberedCopies, progressionUnique, regularInventory } from "./numbered.js";
+import { heldNumberedCopies, jerusalemDay, progressionUnique, regularInventory } from "./numbered.js";
 
 export function slimPublicState(session, shell, now = Date.now(), { electionPreview = false } = {}) {
   const idleIds = new Set(shell.idleCardIds || []);
@@ -68,6 +68,10 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
       pendingRewards: [...(session.pendingRankRewards || [])],
     },
     pendingTradeNotices: publicTradeNotices(session),
+    tradeUnlocked: Boolean(session.tradeUnlocked) || Object.keys(inventory).length >= 15,
+    tradeUnlockTarget: 15,
+    maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
+    claimedAchievementRewards: [...(session.claimedAchievementRewards || [])],
     inventory: session.inventory || {},
     // Binder חדש/ישן sort. Without it the first paint after a refresh falls back to set order.
     acquiredAt: session.acquiredAt && typeof session.acquiredAt === "object" ? session.acquiredAt : {},

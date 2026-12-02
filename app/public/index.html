@@ -115,6 +115,7 @@
         <span class="localhost-debug-chip" hidden data-debug-only>localhost</span>
         <button id="header-debug-reset" class="header-debug-reset" type="button" hidden>איפוס</button>
         <button class="header-debug-reset" type="button" data-nav="studio" data-studio-only hidden>Studio</button>
+        <button class="header-debug-reset" type="button" data-nav="studio2" data-studio-only hidden>Studio2</button>
         <a class="header-debug-reset presentation-link" href="/project-docs/presentation/poc-response/index.html" target="_blank" rel="noopener" data-debug-only>Presentation</a>
         <a class="header-debug-reset presentation-studio-link" href="/project-docs/presentation/poc-response/index.html?studio=1" target="_blank" rel="noopener" data-debug-only>Presentation Studio</a>
       </div>
@@ -679,6 +680,7 @@
           </div>
           <div id="studio-report-list" class="card-review-list"></div>
         </section>
+
         <div class="review-head">
           <div>
             <p class="work-kicker">Card review desk</p>
@@ -693,6 +695,107 @@
           </label>
         </div>
         <div id="card-review-list" class="card-review-list"></div>
+      </section>
+
+      <section id="studio2-view" class="view" data-studio-only hidden>
+        <div class="workspace-head">
+          <div>
+            <p class="eyebrow">Studio2 · Phase 3 content pipeline · admins only</p>
+            <h1>New cards, in two steps.</h1>
+            <p class="lede">Step 1: quotes are fetched for you to verify. Step 2: art is generated for you to verify. Nothing reaches players until you publish at the end of Step 2.</p>
+          </div>
+        </div>
+
+        <section id="studio-pipeline-quotes" class="work-card studio-pipeline-panel" aria-labelledby="pipeline-quotes-title">
+          <div class="review-head">
+            <div>
+              <p class="work-kicker">Step 1 · Fetch quotes — for your verification</p>
+              <h2 id="pipeline-quotes-title">שלב 1 · שליפת ציטוטים — בדיקה ואישור</h2>
+              <p class="work-note">הסריקה מחפשת בחדשות רק ציטוטים של המועמדים שברשימת קלפי (לפי מפלגה): המודל קורא את הכתבה ומייחס כל ציטוט לדובר מהרשימה, והמערכת בודקת שהדובר אכן ברשימה ושהציטוט מופיע בכתבה מילה במילה. ציטוטים של אנשים מחוץ לרשימה מסוננים אוטומטית ולא מגיעים לכאן. בדוק כל ציטוט מול המקור, ערוך אם צריך, ואשר — רק ציטוטים מאושרים עוברים לשלב 2. (דרגת נדירות לא נקבעת כאן — היא תיקבע בשלב 3.)</p>
+              <p id="pipeline-scrape-summary" class="work-note">טוען נתוני סריקה…</p>
+            </div>
+            <div class="pipeline-toolbar">
+              <label class="field-label" for="pipeline-cand-filter">סטטוס
+                <select id="pipeline-cand-filter">
+                  <option value="pending" selected>ממתינים לאישור (Pending)</option>
+                  <option value="approved">מאושרים לסט השבועי (Approved)</option>
+                  <option value="hold">בהמתנה (Hold)</option>
+                  <option value="scheduled">משובצים בסט (Scheduled)</option>
+                  <option value="published">פורסמו (Published)</option>
+                  <option value="rejected">נדחו (Rejected)</option>
+                  <option value="all">הכל (All)</option>
+                </select>
+              </label>
+              <button id="pipeline-run-scrape" class="primary-action" type="button">הרצת סריקה יומית</button>
+              <button id="pipeline-toggle-add" class="secondary-action" type="button">+ ציטוט ידני</button>
+            </div>
+          </div>
+          <form id="pipeline-add-quote-form" class="pipeline-add-form" hidden>
+            <div class="pipeline-form-grid">
+              <label>דובר/ת (עברית) <input name="speakerNameHe" required placeholder="למשל: אביגדור ליברמן" /></label>
+              <label>מפלגה <select name="partyId" id="pipeline-add-party"></select></label>
+              <label>גוף תקשורת <input name="publisher" placeholder="ynet / N12 / כנסת" /></label>
+              <label class="span-2">קישור מקור (חובה) <input name="sourceUrl" type="url" required placeholder="https://..." /></label>
+              <label class="span-2">ציטוט מדויק לקלף <textarea name="displayText" rows="2" required placeholder="הציטוט המדויק בעברית"></textarea></label>
+              <label class="span-2">הקשר בעברית <input name="contextHe" placeholder="מתי ואיפה נאמר הציטוט" /></label>
+              <label class="span-2">רמז סצנה לאיור (אנגלית) <input name="suggestedScene" placeholder="Editorial scene hint for art generation" /></label>
+            </div>
+            <button class="primary-action" type="submit">שמירה לתור הציטוטים</button>
+          </form>
+          <div id="pipeline-candidates-list" class="pipeline-candidates-list"></div>
+        </section>
+
+        <section id="studio-pipeline-sets" class="work-card studio-pipeline-panel" aria-labelledby="pipeline-sets-title">
+          <div class="review-head">
+            <div>
+              <p class="work-kicker">Step 2 · Generate art — for your verification</p>
+              <h2 id="pipeline-sets-title">שלב 2 · יצירת איורים — בדיקה ואישור</h2>
+              <p class="work-note">בונים סט מהציטוטים שאושרו בשלב 1, מגדירים סגנון לשבוע, מייצרים איורים דרך ה-API — ואתה בודק ומאשר כל קלף. דרגות הנדירות (★/★★/★★★) לא נקבעות כאן: הן ייקבעו בשלב 3 לפי אחוזי משיכה, רק אחרי שכל קלפי הסט אושרו. עד ששלב 3 ייבנה, כל הקלפים נושאים דרגה זמנית אחידה (★).</p>
+            </div>
+            <div class="pipeline-toolbar">
+              <select id="pipeline-set-select" aria-label="בחירת סט שבועי"></select>
+              <label class="field-label">כמות קלפים <input id="pipeline-compose-count" type="number" min="1" max="20" value="10" style="width:64px" /></label>
+              <button id="pipeline-compose-set" class="primary-action" type="button">בניית סט שבועי מציטוטים מאושרים</button>
+            </div>
+          </div>
+
+          <form id="pipeline-style-form" class="pipeline-style-form" hidden>
+            <h3>פרומפט מערכת משותף לכל קלפי הסט (Shared Art System Prompt)</h3>
+            <p class="work-note">הפרומפט הרחב הזה — סגנון, מדיום, צבעים, עולם/תמה ומה-לא-לצייר — חל על <strong>כל</strong> האיורים בסט ומצורף אוטומטית לכל קלף בזמן היצירה. לכל קלף יש בנוסף רק התייחסות משלו (הפוליטיקאי + הסצנה מהציטוט), אותה עורכים בכרטיס הקלף למטה.</p>
+            <div class="pipeline-form-grid">
+              <label>שם הסט בעברית <input name="nameHe" /></label>
+              <label>משקל בחבילות (Pack Weight) <input name="packWeight" type="number" min="0" max="1000" value="30" /></label>
+              <label>שם התמה השבועית <input name="themeName" placeholder="קלאסי קלפי / שבוע תקציב / עימות בחירות" /></label>
+              <label>ספק יצירת תמונות
+                <select name="provider">
+                  <option value="auto">אוטומטי (לפי מפתחות שרת)</option>
+                  <option value="gemini">Google Gemini Imagen</option>
+                  <option value="openai">OpenAI gpt-image-1</option>
+                  <option value="flux">Flux API</option>
+                </select>
+              </label>
+              <label>מודל (אופציונלי) <input name="model" placeholder="ברירת מחדל של הספק" /></label>
+              <label>Style Anchor URL <input name="styleAnchorUrl" placeholder="/design-assets/hero-art-naama-lazimi.png" /></label>
+              <label class="span-2">הקשר ויזואלי משותף לכל הסט (Shared Visual Context / Setting) <input name="visualContext" /></label>
+              <label class="span-2">פלטת צבעים משותפת (Shared Palette Notes) <input name="paletteNotes" /></label>
+              <label class="span-2">פרומפט המערכת המשותף (Shared System Prompt — סגנון, מדיום, צבעים) <textarea name="stylePrompt" rows="3"></textarea></label>
+              <label class="span-2">Negative Prompt (משותף) <textarea name="negativePrompt" rows="2"></textarea></label>
+            </div>
+            <div class="pipeline-style-actions">
+              <label><input type="checkbox" name="rebuildPrompts" checked /> בנייה מחדש של התייחסויות-הקלף מהסצנות המוצעות (לקלפים שטרם אושרו)</label>
+              <button id="pipeline-save-style" class="secondary-action" type="button">שמירת סגנון שבועי</button>
+              <button id="pipeline-generate-all-art" class="primary-action" type="button">יצירת איורים לכל הקלפים הממתינים (API)</button>
+            </div>
+          </form>
+
+          <div id="pipeline-publish-bar" class="pipeline-publish-bar" hidden>
+            <div id="pipeline-publish-blockers" class="pipeline-publish-blockers"></div>
+            <button id="pipeline-publish-set" class="primary-action" type="button" disabled>פרסום הסט למשחק החי</button>
+          </div>
+
+          <div id="pipeline-set-cards" class="pipeline-contact-sheet"></div>
+        </section>
+
       </section>
 
       <section id="error-view" class="view centered" role="alert">
@@ -932,6 +1035,11 @@
       <div class="copy-field profile-recovery-row">
         <input id="profile-recovery-code" dir="ltr" readonly spellcheck="false" autocomplete="off" />
         <button id="copy-recovery-code" type="button">העתקה</button>
+      </div>
+      <label class="profile-name-label" for="profile-recovery-link">קישור גיבוי בלחיצה אחת (שמרו בסימניות או בוואטסאפ לעצמכם)</label>
+      <div class="copy-field profile-recovery-row">
+        <input id="profile-recovery-link" dir="ltr" readonly spellcheck="false" autocomplete="off" />
+        <button id="copy-recovery-link" type="button">העתקת קישור</button>
       </div>
       <label class="profile-name-label" for="profile-restore-input">שחזור ממכשיר אחר</label>
       <p class="profile-recovery-note">שחזור מחליף את האוסף ששמור כאן.</p>

@@ -310,6 +310,7 @@ function ladderRung(streak, runDay, { current = false, claims, session }) {
 /** Current run day, then the next two streak prizes. The client paints this and does not own the table. */
 export function publicStreakLadder(session) {
   const streak = Math.max(0, Number(session?.visitStreak) || 0);
+  const bestStreak = Math.max(Number(session?.bestVisitStreak) || 0, streak);
   const claims = new Set(session?.visitStreakClaims || []);
   const current = ladderRung(streak, streak, { current: true, claims, session });
   const upcoming = nextPrizeRunDays(streak, 2).map((runDay) => (
@@ -387,12 +388,14 @@ function monthChip(date) {
 export function publicStreakCalendar(session, { electionPreview = false } = {}) {
   if (session && typeof session === "object") normalizeVisitStreak(session);
   const streak = Math.max(0, Number(session?.visitStreak) || 0);
+  const bestStreak = Math.max(Number(session?.bestVisitStreak) || 0, streak);
   const today = session?.visitDay || null;
   const visited = new Set(session?.visitDates || []);
   const dateClaims = new Set(session?.visitDateClaims || []);
   const instances = session?.instances || [];
   return {
     streak,
+    bestStreak,
     day: streak,
     cycleDay: calendarDay(streak),
     today,

@@ -59,6 +59,8 @@ const MIGRATIONS = [
   ["010_referral_code", "010_referral_code.sql"],
   ["011_referral_invited_by", "011_referral_invited_by.sql"],
   ["012_enhanced_trades", "012_enhanced_trades.sql"],
+  ["013_content_pipeline", "013_content_pipeline.sql"],
+  ["014_pipeline_quotes_per_article", "014_pipeline_quotes_per_article.sql"],
 ];
 
 function iso(value) {
@@ -108,6 +110,8 @@ function emptySession(token, createdAt) {
     streakCalendarAckDay: null,
     streakPrizeSkipped: false,
     achievementsEarned: {},
+    claimedAchievementRewards: [],
+    tradeUnlocked: false,
     publicBinderSlug: ensurePublicBinderSlug({}),
     referralCode: null,
     invitedBy: null,
@@ -139,6 +143,8 @@ function extrasFromSession(session) {
     streakCalendarAckDay: session.streakCalendarAckDay || null,
     streakPrizeSkipped: Boolean(session.streakPrizeSkipped),
     achievementsEarned: session.achievementsEarned || {},
+    claimedAchievementRewards: session.claimedAchievementRewards || [],
+    tradeUnlocked: Boolean(session.tradeUnlocked),
     publicBinderSlug: session.publicBinderSlug || null,
     referralCode: normalizeInviteCode(session.referralCode),
     invitedBy: session.invitedBy || null,
@@ -583,6 +589,8 @@ export class PostgresStore {
       streakCalendarAckDay: extras.streakCalendarAckDay || null,
       streakPrizeSkipped: Boolean(extras.streakPrizeSkipped),
       achievementsEarned: extras.achievementsEarned || {},
+      claimedAchievementRewards: extras.claimedAchievementRewards || [],
+      tradeUnlocked: Boolean(extras.tradeUnlocked),
       publicBinderSlug: extras.publicBinderSlug || null,
       referralCode: normalizeInviteCode(extras.referralCode),
       invitedBy: extras.invitedBy || null,
@@ -913,12 +921,15 @@ export class PostgresStore {
         };
       }
       const result = await operation();
-      await this.executor().query(
-        `INSERT INTO kalpi_idempotency (
-           session_token, idempotency_key, route, response_status, response_body
-         ) VALUES ($1,$2,$3,$4,$5::jsonb)`,
-        [token, key, route, result.status, JSON.stringify(result.body)],
-      );
+      // Only persist idempotent responses for 2xx successes so transient/precondition 4xx errors never lock out retries.
+      if (result.status >= 200 && result.status < 300) {
+        await this.executor().query(
+          `INSERT INTO kalpi_idempotency (
+             session_token, idempotency_key, route, response_status, response_body
+           ) VALUES ($1,$2,$3,$4,$5::jsonb)`,
+          [token, key, route, result.status, JSON.stringify(result.body)],
+        );
+      }
       return { ...result, replayed: false };
     });
   }
@@ -1122,7 +1133,7 @@ export class PostgresStore {
     );
   }
 
-  async createTrade({ sessionToken, offered, wanted, offeredCardId, wantedCardId, createdAt, expiresAt }) {
+  async createTrade({ sessionToken, offered, wanted, offeredCardId, wantedCardId, createdAt, expiresAt, maxActiveTrades = 3 }) {
     return this.exclusive(async () => {
       const parsed = offered && wanted
         ? { offered, wanted }
@@ -1134,10 +1145,10 @@ export class PostgresStore {
       const open = await this.executor().query(
         `SELECT * FROM kalpi_trades
          WHERE owner_token = $1 AND status = 'open' AND expires_at > $2
-         LIMIT 1`,
+         ORDER BY created_at DESC`,
         [sessionToken, createdAt],
       );
-      if (open.rows[0]) return { blocked: true, existing: this.tradeFromRow(open.rows[0]) };
+      if (open.rows.length >= Math.max(1, maxActiveTrades)) return { blocked: true, existing: this.tradeFromRow(open.rows[0]) };
       const openTrades = (await this.executor().query(
         `SELECT * FROM kalpi_trades WHERE owner_token = $1 AND status = 'open' AND expires_at > $2`,
         [sessionToken, createdAt],
@@ -1398,9 +1409,12 @@ export class PostgresStore {
     return reservedOfferCopies(result.rows.map((row) => this.tradeFromRow(row)), sessionToken, cardId, at);
   }
 
-  async listTrades(token) {
+  async listTrades(token, { tradeUnlockMinCards = 0 } = {}) {
     const current = token ? await this.hydrateSession(token) : null;
     const hidden = new Set(current?.hiddenTradeIds || []);
+    const currentUnlocked = tradeUnlockMinCards <= 0
+      || Boolean(current?.tradeUnlocked)
+      || Object.keys(current?.inventory || {}).length >= tradeUnlockMinCards;
     const result = await this.pool.query(
       `SELECT t.*, owner.display_name AS owner_label
        FROM kalpi_trades t
@@ -1429,6 +1443,7 @@ export class PostgresStore {
       return {
         ...view,
         ownerLabel: row.owner_label || "שחקן קְלָפִי",
+        ...(currentUnlocked ? {} : { canAccept: false }),
       };
     });
   }
@@ -1909,6 +1924,417 @@ export class PostgresStore {
     if (!normalized) return null;
     const result = await this.pool.query("SELECT * FROM kalpi_leagues WHERE code = $1", [normalized]);
     return this.leagueFromRow(result.rows[0]);
+  }
+
+  async ensurePipelineTables() {
+    if (this.pipelineTablesReady) return;
+    for (const fileName of ["013_content_pipeline.sql", "014_pipeline_quotes_per_article.sql"]) {
+      const sql = await readFile(new URL(`./migrations/${fileName}`, import.meta.url), "utf8");
+      await this.pool.query(sql);
+    }
+    this.pipelineTablesReady = true;
+  }
+
+  candidateFromRow(row) {
+    if (!row) return null;
+    return {
+      id: row.id,
+      sourceUrl: row.source_url,
+      publisher: row.publisher || "",
+      publishedAt: iso(row.published_at),
+      speakerNameHe: row.speaker_name_he || "",
+      speakerNameEn: row.speaker_name_en || "",
+      partyId: row.party_id || "",
+      originalText: row.original_text || "",
+      displayText: row.display_text || "",
+      quoteStatus: row.quote_status || "exact",
+      contextHe: row.context_he || "",
+      rationaleHe: row.rationale_he || "",
+      suggestedRarity: row.suggested_rarity || "Common",
+      suggestedScene: row.suggested_scene || "",
+      cardKind: row.card_kind || "quote",
+      coverageScore: Number(row.coverage_score) || 0,
+      status: row.status || "pending",
+      reviewerNotes: row.reviewer_notes || "",
+      createdAt: iso(row.created_at),
+      reviewedAt: iso(row.reviewed_at),
+    };
+  }
+
+  weeklySetCardFromRow(row) {
+    if (!row) return null;
+    return {
+      id: row.id,
+      setId: row.set_id,
+      candidateId: row.candidate_id || null,
+      displayCode: row.display_code,
+      speakerNameHe: row.speaker_name_he,
+      speakerNameEn: row.speaker_name_en || "",
+      partyId: row.party_id || "",
+      rarity: row.rarity || "Common",
+      cardKind: row.card_kind || "quote",
+      quoteText: row.quote_text,
+      quoteStatus: row.quote_status || "exact",
+      sourceUrl: row.source_url || "",
+      sourceLabel: row.source_label || "",
+      contextHe: row.context_he || "",
+      artPrompt: row.art_prompt || "",
+      artUrl: row.art_url || "",
+      artMeta: row.art_meta || {},
+      artStatus: row.art_status || "pending",
+      cardOrder: Number(row.card_order) || 1,
+      createdAt: iso(row.created_at),
+      updatedAt: iso(row.updated_at),
+    };
+  }
+
+  weeklySetFromRow(row, cards = []) {
+    if (!row) return null;
+    return {
+      id: row.id,
+      nameHe: row.name_he,
+      nameEn: row.name_en || "",
+      orderIndex: Number(row.order_index) || 10,
+      status: row.status || "draft",
+      stylePreset: row.style_preset || {},
+      packWeight: Number(row.pack_weight) || 30,
+      rarities: row.rarities || { Common: 50, Uncommon: 32, Rare: 18 },
+      createdAt: iso(row.created_at),
+      publishedAt: iso(row.published_at),
+      cards,
+    };
+  }
+
+  async listQuoteCandidates({ status = null, limit = 200 } = {}) {
+    await this.ensurePipelineTables();
+    const params = [];
+    const where = status && status !== "all" ? (params.push(status), "WHERE status = $1") : "";
+    params.push(Math.min(500, Math.max(1, Number(limit) || 200)));
+    const result = await this.pool.query(
+      `SELECT * FROM kalpi_quote_candidates ${where}
+       ORDER BY coverage_score DESC, created_at DESC
+       LIMIT $${params.length}`,
+      params,
+    );
+    return result.rows.map((r) => this.candidateFromRow(r));
+  }
+
+  async upsertQuoteCandidates(items = []) {
+    await this.ensurePipelineTables();
+    let inserted = 0;
+    let skipped = 0;
+    for (const item of items) {
+      if (!item?.sourceUrl) {
+        skipped += 1;
+        continue;
+      }
+      const id = item.id || `cand-${randomUUID().slice(0, 10)}`;
+      const result = await this.pool.query(
+        `INSERT INTO kalpi_quote_candidates (
+           id, source_url, publisher, published_at, speaker_name_he, speaker_name_en,
+           party_id, original_text, display_text, quote_status, context_he, rationale_he,
+           suggested_rarity, suggested_scene, coverage_score, status, reviewer_notes, card_kind
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+         ON CONFLICT (source_url, display_text) DO NOTHING
+         RETURNING id`,
+        [
+          id,
+          item.sourceUrl,
+          item.publisher || "",
+          item.publishedAt || null,
+          item.speakerNameHe || "",
+          item.speakerNameEn || "",
+          item.partyId || "",
+          item.originalText || item.displayText || "",
+          item.displayText || item.originalText || "",
+          item.quoteStatus || "exact",
+          item.contextHe || "",
+          item.rationaleHe || "",
+          item.suggestedRarity || "Common",
+          item.suggestedScene || "",
+          Number(item.coverageScore) || 0,
+          item.status || "pending",
+          item.reviewerNotes || "",
+          item.cardKind === "moment" ? "moment" : "quote",
+        ],
+      );
+      if (result.rowCount > 0) inserted += 1;
+      else skipped += 1;
+    }
+    return { inserted, skipped };
+  }
+
+  async updateQuoteCandidate(id, patch = {}) {
+    await this.ensurePipelineTables();
+    const map = {
+      speakerNameHe: "speaker_name_he",
+      speakerNameEn: "speaker_name_en",
+      partyId: "party_id",
+      displayText: "display_text",
+      originalText: "original_text",
+      quoteStatus: "quote_status",
+      contextHe: "context_he",
+      rationaleHe: "rationale_he",
+      suggestedRarity: "suggested_rarity",
+      suggestedScene: "suggested_scene",
+      status: "status",
+      reviewerNotes: "reviewer_notes",
+      sourceUrl: "source_url",
+      publisher: "publisher",
+    };
+    const sets = [];
+    const params = [id];
+    for (const [jsKey, col] of Object.entries(map)) {
+      if (patch[jsKey] !== undefined) {
+        params.push(patch[jsKey]);
+        sets.push(`${col} = $${params.length}`);
+      }
+    }
+    if (patch.status && ["approved", "rejected", "hold", "scheduled", "published"].includes(patch.status)) {
+      sets.push("reviewed_at = NOW()");
+    }
+    if (!sets.length) {
+      const row = await this.pool.query("SELECT * FROM kalpi_quote_candidates WHERE id = $1", [id]);
+      return this.candidateFromRow(row.rows[0]);
+    }
+    const result = await this.pool.query(
+      `UPDATE kalpi_quote_candidates SET ${sets.join(", ")} WHERE id = $1 RETURNING *`,
+      params,
+    );
+    return this.candidateFromRow(result.rows[0]);
+  }
+
+  async listWeeklySets({ status = null } = {}) {
+    await this.ensurePipelineTables();
+    const params = [];
+    const where = status && status !== "all" ? (params.push(status), "WHERE status = $1") : "";
+    const setsResult = await this.pool.query(
+      `SELECT * FROM kalpi_weekly_sets ${where} ORDER BY order_index DESC, created_at DESC`,
+      params,
+    );
+    if (!setsResult.rows.length) return [];
+    const setIds = setsResult.rows.map((r) => r.id);
+    const cardsResult = await this.pool.query(
+      `SELECT * FROM kalpi_weekly_set_cards WHERE set_id = ANY($1::text[]) ORDER BY card_order ASC`,
+      [setIds],
+    );
+    const bySet = new Map();
+    for (const row of cardsResult.rows) {
+      const list = bySet.get(row.set_id) || [];
+      list.push(this.weeklySetCardFromRow(row));
+      bySet.set(row.set_id, list);
+    }
+    return setsResult.rows.map((r) => this.weeklySetFromRow(r, bySet.get(r.id) || []));
+  }
+
+  async getWeeklySet(setId) {
+    await this.ensurePipelineTables();
+    const setResult = await this.pool.query("SELECT * FROM kalpi_weekly_sets WHERE id = $1", [setId]);
+    if (!setResult.rows[0]) return null;
+    const cardsResult = await this.pool.query(
+      "SELECT * FROM kalpi_weekly_set_cards WHERE set_id = $1 ORDER BY card_order ASC",
+      [setId],
+    );
+    return this.weeklySetFromRow(setResult.rows[0], cardsResult.rows.map((r) => this.weeklySetCardFromRow(r)));
+  }
+
+  async saveWeeklySet(setRecord) {
+    await this.ensurePipelineTables();
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(
+        `INSERT INTO kalpi_weekly_sets (
+           id, name_he, name_en, order_index, status, style_preset, pack_weight, rarities, published_at
+         ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8::jsonb,$9)
+         ON CONFLICT (id) DO UPDATE SET
+           name_he = EXCLUDED.name_he,
+           name_en = EXCLUDED.name_en,
+           order_index = EXCLUDED.order_index,
+           status = EXCLUDED.status,
+           style_preset = EXCLUDED.style_preset,
+           pack_weight = EXCLUDED.pack_weight,
+           rarities = EXCLUDED.rarities,
+           published_at = COALESCE(EXCLUDED.published_at, kalpi_weekly_sets.published_at)`,
+        [
+          setRecord.id,
+          setRecord.nameHe || setRecord.id,
+          setRecord.nameEn || "",
+          Number(setRecord.orderIndex) || 10,
+          setRecord.status || "draft",
+          JSON.stringify(setRecord.stylePreset || {}),
+          Number(setRecord.packWeight) || 30,
+          JSON.stringify(setRecord.rarities || { Common: 50, Uncommon: 32, Rare: 18 }),
+          setRecord.publishedAt || null,
+        ],
+      );
+      if (Array.isArray(setRecord.cards)) {
+        for (const [idx, card] of setRecord.cards.entries()) {
+          await client.query(
+            `INSERT INTO kalpi_weekly_set_cards (
+               id, set_id, candidate_id, display_code, speaker_name_he, speaker_name_en,
+               party_id, rarity, quote_text, quote_status, source_url, source_label,
+               context_he, art_prompt, art_url, art_meta, art_status, card_order, card_kind
+             ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17,$18,$19)
+             ON CONFLICT (id) DO UPDATE SET
+               display_code = EXCLUDED.display_code,
+               card_kind = EXCLUDED.card_kind,
+               speaker_name_he = EXCLUDED.speaker_name_he,
+               speaker_name_en = EXCLUDED.speaker_name_en,
+               party_id = EXCLUDED.party_id,
+               rarity = EXCLUDED.rarity,
+               quote_text = EXCLUDED.quote_text,
+               quote_status = EXCLUDED.quote_status,
+               source_url = EXCLUDED.source_url,
+               source_label = EXCLUDED.source_label,
+               context_he = EXCLUDED.context_he,
+               art_prompt = EXCLUDED.art_prompt,
+               art_url = EXCLUDED.art_url,
+               art_meta = EXCLUDED.art_meta,
+               art_status = EXCLUDED.art_status,
+               card_order = EXCLUDED.card_order,
+               updated_at = NOW()`,
+            [
+              card.id,
+              setRecord.id,
+              card.candidateId || null,
+              card.displayCode || card.id,
+              card.speakerNameHe,
+              card.speakerNameEn || "",
+              card.partyId || "",
+              card.rarity || "Common",
+              card.quoteText,
+              card.quoteStatus || "exact",
+              card.sourceUrl || "",
+              card.sourceLabel || "",
+              card.contextHe || "",
+              card.artPrompt || "",
+              card.artUrl || "",
+              JSON.stringify(card.artMeta || {}),
+              card.artStatus || "pending",
+              Number(card.cardOrder) || (idx + 1),
+              card.cardKind === "moment" ? "moment" : "quote",
+            ],
+          );
+          if (card.candidateId) {
+            await client.query(
+              `UPDATE kalpi_quote_candidates SET status = 'scheduled' WHERE id = $1 AND status = 'approved'`,
+              [card.candidateId],
+            );
+          }
+        }
+      }
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+    return this.getWeeklySet(setRecord.id);
+  }
+
+  async updateWeeklySetCard(setId, cardId, patch = {}) {
+    await this.ensurePipelineTables();
+    const map = {
+      speakerNameHe: "speaker_name_he",
+      speakerNameEn: "speaker_name_en",
+      partyId: "party_id",
+      rarity: "rarity",
+      quoteText: "quote_text",
+      quoteStatus: "quote_status",
+      sourceUrl: "source_url",
+      sourceLabel: "source_label",
+      contextHe: "context_he",
+      artPrompt: "art_prompt",
+      artUrl: "art_url",
+      artStatus: "art_status",
+    };
+    const sets = ["updated_at = NOW()"];
+    const params = [setId, cardId];
+    for (const [jsKey, col] of Object.entries(map)) {
+      if (patch[jsKey] !== undefined) {
+        params.push(patch[jsKey]);
+        sets.push(`${col} = $${params.length}`);
+      }
+    }
+    if (patch.artMeta !== undefined) {
+      params.push(JSON.stringify(patch.artMeta || {}));
+      sets.push(`art_meta = $${params.length}::jsonb`);
+    }
+    const result = await this.pool.query(
+      `UPDATE kalpi_weekly_set_cards SET ${sets.join(", ")} WHERE set_id = $1 AND id = $2 RETURNING *`,
+      params,
+    );
+    return this.weeklySetCardFromRow(result.rows[0]);
+  }
+
+  async publishWeeklySet(setId, publishedAt = new Date().toISOString()) {
+    await this.ensurePipelineTables();
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      const updated = await client.query(
+        `UPDATE kalpi_weekly_sets SET status = 'published', published_at = $2 WHERE id = $1 RETURNING id`,
+        [setId, publishedAt],
+      );
+      if (!updated.rowCount) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+      await client.query(
+        `UPDATE kalpi_quote_candidates SET status = 'published'
+         WHERE id IN (SELECT candidate_id FROM kalpi_weekly_set_cards WHERE set_id = $1 AND candidate_id IS NOT NULL)`,
+        [setId],
+      );
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+    return this.getWeeklySet(setId);
+  }
+
+  async recordScrapeRun(run) {
+    await this.ensurePipelineTables();
+    const id = run.id || `scrape-${randomUUID().slice(0, 8)}`;
+    await this.pool.query(
+      `INSERT INTO kalpi_scrape_runs (
+         id, started_at, finished_at, sources_fetched, articles_scanned,
+         candidates_inserted, duplicates_skipped, errors
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)`,
+      [
+        id,
+        run.startedAt || new Date().toISOString(),
+        run.finishedAt || new Date().toISOString(),
+        Number(run.sourcesFetched) || 0,
+        Number(run.articlesScanned) || 0,
+        Number(run.candidatesInserted) || 0,
+        Number(run.duplicatesSkipped) || 0,
+        JSON.stringify(Array.isArray(run.errors) ? run.errors : []),
+      ],
+    );
+    return { ...run, id };
+  }
+
+  async listScrapeRuns(limit = 20) {
+    await this.ensurePipelineTables();
+    const result = await this.pool.query(
+      `SELECT * FROM kalpi_scrape_runs ORDER BY started_at DESC LIMIT $1`,
+      [Math.min(100, Math.max(1, Number(limit) || 20))],
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      startedAt: iso(row.started_at),
+      finishedAt: iso(row.finished_at),
+      sourcesFetched: Number(row.sources_fetched) || 0,
+      articlesScanned: Number(row.articles_scanned) || 0,
+      candidatesInserted: Number(row.candidates_inserted) || 0,
+      duplicatesSkipped: Number(row.duplicates_skipped) || 0,
+      errors: Array.isArray(row.errors) ? row.errors : [],
+    }));
   }
 
   async getStudioConfig() {

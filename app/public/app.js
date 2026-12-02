@@ -48,6 +48,7 @@ import {
 import { destroyPackRip, mountPackRip, packRipMarkup, preloadPackRipAssets, schedulePackRipPrefetch } from "./packrip.js";
 import { createSfx, revealClipForStage, sfxRarityKey } from "./sfx.js";
 import { normalizeNumberedCopiesByRarity, numberedCopiesFor } from "./numbered-copies.js";
+import { initStudioPipeline } from "./studio-pipeline.js";
 const SESSION_KEY = "kalpi-alpha-session";
 const HIDDEN_TRADES_KEY = "klafi:hidden-trades";
 const STUDIO_KEY = "kalpi-studio-secret";
@@ -61,7 +62,19 @@ let stateFreshAt = 0;
 let settleHintSuppressed = false;
 let packConfirming = false;
 let eventPredictionRefreshAt = 0;
+let serverClockOffsetMs = 0;
 const EVENT_PREDICTION_STALE_MS = 60_000;
+
+function syncServerClock(state) {
+  const serverNow = Number(state?.now);
+  if (Number.isFinite(serverNow) && serverNow > 0) {
+    serverClockOffsetMs = serverNow - Date.now();
+  }
+}
+
+function serverNowMs() {
+  return Date.now() + serverClockOffsetMs;
+}
 const PENDING_IDLE_SEEN_KEY = "kalpi-pending-idle-seen";
 const PENDING_REPORTS_KEY = "kalpi-pending-reports";
 const PENDING_MUTATIONS_KEY = "kalpi-pending-mutations";
@@ -90,8 +103,30 @@ function playerDialogOpen() {
     elements.recycleTip,
   ].some((dialog) => dialog?.open);
 }
+function readSessionCookie() {
+  const match = String(document.cookie || "").match(/(?:^|;\s*)klafi_session=([^;]+)/);
+  if (!match?.[1]) return null;
+  try {
+    const value = decodeURIComponent(match[1]).trim();
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function mirrorSessionCookie(token) {
+  if (!token || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) return;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `klafi_session=${encodeURIComponent(token)}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+}
+
+function isInAppBrowser() {
+  const ua = String(navigator.userAgent || "");
+  return /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|Musical_ly|TikTok/i.test(ua);
+}
+
 const model = {
-  token: localStorage.getItem(SESSION_KEY),
+  token: localStorage.getItem(SESSION_KEY) || readSessionCookie(),
   stateRevision: 0,
   // Revision of the payload that last supplied each late field (achievements; see state-sync.js).
   lateFieldRevisions: {},
@@ -200,6 +235,8 @@ const elements = {
   profileError: document.querySelector("#profile-error"),
   recoveryCode: document.querySelector("#profile-recovery-code"),
   copyRecovery: document.querySelector("#copy-recovery-code"),
+  recoveryLink: document.querySelector("#profile-recovery-link"),
+  copyRecoveryLink: document.querySelector("#copy-recovery-link"),
   restoreInput: document.querySelector("#profile-restore-input"),
   restoreButton: document.querySelector("#restore-recovery-code"),
   restoreStatus: document.querySelector("#profile-restore-status"),
@@ -548,7 +585,9 @@ function applyVisualConfig() {
 }
 
 function isLiveReleaseSet(id) {
-  return LIVE_RELEASE_SET_IDS.includes(id);
+  if (!id) return false;
+  if (LIVE_RELEASE_SET_IDS.includes(id)) return true;
+  return Boolean((model.gameConfig?.releaseSets || []).some((set) => set.id === id && set.runtimeState === "active"));
 }
 
 function usesFullartFrame(card) {
@@ -556,7 +595,8 @@ function usesFullartFrame(card) {
 }
 
 function playerCatalog() {
-  return model.catalog.filter((card) => isLiveReleaseSet(card.releaseSetId));
+  const inventory = model.guestBinder ? (model.guestBinder.inventory || {}) : (model.serverState?.inventory || {});
+  return model.catalog.filter((card) => isLiveReleaseSet(card.releaseSetId) || Number(inventory[card.id]) > 0);
 }
 
 /** Sets the pack pipeline currently opens (shell/gameConfig pack.current, else the same held/weight rules as isPackSetOpen). */
@@ -862,6 +902,7 @@ async function ensureSession() {
   model.stateRevision = 0;
   localStorage.setItem(SESSION_KEY, token);
   clearPendingInvite();
+  mirrorSessionCookie(token);
   setServerState(await request("/api/state"));
 }
 
@@ -875,7 +916,8 @@ function applyStudioAccess(studioContent = model.studioContent) {
   document.querySelectorAll("[data-studio-only]").forEach((element) => {
     element.hidden = !studioContent?.studioEnabled;
   });
-  if (document.querySelector("#studio-view")?.classList.contains("active") && !studioViewAllowed()) {
+  if ((document.querySelector("#studio-view")?.classList.contains("active")
+    || document.querySelector("#studio2-view")?.classList.contains("active")) && !studioViewAllowed()) {
     renderHome();
     showView("home");
   }
@@ -951,6 +993,7 @@ function applyHomePayload(home) {
     if (model.token && home.token !== model.token) model.stateRevision = 0;
     model.token = home.token;
     localStorage.setItem(SESSION_KEY, home.token);
+    mirrorSessionCookie(home.token);
     clearPendingInvite();
   }
   // An older response (e.g. a settle computed before the last open's seen ack) never overwrites newer
@@ -1025,6 +1068,10 @@ function applyHomePayload(home) {
         achievements: model.serverState.achievements || [],
         achievementPages: model.serverState.achievementPages || [],
         eventCounts: model.serverState.eventCounts || {},
+        claimedAchievementRewards: model.serverState.claimedAchievementRewards || [],
+        tradeUnlocked: model.serverState.tradeUnlocked,
+        tradeUnlockTarget: Number(model.serverState.tradeUnlockTarget) || 15,
+        maxActiveTrades: Number(model.serverState.maxActiveTrades) || 3,
       },
     }));
     prefetchAvatars(home.state.avatars);
@@ -1095,6 +1142,7 @@ function applyCachedHome() {
   try {
     const cached = JSON.parse(localStorage.getItem(HOME_CACHE_KEY) || "null");
     if (!cached?.state) return;
+    if (model.token && cached.token && cached.token !== model.token) return;
     if (cached.token && !model.token) {
       model.token = cached.token;
       localStorage.setItem(SESSION_KEY, cached.token);
@@ -1173,15 +1221,27 @@ function applyCatalog(cards, { source = "static" } = {}) {
 }
 
 function mergeLiveCatalogFields(liveCards = []) {
+  let added = false;
   for (const live of liveCards) {
+    if (!live?.id) continue;
     const card = model.byId.get(live.id);
-    if (!card) continue;
+    if (!card) {
+      model.catalog.push(live);
+      model.byId.set(live.id, live);
+      added = true;
+      continue;
+    }
     const slot = Number(live.listSlot);
     if (Number.isInteger(slot) && slot > 0) card.listSlot = slot;
     if (live.subtitleHe) card.subtitleHe = live.subtitleHe;
     if (live.subtitle) card.subtitle = live.subtitle;
     if (live.membershipNote) card.membershipNote = live.membershipNote;
+    if (live.artUrl) card.artUrl = live.artUrl;
+    if (live.artKey && !card.artKey) card.artKey = live.artKey;
+    if (live.releaseSetId) card.releaseSetId = live.releaseSetId;
+    if (live.releaseState) card.releaseState = live.releaseState;
   }
+  if (added) renderSiteCardPeeks();
 }
 
 function applyFullBoot(boot) {
@@ -1218,7 +1278,7 @@ let idleRefillTimer = null;
 let idleSeenHydrate = null;
 let idleSeenRetryTimer = null;
 let catalogFailed = false;
-const PLAYER_VIEWS = ["home", "binder", "achievements", "growth", "studio"];
+const PLAYER_VIEWS = ["home", "binder", "achievements", "growth", "studio", "studio2"];
 
 function studioViewAllowed() {
   return Boolean(model.studioContent?.studioEnabled);
@@ -1236,7 +1296,7 @@ function requestedPlayerView() {
   const params = new URLSearchParams(location.search);
   if (params.get("gift") || params.get("card")) return "";
   const view = params.get("view");
-  if (view === "studio" && !studioViewAllowed()) return "";
+  if ((view === "studio" || view === "studio2") && !studioViewAllowed()) return "";
   return PLAYER_VIEWS.includes(view) ? view : "";
 }
 
@@ -1257,12 +1317,13 @@ function persistPlayerView(name) {
 }
 
 function paintPlayerView(name) {
-  if (name === "studio" && !studioViewAllowed()) name = "home";
+  if ((name === "studio" || name === "studio2") && !studioViewAllowed()) name = "home";
   if (name === "home") renderHome();
   else if (name === "binder") renderBinder();
   else if (name === "achievements") renderAchievements();
   else if (name === "growth") renderGrowth();
   else if (name === "studio") renderStudio();
+  else if (name === "studio2") renderStudio2();
   showView(name);
 }
 
@@ -1391,6 +1452,15 @@ async function prefetchAfterToday() {
     }
     if (model.token) hydrateExtras().catch(() => {});
     refreshBinderLive();
+    if (window.__kalpiPendingRecoverToken) {
+      const recoverCandidate = window.__kalpiPendingRecoverToken;
+      window.__kalpiPendingRecoverToken = null;
+      verifyAndSwitchRecoveredToken(recoverCandidate).catch(() => {});
+    }
+    if (isInAppBrowser() && !sessionStorage.getItem("klafi-inapp-hint")) {
+      sessionStorage.setItem("klafi-inapp-hint", "1");
+      showToast("לשמירת האוסף מומלץ לפתוח ב־Safari או Chrome (או לשמור את קישור הגיבוי בפרופיל).", 5500);
+    }
     scheduleIdleNotification();
     if (inboundLeagueCode()) consumeInboundLeague().catch(() => {});
   })();
@@ -1399,20 +1469,10 @@ async function prefetchAfterToday() {
 
 function dropUnknownIdleHead() {
   if (!model.catalog.length) return [];
-  const unknown = [];
-  while (model.idleQueue.length && !model.byId.get(model.idleQueue[0].cardId)) {
-    unknown.push(model.idleQueue.shift().instanceId);
-  }
-  const knownIds = unknown.filter(Boolean);
-  if (knownIds.length) {
-    rememberPendingIdleSeen(knownIds);
-    flushPendingIdleSeen().catch(() => {});
-  }
-  return unknown;
+  return model.idleQueue.filter((item) => item?.cardId && !model.byId.get(item.cardId));
 }
 
-function nextCachedIdleCard(current = Date.now()) {
-  dropUnknownIdleHead();
+function nextCachedIdleCard(current = serverNowMs()) {
   if (model.idleQueue.length) return { instance: model.idleQueue[0], prepared: false };
   const prepared = [...(model.serverState?.preparedPulls || [])]
     .sort((left, right) => Date.parse(left.availableAt) - Date.parse(right.availableAt));
@@ -1420,12 +1480,16 @@ function nextCachedIdleCard(current = Date.now()) {
   return instance ? { instance, prepared: true } : null;
 }
 
-function cachedDueCount(current = Date.now()) {
+function cachedDueCount(current = serverNowMs()) {
   return model.idleQueue.length + (model.serverState?.preparedPulls || [])
     .filter(({ availableAt }) => Date.parse(availableAt) <= current).length;
 }
 
 function artUrl(card) {
+  if (card?.artUrl && /^(?:https?:)?\/\//i.test(card.artUrl)) return card.artUrl;
+  if (card?.artUrl && card.artUrl.startsWith("/")) return card.artUrl;
+  if (card?.artKey && /^https?:\/\//i.test(card.artKey)) return card.artKey;
+  if (card?.artKey && card.artKey.startsWith("/")) return card.artKey;
   return card?.artKey ? `/design-assets/${encodeURIComponent(card.artKey)}` : "";
 }
 
@@ -1839,7 +1903,7 @@ function handleInboundLink() {
     return;
   }
   const requestedView = params.get("view");
-  if (requestedView === "studio" && !studioViewAllowed()) {
+  if ((requestedView === "studio" || requestedView === "studio2") && !studioViewAllowed()) {
     persistPlayerView("home");
     return;
   }
@@ -2017,7 +2081,7 @@ function queueCardTextFit(root = document) {
 }
 
 function showView(name) {
-  if (name === "studio" && !studioViewAllowed()) name = "home";
+  if ((name === "studio" || name === "studio2") && !studioViewAllowed()) name = "home";
   model.holdGeneration += 1;
   persistPlayerView(name);
   const shell = document.querySelector("#app");
@@ -2300,6 +2364,11 @@ const SESSION_TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 
 function fillRecoveryCode() {
   if (elements.recoveryCode) elements.recoveryCode.value = model.token || "";
+  if (elements.recoveryLink) {
+    const recUrl = new URL(location.origin);
+    if (model.token) recUrl.searchParams.set("recover", model.token);
+    elements.recoveryLink.value = model.token ? recUrl.toString() : "";
+  }
   if (elements.restoreInput) elements.restoreInput.value = "";
   if (elements.restoreStatus) elements.restoreStatus.textContent = "";
 }
@@ -2737,11 +2806,72 @@ async function joinLeagueFromInput(rawCode) {
   }
 }
 
+function flashButtonCopied(button, defaultText) {
+  if (!button) return;
+  const orig = button.dataset.origLabel || defaultText || button.textContent;
+  button.dataset.origLabel = orig;
+  button.textContent = "הועתק ✓";
+  clearTimeout(button._copyTimer);
+  button._copyTimer = setTimeout(() => {
+    button.textContent = orig;
+  }, 2400);
+}
+
 async function copyRecoveryCode() {
   const token = model.token || "";
   if (!token) return;
   const copied = await copyText(token);
+  if (copied) flashButtonCopied(elements.copyRecovery, "העתקה");
   showToast(copied ? "קוד השחזור הועתק." : "העתיקו את הקוד מהשדה.");
+}
+
+async function copyRecoveryLink() {
+  const token = model.token || "";
+  if (!token) return;
+  const url = new URL(location.origin);
+  url.searchParams.set("recover", token);
+  const copied = await copyText(url.toString());
+  if (copied) flashButtonCopied(elements.copyRecoveryLink, "העתקת קישור");
+  showToast(copied ? "קישור הגיבוי הועתק — שמרו בסימניות או בוואטסאפ לעצמכם." : "העתיקו את הקישור מהשדה.", 4000);
+}
+
+async function verifyAndSwitchRecoveredToken(candidate) {
+  if (!candidate || !SESSION_TOKEN_PATTERN.test(candidate) || candidate === model.token) return;
+  try {
+    const state = await request("/api/state", {
+      headers: { authorization: `Bearer ${candidate}` },
+    });
+    if (!state || typeof state !== "object") return;
+    model.token = candidate;
+    model.leagues = [];
+    model.leaguesKnown = false;
+    model.leaguesCacheToken = null;
+    localStorage.setItem(SESSION_KEY, candidate);
+    mirrorSessionCookie(candidate);
+    try {
+      localStorage.removeItem(PENDING_MUTATIONS_KEY);
+      localStorage.removeItem(PENDING_IDLE_SEEN_KEY);
+      localStorage.removeItem(HOME_CACHE_KEY);
+      localStorage.removeItem("klafi:leagues");
+    } catch {
+      /* Continue switching live session even if cache clear is restricted. */
+    }
+    model.serverState = state;
+    model.stateRevision = stateRevision(state) ?? 0;
+    model.idleQueue = [];
+    model.extrasReady = false;
+    extrasHydrate = null;
+    homeHydrate = null;
+    applyHomePayload({ token: candidate, state });
+    renderProfile();
+    renderHome();
+    renderBinder();
+    renderAchievements();
+    renderGrowth();
+    showToast("האוסף שוחזר בהצלחה!", 3500);
+  } catch {
+    showToast("קישור הגיבוי לא נמצא — האוסף הנוכחי נשמר.", 4000);
+  }
 }
 
 async function restoreSessionFromCode() {
@@ -2773,6 +2903,7 @@ async function restoreSessionFromCode() {
     model.tradesFromCache = false;
     model.tradesCacheToken = null;
     localStorage.setItem(SESSION_KEY, token);
+    mirrorSessionCookie(token);
     try {
       localStorage.removeItem(PENDING_MUTATIONS_KEY);
       localStorage.removeItem(PENDING_IDLE_SEEN_KEY);
@@ -3767,8 +3898,14 @@ function acknowledgeRevealedPack(pack) {
   for (const id of instanceIds) pack.acknowledgedIds.add(id);
   const opened = new Set(instanceIds);
   const ownershipReady = pack.mode === "idle-return" && pack.preparedReveal
-    ? pack.settlement.then((outcome) => {
-      if (outcome.error || !outcome.value?.cards?.some(({ instanceId }) => opened.has(instanceId))) {
+    ? pack.settlement.then(async (outcome) => {
+      if (!outcome.error && outcome.value?.cards?.some(({ instanceId }) => opened.has(instanceId))) {
+        return;
+      }
+      // Clock skew can let a prepared pull reveal a moment before server settle sees it as due: retry settle once.
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      const retried = await hydrateIdleQueue();
+      if (!retried?.cards?.some(({ instanceId }) => opened.has(instanceId))) {
         throw outcome.error || new Error("PREPARED_PULL_NOT_MATERIALIZED");
       }
     })
@@ -4024,6 +4161,14 @@ function maybeShowNumberedTip() {
   setNumberedTipTargets(true);
 }
 
+function skipWalkoutToReveal() {
+  if (model.packPhase !== "walkout") return;
+  packTimers.forEach(clearTimeout);
+  packTimers = [];
+  sfx.stopReveals();
+  finishWalkoutCard();
+}
+
 function startWalkout() {
   acknowledgeRevealedPack(model.currentPack);
   packTimers.forEach(clearTimeout);
@@ -4077,18 +4222,24 @@ function startSharedWalkout(cardId, isGift = false) {
 }
 
 function renderWalkoutStage() {
-  const instance = model.currentPack.cards[model.currentCardIndex];
-  const card = model.byId.get(instance.cardId);
+  const instance = model.currentPack?.cards?.[model.currentCardIndex];
+  const card = instance ? model.byId.get(instance.cardId) : null;
+  if (!instance || !card) {
+    renderHome();
+    showView("home");
+    showToast("לא הצלחנו להציג את הקלף כרגע — נסו שוב.");
+    return;
+  }
   const stage = WALKOUT_STAGES[model.walkoutStage];
   elements.packStep.textContent = model.currentPack.mode === "studio-debug"
     ? STUDIO_DEBUG_LABEL
     : `קלף ${model.currentCardIndex + 1}`;
   paintPackCounter(model.currentCardIndex + 1, model.currentPack.cards.length);
   elements.packHeading.textContent = {
-    blank: "",
-    quote: "",
-    party: "",
-    identity: "",
+    blank: "הקישו פעמיים לדילוג",
+    quote: "הקישו פעמיים לדילוג",
+    party: "הקישו פעמיים לדילוג",
+    identity: "הקישו פעמיים לדילוג",
     portrait: instance.finish === "Promotion" ? "קלף אירוע" : "",
   }[stage];
 
@@ -5837,6 +5988,9 @@ function renderBinder() {
   const setOrder = ["ALL", ...releaseOrder.map((id) => `RELEASE:${id}`)];
   if (playerCards.some((card) => isPromoCard(card))) setOrder.push("SPECIALS");
   if (numberedIds.size) setOrder.push("NUMBERED");
+  if (model.binderFilter === "SPECIALS" && !hasOwnedSpecials) {
+    model.binderFilter = "ALL";
+  }
   if (model.binderFilter.startsWith("RELEASE:") && !releaseOrder.includes(model.binderFilter.slice(8))) {
     model.binderFilter = "ALL";
   }
@@ -6402,11 +6556,20 @@ function localAchievementList() {
       binderHalf: measures.binderHalf,
     }[badge.rule] ?? 0;
     const progress = Math.min(raw, target);
+    const tier = achievementTier(badge);
+    const reward = tier === "hard"
+      ? { rarity: "Rare", stars: 3, labelHe: "פרס ★★★" }
+      : tier === "medium"
+        ? { rarity: "Uncommon", stars: 2, labelHe: "פרס ★★" }
+        : { rarity: "Common", stars: 1, labelHe: "פרס ★" };
+    const claimedSet = new Set(model.serverState?.claimedAchievementRewards || []);
     return {
       ...badge,
       earned: raw >= target,
       progress,
       target,
+      reward,
+      rewardClaimed: claimedSet.has(badge.id),
     };
   });
 }
@@ -6508,11 +6671,18 @@ function renderAchievements() {
     const target = Math.max(1, Number(badge.target) || 1);
     const progress = Math.max(0, Math.min(target, Number(badge.progress) || 0));
     const percent = badge.earned ? 100 : Math.max(0, Math.min(100, Math.round((progress / target) * 100)));
+    const canClaimReward = Boolean(badge.earned && badge.reward && !badge.rewardClaimed);
+    const rewardLabel = badge.reward?.labelHe || "פרס ★";
+    const claimingThis = canClaimReward && model.claimingAchievementId === badge.id;
     return `
     <article class="achievement-badge tier-${tier} ${badge.earned ? "earned" : ""} ${secret ? "is-secret" : ""}" data-badge-id="${escapeHtml(badge.id)}">
       <span class="achievement-seal" aria-hidden="true">${badgeArtwork(badge.id, { tier, earned: badge.earned && !secret, sheen: tier === "hard" && badge.earned && takeBadgeSheen(badge.id), secret, count: badgeCountOf(badge) })}</span>
       <div>
-        <strong>${escapeHtml(copy.name)}</strong>
+        <div class="achievement-head">
+          <strong>${escapeHtml(copy.name)}</strong>
+          ${canClaimReward ? `<button type="button" class="achievement-claim-btn" data-claim-achievement="${escapeHtml(badge.id)}" ${model.claimingAchievement ? "disabled" : ""}>${claimingThis ? "פותח פרס…" : escapeHtml(rewardLabel)}</button>` : ""}
+          ${badge.earned && badge.rewardClaimed ? `<button type="button" class="achievement-claim-btn is-claimed" disabled aria-disabled="true">${escapeHtml(rewardLabel)} · נאסף ✓</button>` : ""}
+        </div>
         <p>${escapeHtml(copy.description)}</p>
         ${secret ? "" : `<div class="achievement-track" role="img" aria-label="${progress} מתוך ${target}">
           <span style="width:${percent}%"></span>
@@ -6691,12 +6861,29 @@ function tradeSideCardsMarkup(trade, sideKey, role, { canPick = false } = {}) {
       <button type="button" class="trade-thumb trade-stack-chip${conceal ? " is-concealed" : ""}${selected ? " is-picked" : ""}${pickBlocked ? " is-pick-disabled" : ""}" data-trade-choice-card="${escapeHtml(cardId)}"${pickAttr} aria-label="${escapeHtml(title)}">
         ${card ? tradeThumbMarkup(card, { warnLastCopy: role === "give" }) : tradeNoticeFallbackThumb(cardId)}
       </button>
+      ${card && !conceal ? `<button type="button" class="trade-zoom-btn" data-trade-choice-card="${escapeHtml(cardId)}" aria-label="הגדלת ${escapeHtml(title)}">להגדלה</button>` : ""}
     </div>`;
   }).join("");
   return `<div class="trade-side" data-trade-side="${sideKey}" data-trade-side-mode="${mode}">
     <small>${label}${mode === "or" && ids.length > 1 ? " · אחד מהם" : ids.length > 1 ? " · כולם" : ""}</small>
     <div class="trade-side-rail">${slots}</div>
   </div>`;
+}
+
+function isTradeUnlockedForPlayer() {
+  const unlockTarget = Number(model.serverState?.tradeUnlockTarget) || 15;
+  if (typeof model.serverState?.tradeUnlocked === "boolean") return model.serverState.tradeUnlocked;
+  return Object.keys(model.serverState?.inventory || {}).length >= unlockTarget;
+}
+
+function reservedCopiesByCard() {
+  const counts = {};
+  for (const trade of model.trades || []) {
+    if (trade.ownedByCurrent && trade.status === "open" && trade.offeredCardId) {
+      counts[trade.offeredCardId] = (counts[trade.offeredCardId] || 0) + 1;
+    }
+  }
+  return counts;
 }
 
 function tradeSideMarkup(cardId, card, role) {
@@ -6909,7 +7096,9 @@ function tradeRowMarkup(trade) {
     : "";
   const action = trade.ownedByCurrent
     ? `<button type="button" class="trade-offer-action" data-cancel-trade="${trade.tradeId}">ביטול</button>`
-    : (accept || hide) ? `<span class="trade-offer-actions">${accept}${hide}</span>` : "";
+    : !isTradeUnlockedForPlayer()
+      ? `<span class="trade-unavailable">נפתח ב־${Number(model.serverState?.tradeUnlockTarget) || 15} קלפים</span>`
+  : (accept || hide) ? `<span class="trade-offer-actions">${accept}${hide}</span>` : "";
   const offeredRole = trade.ownedByCurrent ? "give" : "receive";
   const wantedRole = trade.ownedByCurrent ? "receive" : "give";
   const sideOpts = { canPick: Boolean(canShowAccept) };
@@ -6925,8 +7114,9 @@ function tradeRowMarkup(trade) {
 }
 
 function watchOpenTrade() {
-  const mine = model.trades.find((trade) => trade.ownedByCurrent && trade.status === "open");
-  if (mine) model.watchedTrade = { tradeId: mine.tradeId, receivedCardId: mine.wantedCardId };
+  const openMine = model.trades.filter((trade) => trade.ownedByCurrent && trade.status === "open");
+  model.watchedTrades = openMine.map((trade) => ({ tradeId: trade.tradeId, receivedCardId: trade.wantedCardId }));
+  model.watchedTrade = model.watchedTrades[0] || null;
 }
 
 function applyTradeResult(result) {
@@ -7322,7 +7512,7 @@ function paintTradeNoticeThumbs(node, cardIds, { warnLastCopy = false } = {}) {
     }
     try {
       return card
-        ? `<div class="trade-thumb" data-card-id="${escapeHtml(cardId)}">${tradeThumbMarkup(card, { warnLastCopy })}</div>`
+        ? `<div class="trade-thumb" data-card-id="${escapeHtml(cardId)}" data-trade-choice-card="${escapeHtml(cardId)}" role="button" tabindex="0" aria-label="${escapeHtml(cardTitle(card))} — לחצו להגדלה">${tradeThumbMarkup(card, { warnLastCopy })}<span class="trade-zoom-btn" aria-hidden="true">להגדלה</span></div>`
         : tradeNoticeFallbackThumb(cardId);
     } catch {
       return tradeNoticeFallbackThumb(cardId);
@@ -7410,14 +7600,18 @@ async function ackPendingTradeNotice(id) {
 
 async function pollWatchedTrade() {
   maybeShowTradeNotice();
-  if (!model.watchedTrade || document.visibilityState !== "visible" || !model.token) return;
+  const watchedList = model.watchedTrades?.length ? model.watchedTrades : (model.watchedTrade ? [model.watchedTrade] : []);
+  if (!watchedList.length || document.visibilityState !== "visible" || !model.token) return;
   const payload = await request("/api/trades");
   const trades = payload.trades || payload;
   setTrades(trades);
   renderTradeBoard();
-  const watched = trades.find((trade) => trade.tradeId === model.watchedTrade.tradeId);
-  if (watched?.status === "accepted") {
-    model.watchedTrade = null;
+  const acceptedAny = watchedList.some(({ tradeId }) => {
+    const t = trades.find((trade) => trade.tradeId === tradeId);
+    return t?.status === "accepted";
+  });
+  watchOpenTrade();
+  if (acceptedAny) {
     setServerState(await request("/api/state"));
     renderBinder();
     renderGrowth();
@@ -7425,8 +7619,7 @@ async function pollWatchedTrade() {
     maybeShowTradeNotice();
     return;
   }
-  if (!watched || watched.status !== "open") {
-    model.watchedTrade = null;
+  if ((model.watchedTrades?.length || 0) !== watchedList.length) {
     renderGrowth();
   }
 }
@@ -7694,8 +7887,13 @@ function renderGrowth() {
     const chosen = select.selectedOptions[0];
     select.title = chosen?.text || "";
   }
-  const mine = model.trades.find((trade) => trade.ownedByCurrent && trade.status === "open");
-  elements.tradeCreate.disabled = Boolean(mine) || !ownedCards.length;
+  const myOpenOffers = model.trades.filter((trade) => trade.ownedByCurrent && trade.status === "open");
+  const maxOffers = Number(model.serverState?.maxActiveTrades) || 3;
+  const atOfferCap = myOpenOffers.length >= maxOffers;
+  const tradeUnlocked = isTradeUnlockedForPlayer();
+  const unlockTarget = Number(model.serverState?.tradeUnlockTarget) || 15;
+  const uniqueOwned = Object.keys(model.serverState?.inventory || {}).length;
+  elements.tradeCreate.disabled = !tradeUnlocked || atOfferCap || !ownedCards.length;
   const paintThumb = (thumb, cardId, { concealUnowned = false, warnLastCopy = false } = {}) => {
     const selected = model.byId.get(cardId);
     if (!thumb) return;
@@ -7723,12 +7921,18 @@ function renderGrowth() {
     model.byId.get(elements.tradeWantedCard.value),
   ]);
   if (elements.tradeActive && elements.tradeCompose) {
-    elements.tradeActive.hidden = !mine;
-    elements.tradeCompose.hidden = Boolean(mine);
+    elements.tradeActive.hidden = tradeUnlocked && !myOpenOffers.length;
+    elements.tradeCompose.hidden = !tradeUnlocked || atOfferCap;
     // The publish button sits centered under the compose form.
-    elements.tradeCreate.hidden = Boolean(mine);
-    elements.tradeActive.innerHTML = mine ? `${tradeRowMarkup(mine)}<p class="work-note">אפשר הצעה אחת בכל פעם. כשמישהו מקבל, הקלף נכנס לאוסף מיד.</p>` : "";
-    if (mine) {
+    elements.tradeCreate.hidden = !tradeUnlocked || atOfferCap;
+    if (!tradeUnlocked) {
+      elements.tradeActive.innerHTML = `<p class="work-note trade-lock-note">שוק ההחלפות נפתח לתמיד אחרי ${unlockTarget} קלפים שונים באוסף (יש לכם כרגע ${uniqueOwned}/${unlockTarget}).</p>`;
+    } else {
+      elements.tradeActive.innerHTML = myOpenOffers.length
+        ? `${myOpenOffers.map((offer) => tradeRowMarkup(offer)).join("")}<p class="work-note">${myOpenOffers.length}/${maxOffers} הצעות פתוחות. כשמישהו מקבל, הקלף נכנס לאוסף מיד.</p>`
+        : "";
+    }
+    if (tradeUnlocked && myOpenOffers.length) {
       concealRenderedTradeThumbs(elements.tradeActive);
       queueCardTextFit(elements.tradeActive);
     }
@@ -8765,6 +8969,14 @@ async function hydrateStudioDailyUsers() {
   }
 }
 
+function renderStudio2() {
+  // Studio2 = Phase 3 pipeline only (Step 1 quotes, Step 2 art). Hydrate on entry
+  // for any admin session (studio key, or localhost debug which the server trusts).
+  if (studioViewAllowed()) {
+    studioPipeline.hydrate().catch(() => {});
+  }
+}
+
 function renderStudio() {
   if (studioViewAllowed()) {
     hydrateStudioReports().catch(() => {});
@@ -8918,7 +9130,10 @@ async function createTradeOffer() {
   } catch (error) {
     if (error.status === 409 && error.body?.error === "ACTIVE_TRADE_EXISTS") {
       applyTradeResult(error.body);
-      showToast("כבר יש לכם הצעה פתוחה.");
+      showToast(`אפשר עד ${Number(model.serverState?.maxActiveTrades) || 3} הצעות פתוחות בכל פעם.`);
+    } else if (error.status === 403 && error.body?.error === "TRADE_LOCKED_MIN_CARDS") {
+      const required = Number(error.body?.required || model.serverState?.tradeUnlockTarget) || 15;
+      showToast(`החלפות נפתחות ב־${required} קלפים שונים באוסף.`);
     } else {
       showToast(error.body?.messageHe || "לא הצלחנו לפרסם את ההצעה.");
     }
@@ -9089,7 +9304,6 @@ async function cancelTradeOffer(tradeId) {
   showWait("מבטלים את ההחלפה…");
   try {
     applyTradeResult(await request(`/api/trades/${encodeURIComponent(tradeId)}/cancel`, { method: "POST" }));
-    model.watchedTrade = null;
     showToast("הצעת ההחלפה בוטלה.");
   } catch {
     showToast("לא ניתן לבטל את ההצעה.");
@@ -9225,6 +9439,50 @@ function renderDialogCard() {
   if (elements.dialogReport) elements.dialogReport.hidden = model.showcase;
 }
 
+async function claimAchievementReward(achievementId) {
+  if (!achievementId || model.claimingAchievement) return;
+  model.claimingAchievement = true;
+  model.claimingAchievementId = achievementId;
+  renderAchievements();
+  showWait("פותחים פרס הישג…");
+  try {
+    const result = await request("/api/rewards/achievement", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-idempotency-key": `ach-reward-${achievementId}`,
+      },
+      body: JSON.stringify({ achievementId }),
+    });
+    if (result?.state) {
+      setServerState(result.state, { merge: true });
+      applyHomePayload({ state: model.serverState });
+    }
+    hideWait();
+    const pulled = result?.cards?.[0];
+    renderAchievements();
+    renderBinder();
+    renderHome();
+    renderGrowth();
+    if (pulled?.cardId) {
+      const card = model.byId.get(pulled.cardId);
+      showToast(card ? `הפרס נאסף: ${cardTitle(card)}!` : "פרס ההישג נאסף בהצלחה!", 3500);
+      if (card) openCardDialog(card.id);
+      else renderProgression({ announce: true });
+    } else {
+      showToast("פרס ההישג נאסף בהצלחה!");
+      renderProgression({ announce: true });
+    }
+  } catch (error) {
+    showToast(error?.body?.error === "ALREADY_CLAIMED" || error?.message === "ALREADY_CLAIMED" ? "הפרס כבר נאסף." : "לא הצלחנו לאסוף את הפרס כרגע.");
+  } finally {
+    hideWait();
+    model.claimingAchievement = false;
+    model.claimingAchievementId = null;
+    renderAchievements();
+  }
+}
+
 function currentReportSubject() {
   if (model.reportSubject) return model.reportSubject;
   const card = model.byId.get(model.dialogCardId);
@@ -9280,6 +9538,7 @@ async function submitCorrectionReport(event) {
   elements.submitReport.disabled = true;
   elements.reportStatus.textContent = "שולחים…";
   try {
+    const reportedCard = report.cardId ? model.byId.get(report.cardId) : null;
     const github = await request("/api/bugs", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -9287,7 +9546,10 @@ async function submitCorrectionReport(event) {
         text: details,
         kind: report.category,
         nickname: model.serverState?.displayName || null,
-        pageUrl: location.href,
+        pageUrl: url.toString(),
+        cardId: report.cardId || null,
+        cardTitle: reportedCard ? cardTitle(reportedCard) : null,
+        displayCode: reportedCard ? cardCode(reportedCard) : null,
         website: "",
       }),
     });
@@ -10154,19 +10416,26 @@ function inboundBinderSlug() {
 }
 
 async function copyText(text) {
-  try {
-    if (navigator.clipboard) {
+  if (navigator.clipboard?.writeText) {
+    try {
       await navigator.clipboard.writeText(text);
       return true;
+    } catch {
+      /* Fall through to textarea + execCommand fallback for iOS / HTTP / modal dialogs. */
     }
+  }
+  try {
     const field = document.createElement("textarea");
     field.value = text;
     field.setAttribute("readonly", "");
     field.style.position = "fixed";
     field.style.opacity = "0";
     field.style.fontSize = "16px"; // iOS zooms into focused fields under 16px
-    document.body.append(field);
+    const host = document.querySelector("dialog[open]") || document.body;
+    host.append(field);
+    field.focus();
     field.select();
+    field.setSelectionRange(0, text.length);
     const copied = document.execCommand("copy");
     field.remove();
     return copied;
@@ -10197,6 +10466,20 @@ async function offerDuplicate() {
 elements.openPack.addEventListener("click", openIdleReturn);
 elements.openAllPacks?.addEventListener("click", openAllIdleCards);
 elements.openPackFancy.addEventListener("click", () => openIdleReturn("fancy"));
+let lastRipStageTapMs = 0;
+elements.ripStage?.addEventListener("click", (event) => {
+  if (event.detail === 2 && model.packPhase === "walkout") skipWalkoutToReveal();
+});
+elements.ripStage?.addEventListener("pointerup", (event) => {
+  if (event.pointerType !== "touch" || model.packPhase !== "walkout") return;
+  const nowMs = Date.now();
+  if (nowMs - lastRipStageTapMs <= 350) {
+    lastRipStageTapMs = 0;
+    skipWalkoutToReveal();
+  } else {
+    lastRipStageTapMs = nowMs;
+  }
+});
 elements.sharedOpenGame.addEventListener("click", leaveSharedCard);
 elements.showcaseOpenGame?.addEventListener("click", leaveShowcase);
 elements.openBibiPack.addEventListener("click", openBibiDebugPack);
@@ -10265,6 +10548,10 @@ elements.profileSections?.addEventListener("click", (event) => {
   const button = event.target instanceof Element ? event.target.closest("[data-profile-panel]") : null;
   if (!button) return;
   showProfilePanel(button.dataset.profilePanel);
+});
+elements.copyRecoveryLink?.addEventListener("click", copyRecoveryLink);
+elements.enableIdleNotify?.addEventListener("click", () => {
+  requestIdleNotifications().catch(() => {});
 });
 // Header speaker: aria-pressed = muted. Label names the action the next tap performs.
 function renderSoundToggle() {
@@ -10474,6 +10761,55 @@ elements.avatarPicker?.addEventListener("click", (event) => {
 });
 elements.saveAchievements?.addEventListener("click", saveStudioAchievements);
 elements.saveEvents?.addEventListener("click", saveStudioEvents);
+const studioPipeline = initStudioPipeline({
+  request,
+  showToast,
+  // Checkpoint 2 contact sheet renders the REAL Klafi card chrome (same markup as Binder),
+  // built from the weekly-set card + set so Guy approves exactly what players will see.
+  renderCardPreview: (card, set) => {
+    const party = partyRegister().find((p) => p.id === card.partyId);
+    const art = String(card.artUrl || "");
+    const previewCard = {
+      id: card.id,
+      set: card.partyId || set.id,
+      setName: party?.displayNameEn || set.nameEn || set.nameHe,
+      setNameHe: party?.displayNameHe || set.nameHe,
+      letters: (party?.finalLetters || party?.requestedLetters || ["שב"])[0],
+      displayCode: card.displayCode || card.id,
+      pip: party?.pip || "#1B3A6B",
+      title: card.speakerNameEn || card.speakerNameHe,
+      titleHe: card.speakerNameHe,
+      hebrewTitle: card.speakerNameHe,
+      type: "Quote",
+      typeHe: "ציטוט",
+      rarity: card.rarity || "Common",
+      subtitle: set.nameHe,
+      subtitleHe: set.nameHe,
+      releaseSetId: set.id,
+      artKey: art || null,
+      artUrl: /^https?:\/\//i.test(art) ? art : null,
+      walkout: {
+        kind: "quote",
+        text: card.quoteText || "",
+        speaker: card.speakerNameHe,
+        quoteStatus: card.quoteStatus || "exact",
+        sourceUrl: card.sourceUrl || "",
+      },
+    };
+    return displayCardMarkup(previewCard, "binder");
+  },
+  refreshCatalog: async () => {
+    try {
+      const live = await request("/api/catalog");
+      if (Array.isArray(live?.cards)) mergeLiveCatalogFields(live.cards);
+      if (live?.gameConfig) model.gameConfig = live.gameConfig;
+      renderBinder();
+      renderAchievements();
+    } catch {
+      // Ignore refresh errors
+    }
+  },
+});
 elements.closeProfile.addEventListener("click", () => elements.profileDialog.close());
 elements.profileDialog.addEventListener("close", () => maybeShowDeferredPopups());
 async function playRecyclePull(instance) {
@@ -10557,6 +10893,10 @@ elements.dialog.addEventListener("close", () => {
   maybeShowRecycleTip();
 });
 elements.dialogReport.addEventListener("click", () => openReportDialog());
+elements.achievementGrid?.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-claim-achievement]");
+  if (btn) claimAchievementReward(btn.dataset.claimAchievement);
+});
 elements.closeReport.addEventListener("click", () => elements.reportDialog.close());
 elements.reportForm.addEventListener("submit", submitCorrectionReport);
 elements.openBugReport?.addEventListener("click", () => openBugDialog("bug"));
@@ -10739,6 +11079,22 @@ elements.collectorBoard?.addEventListener("click", handlePublicNameReport);
 elements.numberedBoard?.addEventListener("click", handlePublicNameReport);
 elements.dailyChallengeBoard?.addEventListener("click", handlePublicNameReport);
 elements.tradeActive?.addEventListener("click", handleTradeBoardClick);
+elements.tradeNoticeDialog?.addEventListener("click", (event) => {
+  const cardEl = event.target.closest("[data-trade-choice-card]");
+  const cardId = cardEl?.dataset?.tradeChoiceCard;
+  if (cardId && model.byId.has(cardId)) {
+    openCardDialog(cardId);
+  }
+});
+elements.tradeNoticeDialog?.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const cardEl = event.target.closest("[data-trade-choice-card]");
+  const cardId = cardEl?.dataset?.tradeChoiceCard;
+  if (cardId && model.byId.has(cardId)) {
+    event.preventDefault();
+    openCardDialog(cardId);
+  }
+});
 elements.tradeBoardOffered?.addEventListener("change", () => {
   model.tradeBoardOffered = elements.tradeBoardOffered.value;
   model.tradeBoardPage = 0;
@@ -10912,6 +11268,14 @@ elements.navButtons.forEach((button) => {
       }
       renderStudio();
       showView("studio");
+    } else if (button.dataset.nav === "studio2") {
+      if (!studioViewAllowed()) {
+        renderHome();
+        showView("home");
+        return;
+      }
+      renderStudio2();
+      showView("studio2");
     }
   });
 });
