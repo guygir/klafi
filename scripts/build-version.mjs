@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 
 const PR_REF = /\(#(\d{1,6})\)/g;
 /** The Season 2 launch PR: the label there reads v2.0. */
-export const SEASON_2_FIRST_PR = 191;
+export const SEASON_2_FIRST_PR = 192;
 
 export function versionLabel(pr) {
   return pr >= SEASON_2_FIRST_PR ? `v2.${pr - SEASON_2_FIRST_PR}` : `v1.${pr}`;
