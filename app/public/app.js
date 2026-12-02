@@ -1078,7 +1078,6 @@ function applyHomePayload(home) {
         tradeUnlocked: model.serverState.tradeUnlocked,
         tradeUnlockTarget: Number(model.serverState.tradeUnlockTarget) || 15,
         maxActiveTrades: Number(model.serverState.maxActiveTrades) || 3,
-        tradeBonusClaimedThisWeek: Boolean(model.serverState.tradeBonusClaimedThisWeek),
       },
     }));
     prefetchAvatars(home.state.avatars);
@@ -9313,9 +9312,6 @@ async function acceptTradeOffer(tradeId) {
   }
   hideWait();
   model.acceptingTrade = false;
-  if (result?.weeklyBonusGranted) {
-    showToast("קיבלתם קלף בונוס על החלפה שבועית! מחכה לכם במחסן.");
-  }
   try {
     applyTradeResult(result);
   } catch {

@@ -136,7 +136,7 @@ All **13 open GitHub issues** filed on [`guygir/klafi`](https://github.com/guygi
 - **Recommended fix (Phase 2):**
   1. Raise the open trade offer cap per player from **1 → 3** so the market stays populated.
   2. Anti-dupe protection: unlock trading permanently once a player reaches **≥15 distinct cards**.
-  3. Add a **Weekly Trade Bonus**: completing your first trade of the Jerusalem week grants 1 bonus pull (server-tracked via `tradeBonusWeek`).
+  3. ~~Add a **Weekly Trade Bonus**: completing your first trade of the Jerusalem week grants 1 bonus pull.~~ Dropped on review.
   4. Surface a smart **"החלפה מהירה" / "התאמה זמינה"** callout + 1-tap "הציעו כפול" button.
 - **Decision:** `[x] Approve` · `[ ] Reject` · `[ ] Defer`
 - **Notes:** Cap raised to 3; permanent unlock at ≥15 distinct cards implemented.

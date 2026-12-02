@@ -727,7 +727,6 @@ function publicState(session, now, cards, config = {}) {
     tradeUnlocked: Boolean(session.tradeUnlocked) || Object.keys(session.inventory || {}).length >= (config.tradeUnlockMinCards ?? 15),
     tradeUnlockTarget: config.tradeUnlockMinCards ?? 15,
     maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
-    tradeBonusClaimedThisWeek: session.tradeBonusWeek === jerusalemWeek(now),
     pendingTradeNotices: publicTradeNotices(session),
     season: publicSeasonState(session, now),
     now,
@@ -736,17 +735,6 @@ function publicState(session, now, cards, config = {}) {
 
 function publicSeasonState(session, now) {
   return { ...publicSeasons(now), history: seasonHistoryOf(session) };
-}
-
-function jerusalemWeek(ms = Date.now()) {
-  const day = jerusalemDay(ms);
-  const [y, m, d] = day.split("-").map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  const dayNum = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
 }
 
 function filterPoolByExactRarity(pool, rarity) {
@@ -3195,31 +3183,6 @@ export async function createKalpiApp({
               givenCardIds: Array.isArray(trade.givenCardIds) ? trade.givenCardIds : [],
             };
           }
-          const weekKey = jerusalemWeek(acceptMs);
-          const pool = activeIdleCards(allCards, acceptMs);
-          const progCfg = { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards };
-          let weeklyBonusGranted = false;
-          const grantWeeklyBonus = async (targetToken, isAccepter) => {
-            if (!targetToken) return;
-            await store.withSession(targetToken, async (current) => {
-              syncProgression(current, allCards, progCfg, acceptMs);
-              if (!pool.length || current.tradeBonusWeek === weekKey) return;
-              current.tradeBonusWeek = weekKey;
-              const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(current), current.idleDuplicateStreak));
-              const instance = await grantCard(current, pull, {
-                acquiredBy: "weekly-trade-bonus",
-                pulledAt: new Date(acceptMs).toISOString(),
-                creditNow: false,
-                warehouse: true,
-              });
-              current.idleDuplicateStreak = instance.isNew ? 0 : current.idleDuplicateStreak + 1;
-              if (isAccepter) weeklyBonusGranted = true;
-            });
-          };
-          await grantWeeklyBonus(token, true);
-          if (trade.ownerToken && trade.ownerToken !== token) {
-            await grantWeeklyBonus(trade.ownerToken, false);
-          }
           let trades = [];
           let state = null;
           try {
@@ -3241,7 +3204,6 @@ export async function createKalpiApp({
             receivedCardIds: moved.receivedCardIds,
             givenCardIds: moved.givenCardIds,
             trades,
-            weeklyBonusGranted,
             state,
             simulated: false,
           });

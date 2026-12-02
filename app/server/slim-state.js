@@ -8,17 +8,6 @@ import { heldNumberedCopies, jerusalemDay, progressionUnique, regularInventory }
 import { currentSeasonId, publicSeasons } from "../public/seasons.js";
 import { bestLevelEver, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 
-function jerusalemWeek(ms = Date.now()) {
-  const day = jerusalemDay(ms);
-  const [y, m, d] = day.split("-").map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  const dayNum = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
-}
-
 export function slimPublicState(session, shell, now = Date.now(), { electionPreview = false } = {}) {
   const season = currentSeasonId(now);
   const idleIds = new Set(shell.seasonIdleCardIds?.[season] || shell.idleCardIds || []);
@@ -87,7 +76,6 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
     tradeUnlocked: Boolean(session.tradeUnlocked) || Object.keys(inventory).length >= 15,
     tradeUnlockTarget: 15,
     maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
-    tradeBonusClaimedThisWeek: session.tradeBonusWeek === jerusalemWeek(now),
     claimedAchievementRewards: [...(session.claimedAchievementRewards || [])],
     inventory: session.inventory || {},
     // Binder חדש/ישן sort. Without it the first paint after a refresh falls back to set order.

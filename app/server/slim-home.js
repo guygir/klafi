@@ -171,7 +171,6 @@ export function sessionFromHomeRow(row) {
     streakCalendarAckDay: extras.streakCalendarAckDay || null,
     streakPrizeSkipped: Boolean(extras.streakPrizeSkipped),
     tradeUnlocked: Boolean(extras.tradeUnlocked),
-    tradeBonusWeek: extras.tradeBonusWeek || null,
     claimedAchievementRewards: extras.claimedAchievementRewards || [],
     stateRevision: Number(extras.stateRevision) || 0,
     eventCounts: extras.eventCounts || {},
