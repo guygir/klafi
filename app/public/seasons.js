@@ -43,6 +43,12 @@ export function currentSeasonId(nowMs = Date.now()) {
   return startedSeasons(nowMs).reduce((best, season) => Math.max(best, season.id), 1);
 }
 
+/** A set listed in a season that ended: its cards no longer drop but stay tradeable. Unlisted sets (promos) are not. */
+export function isPastSeasonSet(setId, nowMs = Date.now()) {
+  const current = currentSeasonId(nowMs);
+  return SEASONS.some((season) => season.id < current && season.setIds.includes(setId));
+}
+
 export function seasonById(id) {
   return SEASONS.find((season) => season.id === Number(id)) || SEASONS[0];
 }

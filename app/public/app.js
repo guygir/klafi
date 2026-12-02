@@ -48,7 +48,7 @@ import {
 import { destroyPackRip, mountPackRip, packRipMarkup, preloadPackRipAssets, schedulePackRipPrefetch } from "./packrip.js";
 import { createSfx, revealClipForStage, sfxRarityKey } from "./sfx.js";
 import { normalizeNumberedCopiesByRarity, numberedCopiesFor } from "./numbered-copies.js";
-import { seasonNameHe, seasonOfSet } from "./seasons.js";
+import { isPastSeasonSet, seasonNameHe, seasonOfSet } from "./seasons.js";
 import { initStudioPipeline } from "./studio-pipeline.js";
 const SESSION_KEY = "kalpi-alpha-session";
 const HIDDEN_TRADES_KEY = "klafi:hidden-trades";
@@ -620,9 +620,22 @@ function openPackReleaseIds(now = Date.now()) {
   }).map((set) => set.id);
 }
 
+/** Cards from sets packs open now, plus earlier seasons' sets (no longer dropping, still tradeable). */
 function tradeCatalog() {
   const open = new Set(openPackReleaseIds());
-  return playerCatalog().filter((card) => open.has(card.releaseSetId));
+  return playerCatalog().filter((card) => open.has(card.releaseSetId) || isPastSeasonSet(card.releaseSetId));
+}
+
+function tradeSeasonOfKey(setKey) {
+  return setKey ? seasonOfSet(String(setKey).replace(/^release:/, "")) : 0;
+}
+
+function tradeComposeSeasonOptions(selected) {
+  return seasonInfo().seasons
+    .slice()
+    .sort((left, right) => right.id - left.id)
+    .map(({ id, nameHe }) => `<option value="${id}"${id === selected ? " selected" : ""}>${escapeHtml(nameHe || seasonNameHe(id))}</option>`)
+    .join("");
 }
 
 function tradeWantLabel(card) {
@@ -4752,7 +4765,18 @@ function printRunFor(card) {
   return isPossibleNumberedCard(card) ? catalogNumberedCopies(card) : 0;
 }
 
-function holderLine(count, numbered = false, card = null) {
+// The holder snapshot is refreshed hourly, so a card the viewer got since then is not in its count yet.
+function viewerHolderCount(card, count) {
+  if (model.showcase || !card) return count;
+  const holds = plainOwnedCount(card) > 0 || binderNumberedCount(card.id) > 0;
+  if (!holds) return count;
+  const acquired = Date.parse(binderAcquiredAtMap()[card.id] || "");
+  const computed = Date.parse(model.cardHolders?.computedAt || "");
+  const counted = count > 0 && (!Number.isFinite(acquired) || !Number.isFinite(computed) || acquired <= computed);
+  return counted ? count : count + 1;
+}
+
+function holderLine(count, numbered = false, card = null, { viewerHolds = false } = {}) {
   if (numbered) {
     const of = printRunFor(card);
     if (of > 0) return `${count}/${of} שחקנים שונים מחזיקים עותק ממוספר`;
@@ -4761,6 +4785,7 @@ function holderLine(count, numbered = false, card = null) {
     return `${count} שחקנים שונים מחזיקים עותק ממוספר`;
   }
   if (count <= 0) return "אף שחקן עדיין לא מחזיק בקלף הזה";
+  if (count === 1 && viewerHolds) return "אף שחקן אחר לא מחזיק קלף זה";
   if (count === 1) return "שחקן אחד מחזיק בקלף הזה";
   return `${count} שחקנים שונים מחזיקים בקלף הזה`;
 }
@@ -4787,6 +4812,7 @@ async function hydrateCardHolders() {
       holders: payload.holders || {},
       numberedHolders: payload.numberedHolders || {},
       numberedPulls: Array.isArray(payload.numberedPulls) ? payload.numberedPulls : [],
+      computedAt: payload.computedAt || null,
     };
     model.cardHoldersReady = true;
     if (model.showcase) renderShowcaseBinder();
@@ -6813,6 +6839,9 @@ function tradeComposeSide(sideKey) {
   });
   while (side.slotSets.length < side.cardIds.length) side.slotSets.push("");
   while (side.slotSets.length > side.cardIds.length) side.slotSets.pop();
+  side.slotSeasons ??= side.slotSets.map(tradeSeasonOfKey);
+  while (side.slotSeasons.length < side.cardIds.length) side.slotSeasons.push(0);
+  while (side.slotSeasons.length > side.cardIds.length) side.slotSeasons.pop();
   return side;
 }
 
@@ -6842,6 +6871,8 @@ function renderTradeComposeSlots() {
   const wantCards = tradeWantComposePool(tradableCards);
   pruneInvalidWantSlots(wantCards);
   syncWantMissingOnlyControl();
+  const { current: currentSeason, seasons } = seasonInfo();
+  const pickSeason = seasons.length > 1;
   for (const sideKey of ["offered", "wanted"]) {
     const side = tradeComposeSide(sideKey);
     const pool = sideKey === "offered" ? ownedCards : wantCards;
@@ -6858,7 +6889,11 @@ function renderTradeComposeSlots() {
       const card = model.byId.get(cardId);
       if (card) setKey = tradeReleaseSetKey(card);
       side.slotSets[index] = setKey;
-      const cardsInSet = tradeComposeCardsInSet(pool, setKey);
+      const known = seasons.some(({ id }) => id === side.slotSeasons[index]);
+      const slotSeason = tradeSeasonOfKey(setKey) || (known ? side.slotSeasons[index] : currentSeason);
+      side.slotSeasons[index] = slotSeason;
+      const seasonPool = pickSeason ? pool.filter((candidate) => seasonOfSet(candidate.releaseSetId) === slotSeason) : pool;
+      const cardsInSet = tradeComposeCardsInSet(seasonPool, setKey);
       const remove = side.cardIds.length > 1
         ? `<button type="button" class="trade-slot-remove" data-trade-slot-remove="${sideKey}" data-trade-slot-index="${index}" aria-label="הסרת קלף">×</button>`
         : "";
@@ -6866,10 +6901,16 @@ function renderTradeComposeSlots() {
         ${join ? `<span class="trade-slot-join" aria-hidden="true">${join}</span>` : ""}
         <div class="trade-slot-row">
           <div class="trade-slot-fields">
-            <label class="trade-slot-set">
-              <span>סדרה</span>
-              <select data-trade-slot-set="${sideKey}" data-trade-slot-index="${index}">${tradeComposeSetOptions(pool, setKey)}</select>
-            </label>
+            <div class="trade-slot-scope${pickSeason ? " has-season" : ""}">
+              ${pickSeason ? `<label class="trade-slot-season">
+                <span>עונה</span>
+                <select data-trade-slot-season="${sideKey}" data-trade-slot-index="${index}">${tradeComposeSeasonOptions(slotSeason)}</select>
+              </label>` : ""}
+              <label class="trade-slot-set">
+                <span>סדרה</span>
+                <select data-trade-slot-set="${sideKey}" data-trade-slot-index="${index}">${tradeComposeSetOptions(seasonPool, setKey)}</select>
+              </label>
+            </div>
             <label class="trade-slot-picker">
               <span>קלף</span>
               <select data-trade-slot-side="${sideKey}" data-trade-slot-index="${index}" ${setKey ? "" : "disabled"}>${tradeSlotCardOptions(cardsInSet, cardId, sideKey)}</select>
@@ -9495,7 +9536,8 @@ function openNumberedPreview(cardId, index, of) {
 function paintDialogHolders(card = model.byId.get(model.dialogCardId)) {
   if (!card) return;
   if (elements.dialogHolders) {
-    elements.dialogHolders.textContent = holderLine(holderCountFor(card, false), false, card);
+    const viewerHolds = !model.showcase && (plainOwnedCount(card) > 0 || binderNumberedCount(card.id) > 0);
+    elements.dialogHolders.textContent = holderLine(viewerHolderCount(card, holderCountFor(card, false)), false, card, { viewerHolds });
     elements.dialogHolders.hidden = !model.cardHoldersReady;
   }
   if (elements.dialogNumberedPulls) {
@@ -10045,14 +10087,28 @@ function fitShareQuote(context, quote, maxWidth, maxHeight, high, low) {
   return { size: Math.max(floor, size), lines, lineHeight };
 }
 
+// Mirrors the paper-art card CSS: doodles on cream fade into cream and the text is ink.
+const SHARE_PAPER = "#faf7f0";
+const SHARE_INK = "#1f2421";
+
 function paintFullartShareIdentity(context, card, presentation, { x, y, width, height }) {
+  const paper = PAPER_ART_SET_IDS.has(card?.releaseSetId);
   const fade = context.createLinearGradient(0, y, 0, y + height);
-  fade.addColorStop(0, "rgba(0, 0, 0, 0)");
-  fade.addColorStop(0.63, "rgba(0, 0, 0, 0)");
-  fade.addColorStop(0.71, "rgba(0, 0, 0, 0.22)");
-  fade.addColorStop(0.83, "rgba(0, 0, 0, 0.78)");
-  fade.addColorStop(0.91, "#000");
-  fade.addColorStop(1, "#000");
+  if (paper) {
+    fade.addColorStop(0, "rgba(250, 247, 240, 0)");
+    fade.addColorStop(0.6, "rgba(250, 247, 240, 0)");
+    fade.addColorStop(0.68, "rgba(250, 247, 240, 0.4)");
+    fade.addColorStop(0.78, "rgba(250, 247, 240, 0.88)");
+    fade.addColorStop(0.85, SHARE_PAPER);
+    fade.addColorStop(1, SHARE_PAPER);
+  } else {
+    fade.addColorStop(0, "rgba(0, 0, 0, 0)");
+    fade.addColorStop(0.63, "rgba(0, 0, 0, 0)");
+    fade.addColorStop(0.71, "rgba(0, 0, 0, 0.22)");
+    fade.addColorStop(0.83, "rgba(0, 0, 0, 0.78)");
+    fade.addColorStop(0.91, "#000");
+    fade.addColorStop(1, "#000");
+  }
   context.fillStyle = fade;
   context.fillRect(x, y, width, height);
 
@@ -10095,14 +10151,21 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
 
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillStyle = "#f7f2e8";
+  context.fillStyle = paper ? SHARE_INK : "#f7f2e8";
   context.font = `600 ${nameSize}px 'Noto Serif Hebrew', Fraunces, serif`;
   const nameBlock = nameLines.length * nameSize * 1.15;
   const nameStart = nameBand.top + (nameBand.height - nameBlock) / 2 + nameSize * 0.42;
   context.textBaseline = "alphabetic";
+  if (paper) {
+    context.save();
+    context.shadowColor = SHARE_PAPER;
+    context.shadowBlur = nameSize * 0.35;
+    drawWrappedLines(context, nameLines, centerX, nameStart, nameSize * 1.15);
+    context.restore();
+  }
   drawWrappedLines(context, nameLines, centerX, nameStart, nameSize * 1.15);
 
-  context.fillStyle = "rgba(247, 242, 232, 0.72)";
+  context.fillStyle = paper ? "rgba(31, 36, 33, 0.8)" : "rgba(247, 242, 232, 0.72)";
   context.font = `500 ${metaSize}px 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif`;
   context.textBaseline = "middle";
   context.fillText(partyLine, centerX, partyY);
@@ -10113,11 +10176,15 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
   context.arc(centerX + partyWidth / 2 + pip * 1.6, partyY, pip, 0, Math.PI * 2);
   context.fill();
 
-  context.fillStyle = "#c4a35a";
+  context.fillStyle = paper ? "#8a6a1f" : "#c4a35a";
   context.font = `500 ${metaSize}px 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif`;
   context.fillText(`${presentation.rarityMark} ${presentation.rarityName}`, centerX, rarityY);
 
-  context.fillStyle = "#f7f2e8";
+  if (paper) {
+    context.fillStyle = "rgba(31, 36, 33, 0.16)";
+    context.fillRect(x + (width - textWidth) / 2, quoteBox.top, textWidth, Math.max(1, width * 0.003));
+  }
+  context.fillStyle = paper ? SHARE_INK : "#f7f2e8";
   context.font = `600 ${quoteFit.size}px 'Noto Serif Hebrew', Fraunces, serif`;
   context.textBaseline = "alphabetic";
   const quoteBlock = quoteFit.lines.length * quoteFit.lineHeight;
@@ -10183,7 +10250,8 @@ async function paintShareCardFace(context, card, box) {
   context.save();
   roundedRectPath(context, box.x, box.y, box.width, box.height, radius);
   context.clip();
-  context.fillStyle = frame === "fullart-v1" ? "#050505" : "#f4efe4";
+  const paper = frame === "fullart-v1" && PAPER_ART_SET_IDS.has(card?.releaseSetId);
+  context.fillStyle = paper ? SHARE_PAPER : frame === "fullart-v1" ? "#050505" : "#f4efe4";
   context.fillRect(box.x, box.y, box.width, box.height);
 
   if (presentation.artKey) {
@@ -11099,6 +11167,7 @@ elements.tradeCompose?.addEventListener("click", (event) => {
     if (side.cardIds.length < TRADE_SIDE_MAX) {
       side.cardIds.push("");
       side.slotSets.push("");
+      side.slotSeasons.push(0);
     }
     renderTradeComposeSlots();
     return;
@@ -11110,11 +11179,22 @@ elements.tradeCompose?.addEventListener("click", (event) => {
     if (side.cardIds.length > 1) {
       side.cardIds.splice(index, 1);
       side.slotSets.splice(index, 1);
+      side.slotSeasons.splice(index, 1);
     }
     renderTradeComposeSlots();
   }
 });
 elements.tradeCompose?.addEventListener("change", (event) => {
+  const seasonSelect = event.target.closest("select[data-trade-slot-season]");
+  if (seasonSelect) {
+    const side = tradeComposeSide(seasonSelect.dataset.tradeSlotSeason);
+    const index = Number(seasonSelect.dataset.tradeSlotIndex);
+    side.slotSeasons[index] = Number(seasonSelect.value) || 0;
+    side.slotSets[index] = "";
+    side.cardIds[index] = "";
+    renderTradeComposeSlots();
+    return;
+  }
   const setSelect = event.target.closest("select[data-trade-slot-set]");
   if (setSelect) {
     const side = tradeComposeSide(setSelect.dataset.tradeSlotSet);

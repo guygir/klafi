@@ -5,6 +5,7 @@ import {
   applyVisitStreak,
   noteSkippedStreakPrize,
   calendarDay,
+  datePrizeFor,
   publicStreakCalendar,
   streakAcquiredBy,
   BONUS_DAYS,
@@ -224,6 +225,21 @@ test("1 November rolls forward to the November grid, keeps the run ladder, and n
   assert.equal(calendar.nextDatePrize.date, "2026-11-01");
   assert.equal(calendar.nextDatePrize.waiting, true);
   assert.equal(calendar.nextDatePrize.reward.stars, 1);
+});
+
+test("December 2026 has its own date prizes; January goes back to the monthly pattern", () => {
+  const byKind = { 1: [], 2: [], 3: [], pack: [], none: [] };
+  for (let day = 1; day <= 31; day += 1) {
+    const reward = datePrizeFor(`2026-12-${String(day).padStart(2, "0")}`);
+    byKind[reward ? (reward.kind === "pack" ? "pack" : reward.stars) : "none"].push(day);
+  }
+  assert.deepEqual(byKind[1], [1, 3, 5, 9, 14, 19]);
+  assert.deepEqual(byKind[2], [7, 11, 15, 20, 25]);
+  assert.deepEqual(byKind[3], [17, 22, 28, 31]);
+  assert.deepEqual(byKind.pack, [2, 4, 8, 12, 18, 24, 26, 30]);
+  assert.deepEqual(byKind.none, [6, 10, 13, 16, 21, 23, 27, 29]);
+  assert.equal(datePrizeFor("2027-01-03"), null, "January 3 is a no-gift day in the monthly pattern");
+  assert.equal(datePrizeFor("2027-01-04").kind, "pack");
 });
 
 test("future months (Dec 2026, Feb 2028 leap, 2027, 2030) roll forever without repeating 2026 one-off bonus days", () => {

@@ -5493,6 +5493,14 @@ body {
 .trade-slot-fields select {
   width: 100%;
 }
+.trade-slot-scope {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.trade-slot-scope.has-season {
+  grid-template-columns: minmax(84px, 0.4fr) minmax(0, 1fr);
+}
 .trade-mode-btn {
   min-height: 40px;
   padding: 8px 12px;

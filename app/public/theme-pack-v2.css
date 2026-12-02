@@ -1837,6 +1837,11 @@ body:has(#app[data-theme="pack-v2"]) {
 
 /* Paper-art sets (doodles on cream paper): the art fades into the same paper and the text is ink.
    White text on a black fade disappears into the white paper of the drawing. */
+/* The card body shows alone while the walkout reveals quote, party and name before the art. */
+#app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] {
+  background: #faf7f0;
+}
+
 #app .kalpi-card[data-card-frame="fullart-v1"][data-card-art="paper"] .card-image-zone {
   background: #faf7f0;
 }

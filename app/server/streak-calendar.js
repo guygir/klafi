@@ -22,6 +22,14 @@ const STREAK_REWARD_TAIL = Object.freeze([RARITY(3), PACK, PACK]);
 const OCTOBER_DATE_PATTERN = "1,p,n,p,1,p,n,p,2,p,n,2,p,2,n,p,3,n,p,3,p,p,2,2,3,3,3,p,3,p,3";
 const MONTHLY_DATE_TOKENS = Object.freeze(OCTOBER_DATE_PATTERN.split(",").map(prizeFromToken));
 
+/** Months with their own pattern (same tokens, from the 1st). Every other month uses the October pattern. */
+const MONTH_DATE_PATTERNS = Object.freeze({
+  "2026-12": "1,p,1,p,1,n,2,p,1,n,2,p,n,1,2,n,3,p,1,2,n,3,n,p,2,p,n,3,n,p,3",
+});
+const MONTH_DATE_TOKENS = Object.freeze(Object.fromEntries(
+  Object.entries(MONTH_DATE_PATTERNS).map(([month, pattern]) => [month, Object.freeze(pattern.split(",").map(prizeFromToken))]),
+));
+
 function prizeFromToken(token) {
   if (token === "p") return PACK;
   const stars = Number(token);
@@ -166,7 +174,7 @@ export function datePrizeFor(date) {
   if (BONUS_DAYS[date]) return BONUS_DAYS[date];
   if (date < "2026-10-01") return null;
   const day = Number(date.slice(8, 10));
-  return MONTHLY_DATE_TOKENS[day - 1] || null;
+  return (MONTH_DATE_TOKENS[date.slice(0, 7)] || MONTHLY_DATE_TOKENS)[day - 1] || null;
 }
 
 export function dateAcquiredBy(date) {
