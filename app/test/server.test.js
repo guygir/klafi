@@ -878,6 +878,29 @@ test("a wanted card from a held or zero-weight set is rejected", async (t) => {
   assert.equal(accepted.body.trade.wantedCardId, openWanted.id);
 });
 
+test("in season 2 a trade can still ask for a season-1 card", async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-trade-past-season-"));
+  const clock = { value: Date.parse("2026-12-02T12:00:00+02:00") };
+  const running = await start(dataDir, clock);
+  t.after(async () => {
+    await running.close();
+    await rm(dataDir, { recursive: true, force: true });
+  });
+  const all = (await api(running.base, "/api/catalog")).body.cards;
+  const offered = all.find((card) => card.releaseSetId === "set-9");
+  const seasonOne = all.find((card) => card.releaseSetId === "set-8");
+  assert.ok(offered && seasonOne);
+  const token = (await api(running.base, "/api/session", { method: "POST" })).body.token;
+  await api(running.base, "/api/debug/unlock-card", { token, method: "POST", body: { cardId: offered.id } });
+  const pastTrade = await api(running.base, "/api/trades", {
+    token,
+    method: "POST",
+    body: { offeredCardId: offered.id, wantedCardId: seasonOne.id },
+  });
+  assert.equal(pastTrade.status, 201);
+  assert.equal(pastTrade.body.trade.wantedCardId, seasonOne.id);
+});
+
 test("hiding another player's trade keeps it open for everyone else", async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-trade-hide-test-"));
   const clock = { value: Date.parse("2026-09-10T18:00:00.000Z") };

@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { currentSeasonId, seasonOfSet, startedSeasons } from "../public/seasons.js";
+import { currentSeasonId, isPastSeasonSet, seasonOfSet, startedSeasons } from "../public/seasons.js";
 import { cardPullOdds, DEFAULT_PACK_SETS, isPackSetOpen } from "../server/pack-config.js";
 import { bestLevelEver, rollSessionSeason, seasonHighestRank } from "../server/session-season.js";
 import { achievementMeasures, achievementState, expandAchievementCatalog, pendingAchievementStamps } from "../server/achievements.js";
@@ -27,6 +27,14 @@ test("seasons: season 1 holds every set before November, season 2 opens on 1 Dec
   assert.equal(currentSeasonId(Date.parse("2026-11-30T23:59:59+02:00")), 1);
   assert.equal(currentSeasonId(Date.parse("2026-12-01T00:00:00+02:00")), 2);
   assert.deepEqual(startedSeasons(SEASON_2).map(({ id }) => id), [1, 2]);
+});
+
+test("seasons: a listed set from an ended season stays tradeable; promos and the current season are not past", () => {
+  assert.equal(isPastSeasonSet("set-8", SEASON_1), false);
+  assert.equal(isPastSeasonSet("set-8", SEASON_2), true);
+  assert.equal(isPastSeasonSet("party-leaders", SEASON_2), true);
+  assert.equal(isPastSeasonSet("set-9", SEASON_2), false);
+  assert.equal(isPastSeasonSet("special-events", SEASON_2), false);
 });
 
 test("packs: only the current season's sets open", () => {

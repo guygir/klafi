@@ -90,7 +90,7 @@ import { ackTradeNotices, publicTradeNotices } from "./trade-notices.js";
 import { acceptDialogCards } from "../public/trade-result.js";
 import { PARTY_BALLOTS } from "../public/avatar-ballot.js";
 import { normalizeNumberedCopiesByRarity } from "../public/numbered-copies.js";
-import { currentSeasonId, publicSeasons, seasonOfCard } from "../public/seasons.js";
+import { currentSeasonId, isPastSeasonSet, publicSeasons, seasonOfCard } from "../public/seasons.js";
 import { bestLevelEver, rollSessionSeason, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 import { acquiredAtByCard, lastAcquiredAtByCard } from "../public/binder-order.js";
 import { creditSeenInstances, grantedCopyCounts } from "./inventory-credit.js";
@@ -2924,7 +2924,8 @@ export async function createKalpiApp({
             }
           }
           for (const cardId of parsed.wanted.cardIds) {
-            if (!cardIsPackPullable(cardsById.get(cardId))) {
+            const wanted = cardsById.get(cardId);
+            if (!cardIsPackPullable(wanted) && !isPastSeasonSet(wanted?.releaseSetId, now())) {
               json(response, 400, { error: "WANTED_NOT_PULLABLE" });
               return;
             }

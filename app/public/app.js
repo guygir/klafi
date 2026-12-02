@@ -48,7 +48,7 @@ import {
 import { destroyPackRip, mountPackRip, packRipMarkup, preloadPackRipAssets, schedulePackRipPrefetch } from "./packrip.js";
 import { createSfx, revealClipForStage, sfxRarityKey } from "./sfx.js";
 import { normalizeNumberedCopiesByRarity, numberedCopiesFor } from "./numbered-copies.js";
-import { seasonNameHe, seasonOfSet } from "./seasons.js";
+import { isPastSeasonSet, seasonNameHe, seasonOfSet } from "./seasons.js";
 import { initStudioPipeline } from "./studio-pipeline.js";
 const SESSION_KEY = "kalpi-alpha-session";
 const HIDDEN_TRADES_KEY = "klafi:hidden-trades";
@@ -620,9 +620,22 @@ function openPackReleaseIds(now = Date.now()) {
   }).map((set) => set.id);
 }
 
+/** Cards from sets packs open now, plus earlier seasons' sets (no longer dropping, still tradeable). */
 function tradeCatalog() {
   const open = new Set(openPackReleaseIds());
-  return playerCatalog().filter((card) => open.has(card.releaseSetId));
+  return playerCatalog().filter((card) => open.has(card.releaseSetId) || isPastSeasonSet(card.releaseSetId));
+}
+
+function tradeSeasonOfKey(setKey) {
+  return setKey ? seasonOfSet(String(setKey).replace(/^release:/, "")) : 0;
+}
+
+function tradeComposeSeasonOptions(selected) {
+  return seasonInfo().seasons
+    .slice()
+    .sort((left, right) => right.id - left.id)
+    .map(({ id, nameHe }) => `<option value="${id}"${id === selected ? " selected" : ""}>${escapeHtml(nameHe || seasonNameHe(id))}</option>`)
+    .join("");
 }
 
 function tradeWantLabel(card) {
@@ -6826,6 +6839,9 @@ function tradeComposeSide(sideKey) {
   });
   while (side.slotSets.length < side.cardIds.length) side.slotSets.push("");
   while (side.slotSets.length > side.cardIds.length) side.slotSets.pop();
+  side.slotSeasons ??= side.slotSets.map(tradeSeasonOfKey);
+  while (side.slotSeasons.length < side.cardIds.length) side.slotSeasons.push(0);
+  while (side.slotSeasons.length > side.cardIds.length) side.slotSeasons.pop();
   return side;
 }
 
@@ -6855,6 +6871,8 @@ function renderTradeComposeSlots() {
   const wantCards = tradeWantComposePool(tradableCards);
   pruneInvalidWantSlots(wantCards);
   syncWantMissingOnlyControl();
+  const { current: currentSeason, seasons } = seasonInfo();
+  const pickSeason = seasons.length > 1;
   for (const sideKey of ["offered", "wanted"]) {
     const side = tradeComposeSide(sideKey);
     const pool = sideKey === "offered" ? ownedCards : wantCards;
@@ -6871,7 +6889,11 @@ function renderTradeComposeSlots() {
       const card = model.byId.get(cardId);
       if (card) setKey = tradeReleaseSetKey(card);
       side.slotSets[index] = setKey;
-      const cardsInSet = tradeComposeCardsInSet(pool, setKey);
+      const known = seasons.some(({ id }) => id === side.slotSeasons[index]);
+      const slotSeason = tradeSeasonOfKey(setKey) || (known ? side.slotSeasons[index] : currentSeason);
+      side.slotSeasons[index] = slotSeason;
+      const seasonPool = pickSeason ? pool.filter((candidate) => seasonOfSet(candidate.releaseSetId) === slotSeason) : pool;
+      const cardsInSet = tradeComposeCardsInSet(seasonPool, setKey);
       const remove = side.cardIds.length > 1
         ? `<button type="button" class="trade-slot-remove" data-trade-slot-remove="${sideKey}" data-trade-slot-index="${index}" aria-label="הסרת קלף">×</button>`
         : "";
@@ -6879,10 +6901,16 @@ function renderTradeComposeSlots() {
         ${join ? `<span class="trade-slot-join" aria-hidden="true">${join}</span>` : ""}
         <div class="trade-slot-row">
           <div class="trade-slot-fields">
-            <label class="trade-slot-set">
-              <span>סדרה</span>
-              <select data-trade-slot-set="${sideKey}" data-trade-slot-index="${index}">${tradeComposeSetOptions(pool, setKey)}</select>
-            </label>
+            <div class="trade-slot-scope${pickSeason ? " has-season" : ""}">
+              ${pickSeason ? `<label class="trade-slot-season">
+                <span>עונה</span>
+                <select data-trade-slot-season="${sideKey}" data-trade-slot-index="${index}">${tradeComposeSeasonOptions(slotSeason)}</select>
+              </label>` : ""}
+              <label class="trade-slot-set">
+                <span>סדרה</span>
+                <select data-trade-slot-set="${sideKey}" data-trade-slot-index="${index}">${tradeComposeSetOptions(seasonPool, setKey)}</select>
+              </label>
+            </div>
             <label class="trade-slot-picker">
               <span>קלף</span>
               <select data-trade-slot-side="${sideKey}" data-trade-slot-index="${index}" ${setKey ? "" : "disabled"}>${tradeSlotCardOptions(cardsInSet, cardId, sideKey)}</select>
@@ -11139,6 +11167,7 @@ elements.tradeCompose?.addEventListener("click", (event) => {
     if (side.cardIds.length < TRADE_SIDE_MAX) {
       side.cardIds.push("");
       side.slotSets.push("");
+      side.slotSeasons.push(0);
     }
     renderTradeComposeSlots();
     return;
@@ -11150,11 +11179,22 @@ elements.tradeCompose?.addEventListener("click", (event) => {
     if (side.cardIds.length > 1) {
       side.cardIds.splice(index, 1);
       side.slotSets.splice(index, 1);
+      side.slotSeasons.splice(index, 1);
     }
     renderTradeComposeSlots();
   }
 });
 elements.tradeCompose?.addEventListener("change", (event) => {
+  const seasonSelect = event.target.closest("select[data-trade-slot-season]");
+  if (seasonSelect) {
+    const side = tradeComposeSide(seasonSelect.dataset.tradeSlotSeason);
+    const index = Number(seasonSelect.dataset.tradeSlotIndex);
+    side.slotSeasons[index] = Number(seasonSelect.value) || 0;
+    side.slotSets[index] = "";
+    side.cardIds[index] = "";
+    renderTradeComposeSlots();
+    return;
+  }
   const setSelect = event.target.closest("select[data-trade-slot-set]");
   if (setSelect) {
     const side = tradeComposeSide(setSelect.dataset.tradeSlotSet);

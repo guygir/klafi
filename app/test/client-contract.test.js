@@ -473,7 +473,10 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(css, /\.trade-mode-btn\.is-active \{[^}]*background:\s*var\(--civic\)/);
   assert.match(css, /\.trade-mode-btn\.is-active::before \{[^}]*content:\s*"✓ "/);
   assert.match(javascript, /orderTradeComposeSlotCards\(cards, sideKey/);
-  assert.match(javascript, /tradeComposeCardsInSet\(pool, setKey\)/);
+  assert.match(javascript, /tradeComposeCardsInSet\(seasonPool, setKey\)/);
+  // Each trade slot can switch to an earlier season's sets (season-1 cards stay tradeable).
+  assert.match(javascript, /select data-trade-slot-season="\$\{sideKey\}"/);
+  assert.match(javascript, /open\.has\(card\.releaseSetId\) \|\| isPastSeasonSet\(card\.releaseSetId\)/);
   assert.match(javascript, /tradeOrChipTapOpensDialog\(alreadyPicked\)/);
   assert.match(javascript, /if \(!tradeOrChipTapOpensDialog\(alreadyPicked\)\) \{[\s\S]*?renderTradeBoard\(\);[\s\S]*?return;/);
   assert.doesNotMatch(javascript, /tradeFormationSummary/);
