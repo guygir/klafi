@@ -4791,7 +4791,7 @@ async function hydrateCardHolders() {
     model.cardHoldersReady = true;
     if (model.showcase) renderShowcaseBinder();
     else if (catalogReady()) renderBinder();
-    if (elements.dialog?.open) renderDialogCard();
+    if (elements.dialog?.open) paintDialogHolders();
     renderTradeComposeSlots();
     if (elements.tradeWantedCard) renderGrowth();
   } catch {
@@ -9482,6 +9482,20 @@ function openNumberedPreview(cardId, index, of) {
   queueCardTextFit(elements.dialog);
 }
 
+// Holder counts arrive after the popup may already be open: repaint only these lines, never the card art.
+function paintDialogHolders(card = model.byId.get(model.dialogCardId)) {
+  if (!card) return;
+  if (elements.dialogHolders) {
+    elements.dialogHolders.textContent = holderLine(holderCountFor(card, false), false, card);
+    elements.dialogHolders.hidden = !model.cardHoldersReady;
+  }
+  if (elements.dialogNumberedPulls) {
+    const pulls = numberedPullsFor(card);
+    elements.dialogNumberedPulls.innerHTML = pulls.map(numberedPullLine).join("");
+    elements.dialogNumberedPulls.hidden = !model.cardHoldersReady || pulls.length === 0;
+  }
+}
+
 function renderDialogCard() {
   const card = model.byId.get(model.dialogCardId);
   const ownedCount = model.showcase
@@ -9516,15 +9530,7 @@ function renderDialogCard() {
     elements.dialogTrust.textContent = line;
     elements.dialogTrust.hidden = !line;
   }
-  if (elements.dialogHolders) {
-    elements.dialogHolders.textContent = holderLine(holderCountFor(card, false), false, card);
-    elements.dialogHolders.hidden = !model.cardHoldersReady;
-  }
-  if (elements.dialogNumberedPulls) {
-    const pulls = numberedPullsFor(card);
-    elements.dialogNumberedPulls.innerHTML = pulls.map(numberedPullLine).join("");
-    elements.dialogNumberedPulls.hidden = !model.cardHoldersReady || pulls.length === 0;
-  }
+  paintDialogHolders(card);
   configureSourceLink(elements.dialogSource, card);
   elements.dialogSource.dataset.sourceCard = card.id;
   elements.dialogWhatsapp.hidden = ownedCount < 1;
