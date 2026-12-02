@@ -136,7 +136,7 @@ test("earned achievement rewards grant exact tier-matched star pulls (1★ simpl
   assert.equal(second.body.error, "ALREADY_CLAIMED");
 });
 
-test("trades unlock permanently at 15 distinct cards and allow one open offer at a time", async (t) => {
+test("trades unlock permanently at 15 distinct cards and allow up to 3 active open offers", async (t) => {
   const { base } = await startApp(t);
   const owner = (await api(base, "/api/session", { method: "POST" })).body.token;
   const accepter = (await api(base, "/api/session", { method: "POST" })).body.token;
@@ -162,19 +162,24 @@ test("trades unlock permanently at 15 distinct cards and allow one open offer at
   }
   const unlockedState = await api(base, "/api/state", { token: owner });
   assert.equal(unlockedState.body.tradeUnlocked, true);
+  assert.equal(unlockedState.body.maxActiveTrades, 3);
 
-  // One open offer at a time: a second offer while the first is open is blocked.
-  const first = await api(base, "/api/trades", {
+  // Create 3 concurrent active offers (different offered cards) -> all 3 succeed!
+  for (let i = 0; i < 3; i += 1) {
+    const res = await api(base, "/api/trades", {
+      method: "POST",
+      token: owner,
+      body: { offeredCardId: catalog[i].id, wantedCardId: catalog[18 + i].id },
+    });
+    assert.equal(res.status, 201, `offer ${i + 1} should succeed`);
+  }
+
+  // 4th concurrent open offer is blocked with ACTIVE_TRADE_EXISTS.
+  const fourth = await api(base, "/api/trades", {
     method: "POST",
     token: owner,
-    body: { offeredCardId: catalog[0].id, wantedCardId: catalog[18].id },
+    body: { offeredCardId: catalog[3].id, wantedCardId: catalog[21].id },
   });
-  assert.equal(first.status, 201);
-  const second = await api(base, "/api/trades", {
-    method: "POST",
-    token: owner,
-    body: { offeredCardId: catalog[1].id, wantedCardId: catalog[19].id },
-  });
-  assert.equal(second.status, 409);
-  assert.equal(second.body.error, "ACTIVE_TRADE_EXISTS");
+  assert.equal(fourth.status, 409);
+  assert.equal(fourth.body.error, "ACTIVE_TRADE_EXISTS");
 });

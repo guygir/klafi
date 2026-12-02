@@ -5708,6 +5708,18 @@ body {
   width: calc((100% - (2 * var(--trade-rail-gap))) / 3);
   max-width: calc((100% - (2 * var(--trade-rail-gap))) / 3);
   min-width: 0;
+  display: grid;
+  justify-items: center;
+}
+.trade-rail-slot .trade-zoom-btn {
+  margin-top: 4px;
+  min-height: 22px;
+  padding: 0 8px;
+}
+.trade-notice-cards .trade-thumb {
+  display: grid;
+  justify-items: center;
+  cursor: zoom-in;
 }
 .trade-rail-slot:empty {
   display: none;

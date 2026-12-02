@@ -1142,7 +1142,7 @@ export class PostgresStore {
     );
   }
 
-  async createTrade({ sessionToken, offered, wanted, offeredCardId, wantedCardId, createdAt, expiresAt }) {
+  async createTrade({ sessionToken, offered, wanted, offeredCardId, wantedCardId, createdAt, expiresAt, maxActiveTrades = 3 }) {
     return this.exclusive(async () => {
       const parsed = offered && wanted
         ? { offered, wanted }
@@ -1157,7 +1157,7 @@ export class PostgresStore {
          ORDER BY created_at DESC`,
         [sessionToken, createdAt],
       );
-      if (open.rows[0]) return { blocked: true, existing: this.tradeFromRow(open.rows[0]) };
+      if (open.rows.length >= Math.max(1, maxActiveTrades)) return { blocked: true, existing: this.tradeFromRow(open.rows[0]) };
       const openTrades = (await this.executor().query(
         `SELECT * FROM kalpi_trades WHERE owner_token = $1 AND status = 'open' AND expires_at > $2`,
         [sessionToken, createdAt],

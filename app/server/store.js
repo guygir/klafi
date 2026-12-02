@@ -529,7 +529,7 @@ export class JsonStore {
     });
   }
 
-  async createTrade({ sessionToken, offered, wanted, offeredCardId, wantedCardId, createdAt, expiresAt }) {
+  async createTrade({ sessionToken, offered, wanted, offeredCardId, wantedCardId, createdAt, expiresAt, maxActiveTrades = 3 }) {
     return this.exclusive(async () => {
       const session = this.getSession(sessionToken);
       const parsed = offered && wanted
@@ -538,11 +538,11 @@ export class JsonStore {
       const shape = validateTradeShape(parsed);
       if (!shape.ok) return { error: shape.code, messageHe: shape.messageHe };
       if (!session) return null;
-      const existing = this.state.trades.find((trade) =>
+      const openMine = this.state.trades.filter((trade) =>
         trade.ownerToken === sessionToken
         && trade.status === "open"
         && Date.parse(trade.expiresAt || 0) > Date.parse(createdAt));
-      if (existing) return { blocked: true, existing };
+      if (openMine.length >= Math.max(1, maxActiveTrades)) return { blocked: true, existing: openMine[openMine.length - 1] };
       const canOffer = ownerCanOfferCards(
         session,
         this.state.trades,

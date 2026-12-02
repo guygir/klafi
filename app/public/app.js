@@ -1077,6 +1077,7 @@ function applyHomePayload(home) {
         claimedAchievementRewards: model.serverState.claimedAchievementRewards || [],
         tradeUnlocked: model.serverState.tradeUnlocked,
         tradeUnlockTarget: Number(model.serverState.tradeUnlockTarget) || 15,
+        maxActiveTrades: Number(model.serverState.maxActiveTrades) || 3,
         tradeBonusClaimedThisWeek: Boolean(model.serverState.tradeBonusClaimedThisWeek),
       },
     }));
@@ -6926,6 +6927,7 @@ function tradeSideCardsMarkup(trade, sideKey, role, { canPick = false } = {}) {
       <button type="button" class="trade-thumb trade-stack-chip${conceal ? " is-concealed" : ""}${selected ? " is-picked" : ""}${pickBlocked ? " is-pick-disabled" : ""}" data-trade-choice-card="${escapeHtml(cardId)}"${pickAttr} aria-label="${escapeHtml(title)}">
         ${card ? tradeThumbMarkup(card, { warnLastCopy: role === "give" }) : tradeNoticeFallbackThumb(cardId)}
       </button>
+      ${card && !conceal ? `<button type="button" class="trade-zoom-btn" data-trade-choice-card="${escapeHtml(cardId)}" aria-label="הגדלת ${escapeHtml(title)}">להגדלה</button>` : ""}
     </div>`;
   }).join("");
   return `<div class="trade-side" data-trade-side="${sideKey}" data-trade-side-mode="${mode}">
@@ -7576,7 +7578,7 @@ function paintTradeNoticeThumbs(node, cardIds, { warnLastCopy = false } = {}) {
     }
     try {
       return card
-        ? `<div class="trade-thumb" data-card-id="${escapeHtml(cardId)}">${tradeThumbMarkup(card, { warnLastCopy })}</div>`
+        ? `<div class="trade-thumb" data-card-id="${escapeHtml(cardId)}" data-trade-choice-card="${escapeHtml(cardId)}" role="button" tabindex="0" aria-label="${escapeHtml(cardTitle(card))} — לחצו להגדלה">${tradeThumbMarkup(card, { warnLastCopy })}<span class="trade-zoom-btn" aria-hidden="true">להגדלה</span></div>`
         : tradeNoticeFallbackThumb(cardId);
     } catch {
       return tradeNoticeFallbackThumb(cardId);
@@ -7951,11 +7953,13 @@ function renderGrowth() {
     const chosen = select.selectedOptions[0];
     select.title = chosen?.text || "";
   }
-  const mine = model.trades.find((trade) => trade.ownedByCurrent && trade.status === "open");
+  const myOpenOffers = model.trades.filter((trade) => trade.ownedByCurrent && trade.status === "open");
+  const maxOffers = Number(model.serverState?.maxActiveTrades) || 3;
+  const atOfferCap = myOpenOffers.length >= maxOffers;
   const tradeUnlocked = isTradeUnlockedForPlayer();
   const unlockTarget = Number(model.serverState?.tradeUnlockTarget) || 15;
   const uniqueOwned = Object.keys(model.serverState?.inventory || {}).length;
-  elements.tradeCreate.disabled = !tradeUnlocked || Boolean(mine) || !ownedCards.length;
+  elements.tradeCreate.disabled = !tradeUnlocked || atOfferCap || !ownedCards.length;
   const paintThumb = (thumb, cardId, { concealUnowned = false, warnLastCopy = false } = {}) => {
     const selected = model.byId.get(cardId);
     if (!thumb) return;
@@ -7983,14 +7987,18 @@ function renderGrowth() {
     model.byId.get(elements.tradeWantedCard.value),
   ]);
   if (elements.tradeActive && elements.tradeCompose) {
-    elements.tradeActive.hidden = tradeUnlocked && !mine;
-    elements.tradeCompose.hidden = !tradeUnlocked || Boolean(mine);
+    elements.tradeActive.hidden = tradeUnlocked && !myOpenOffers.length;
+    elements.tradeCompose.hidden = !tradeUnlocked || atOfferCap;
     // The publish button sits centered under the compose form.
-    elements.tradeCreate.hidden = !tradeUnlocked || Boolean(mine);
+    elements.tradeCreate.hidden = !tradeUnlocked || atOfferCap;
     if (!tradeUnlocked) {
       elements.tradeActive.innerHTML = `<p class="work-note trade-lock-note">שוק ההחלפות נפתח לתמיד אחרי ${unlockTarget} קלפים שונים באוסף (יש לכם כרגע ${uniqueOwned}/${unlockTarget}).</p>`;
-    } else elements.tradeActive.innerHTML = mine ? `${tradeRowMarkup(mine)}<p class="work-note">אפשר הצעה אחת בכל פעם. כשמישהו מקבל, הקלף נכנס לאוסף מיד.</p>` : "";
-    if (tradeUnlocked && mine) {
+    } else {
+      elements.tradeActive.innerHTML = myOpenOffers.length
+        ? `${myOpenOffers.map((offer) => tradeRowMarkup(offer)).join("")}<p class="work-note">${myOpenOffers.length}/${maxOffers} הצעות פתוחות. כשמישהו מקבל, הקלף נכנס לאוסף מיד.</p>`
+        : "";
+    }
+    if (tradeUnlocked && myOpenOffers.length) {
       concealRenderedTradeThumbs(elements.tradeActive);
       queueCardTextFit(elements.tradeActive);
     }
@@ -9220,7 +9228,7 @@ async function createTradeOffer() {
   } catch (error) {
     if (error.status === 409 && error.body?.error === "ACTIVE_TRADE_EXISTS") {
       applyTradeResult(error.body);
-      showToast("אפשר הצעה פתוחה אחת בכל פעם.");
+      showToast(`אפשר עד ${Number(model.serverState?.maxActiveTrades) || 3} הצעות פתוחות בכל פעם.`);
     } else if (error.status === 403 && error.body?.error === "TRADE_LOCKED_MIN_CARDS") {
       const required = Number(error.body?.required || model.serverState?.tradeUnlockTarget) || 15;
       showToast(`החלפות נפתחות ב־${required} קלפים שונים באוסף.`);

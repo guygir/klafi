@@ -86,6 +86,7 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
     pendingTradeNotices: publicTradeNotices(session),
     tradeUnlocked: Boolean(session.tradeUnlocked) || Object.keys(inventory).length >= 15,
     tradeUnlockTarget: 15,
+    maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
     tradeBonusClaimedThisWeek: session.tradeBonusWeek === jerusalemWeek(now),
     claimedAchievementRewards: [...(session.claimedAchievementRewards || [])],
     inventory: session.inventory || {},

@@ -396,6 +396,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   // Late holder counts must not rebuild an open card popup (the art would flash on every refresh).
   assert.match(javascript, /if \(elements\.dialog\?\.open\) paintDialogHolders\(\);/);
   assert.doesNotMatch(javascript, /if \(elements\.dialog\?\.open\) renderDialogCard\(\);/);
+  // Accepted-trade popup cards open the card popup like trade-board cards (#181).
+  assert.match(javascript, /class="trade-thumb" data-card-id="\$\{escapeHtml\(cardId\)\}" data-trade-choice-card=/);
   assert.doesNotMatch(javascript, /לחיצה כפולה/);
   assert.match(javascript, /function openTodayLadderPrize/);
   assert.match(javascript, /body: \{ day: cell\.cycleDay \}/);
