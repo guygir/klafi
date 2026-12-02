@@ -4,6 +4,7 @@ import { jerusalemDay, previousJerusalemDay } from "./numbered.js";
 export const ELECTION_GRID_START = "2026-09-27";
 export const ELECTION_GRID_END = "2026-10-31";
 export const ELECTION_DAY = "2026-10-27";
+export const SEASON_3_START_DAY = "2027-01-01";
 
 const RARITY = (stars) => Object.freeze({ kind: "rarity", stars });
 const PACK = Object.freeze({ kind: "pack" });
@@ -413,6 +414,7 @@ export function publicStreakCalendar(session, { electionPreview = false } = {}) 
         checked: visited.has(date) && !(bonusDayFor(date) && !dateClaims.has(date) && !granted?.seenAt),
         current: date === today,
         election: date === ELECTION_DAY,
+        seasonStart: date === SEASON_3_START_DAY ? 3 : null,
         reward: publicDateReward(reward),
         claimed: Boolean(reward && dateClaims.has(date)),
         opened: Boolean(granted?.seenAt),

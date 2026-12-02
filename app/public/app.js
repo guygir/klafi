@@ -7294,17 +7294,22 @@ function paintStreakCalendar(calendar, { stamp = false } = {}) {
       };
       const monthName = monthNames[String(cell.date || "").slice(5, 7)] || "";
       const election = cell.election && !cell.reward?.label ? `<span class="streak-cell-election">יום הבחירות</span>` : "";
+      const seasonStartLabel = cell.seasonStart ? `עונה ${cell.seasonStart} מתחילה` : "";
+      const seasonStart = seasonStartLabel ? `<span class="streak-cell-election">${seasonStartLabel}</span>` : "";
       const month = cell.monthChip ? `<span class="streak-cell-month">${cell.monthChip}</span>` : "";
       const aria = cell.election
         ? ` aria-label="${cell.day} ${monthName}, יום הבחירות"`
-        : granted
+        : seasonStartLabel
+          ? ` aria-label="${cell.day} ${monthName}, ${seasonStartLabel}"`
+          : granted
           ? ` aria-label="${cell.day} ${monthName}, הפרס נלקח"`
           : ` aria-label="${cell.day} ${monthName}"`;
       return `
-      <li class="${streakCellClasses({ ...cell, reward: null })}${cell.election ? " is-election" : ""}${cell.reward ? " has-date-prize" : ""}${cell.claimed ? " is-claimed" : ""}${granted && !cell.opened ? " is-opened" : ""}${openable ? " is-openable" : ""}${dormant ? " is-dormant" : ""}${stamp && cell.current ? " is-landing" : ""}" data-date="${cell.date}"${aria}>
+      <li class="${streakCellClasses({ ...cell, reward: null })}${cell.election || cell.seasonStart ? " is-election" : ""}${cell.reward ? " has-date-prize" : ""}${cell.claimed ? " is-claimed" : ""}${granted && !cell.opened ? " is-opened" : ""}${openable ? " is-openable" : ""}${dormant ? " is-dormant" : ""}${stamp && cell.current ? " is-landing" : ""}" data-date="${cell.date}"${aria}>
         <span class="streak-cell-day">${cell.day}</span>
         ${month}
         ${election}
+        ${seasonStart}
         ${cell.reward ? streakRewardMarkup(cell.reward) : ""}
         ${(cell.checked && !cell.reward) || granted ? streakCheckMarkup(false) : ""}
       </li>`;
