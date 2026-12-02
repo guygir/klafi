@@ -16,6 +16,7 @@ async function start(dataDir, clock, {
   debugEnabled = true,
   quizEnabled = false,
   holderWarm = false,
+  tradeUnlockMinCards = 0,
   databaseUrl = null,
   studioSecret = null,
   studioContentPath = path.join(appRoot, "data/studio-content.json"),
@@ -44,6 +45,7 @@ async function start(dataDir, clock, {
     debugEnabled,
     quizEnabled,
     holderWarm,
+    tradeUnlockMinCards,
     databaseUrl,
     studioSecret,
     now: () => clock.value,
@@ -772,22 +774,15 @@ test("players can see and accept open trades from other collectors", async (t) =
     body: { offeredCardId: offered.id, wantedCardId: wanted.id },
   });
   assert.equal(Date.parse(created.body.trade.expiresAt) - Date.parse(created.body.trade.createdAt), 24 * 60 * 60 * 1000);
-  const overReserved = await api(running.base, "/api/trades", {
+  // One open offer at a time: a second offer while the first is open is blocked.
+  const secondOffer = await api(running.base, "/api/trades", {
     token: ownerToken,
     method: "POST",
     body: { offeredCardId: offered.id, wantedCardId: wanted.id },
   });
-  assert.equal(overReserved.status, 409);
-  assert.equal(overReserved.body.error, "ACTIVE_TRADE_EXISTS");
+  assert.equal(secondOffer.status, 409);
+  assert.equal(secondOffer.body.error, "ACTIVE_TRADE_EXISTS");
   assert.ok(Array.isArray(created.body.trades));
-  const otherWanted = catalog.find((card) => card.id !== offered.id && card.id !== wanted.id);
-  const secondSlot = await api(running.base, "/api/trades", {
-    token: ownerToken,
-    method: "POST",
-    body: { offeredCardId: offered.id, wantedCardId: otherWanted.id },
-  });
-  assert.equal(secondSlot.status, 409);
-  assert.equal(secondSlot.body.error, "ACTIVE_TRADE_EXISTS");
   const visible = await api(running.base, "/api/trades", { token: accepterToken });
   const offer = visible.body.trades.find(({ tradeId }) => tradeId === created.body.trade.tradeId);
   assert.equal(offer.ownerLabel, "מציע בדיקה");

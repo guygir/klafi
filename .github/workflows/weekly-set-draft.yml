@@ -1,0 +1,22 @@
+name: Weekly Set Draft & Art Generation
+
+on:
+  schedule:
+    # Runs every Thursday at 07:00 Asia/Jerusalem (04:00 UTC) so Guy can review before weekend release
+    - cron: "0 4 * * 4"
+  workflow_dispatch:
+
+jobs:
+  compose-weekly-set:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compose weekly draft set from approved quotes
+        run: |
+          if [ -z "${{ secrets.KLAFI_APP_URL }}" ] || [ -z "${{ secrets.CRON_SECRET }}" ]; then
+            echo "Set KLAFI_APP_URL and CRON_SECRET repository secrets to enable automated weekly set drafts."
+            exit 0
+          fi
+          curl -fsS -X POST "${{ secrets.KLAFI_APP_URL }}/api/studio/pipeline/sets/compose" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{"targetCount": 10, "autoGenerateArt": true}'

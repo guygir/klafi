@@ -28,7 +28,12 @@ function cookieValue(headers, name) {
   if (!cookieHeader) return null;
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]+)`));
-  return match?.[1] ? decodeURIComponent(match[1]) : null;
+  if (!match?.[1]) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 }
 
 export function parseRateCookie(headers) {
@@ -113,6 +118,9 @@ export async function createGithubIssueFromCorrection(env, report, headers, opts
     kind: category,
     nickname: report?.nickname,
     pageUrl,
+    cardId: report?.cardId || null,
+    cardTitle: report?.cardTitle || null,
+    displayCode: report?.displayCode || null,
     website: report?.website,
   }, headers, opts);
 }
@@ -150,17 +158,35 @@ export async function createGithubBugFromBody(env, body, headers, {
     return { ok: false, status: 400, error: "EMPTY_BUG" };
   }
 
-  const nickname = sanitizeBugText(body.nickname).slice(0, 80);
+  const nickname = sanitizeBugText(body.nickname).replace(/\s+/g, " ").slice(0, 80);
+  const rawCardId = sanitizeBugText(body.cardId).replace(/\s+/g, " ").slice(0, 64);
+  const cardId = /^[A-Za-z0-9._:-]{1,64}$/.test(rawCardId) ? rawCardId : "";
+  const cardTitleText = sanitizeBugText(body.cardTitle).replace(/\s+/g, " ").slice(0, 80);
+  const displayCode = sanitizeBugText(body.displayCode).replace(/\s+/g, " ").slice(0, 32);
   const rawPageUrl = typeof body.pageUrl === "string" ? body.pageUrl.trim().slice(0, 500) : "";
   const base = siteBaseUrl(env);
-  const pageUrl = rawPageUrl.startsWith("http") ? rawPageUrl : base;
+  let pageUrl = base;
+  if (rawPageUrl) {
+    try {
+      const parsedUrl = new URL(rawPageUrl);
+      if ((parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") && !/[\r\n\s]/.test(parsedUrl.toString())) {
+        pageUrl = parsedUrl.toString();
+      }
+    } catch {
+      pageUrl = base;
+    }
+  }
   const titleStart = text.replace(/\s+/g, " ").slice(0, 80);
   const kind = REPORT_KINDS[reportKind(body.kind)];
-  const title = `[KLAFI ${kind.tag}] ${titleStart}`.slice(0, 256);
+  const cardPrefix = cardId ? `(${cardId}) ` : "";
+  const title = `[KLAFI ${kind.tag}] ${cardPrefix}${titleStart}`.slice(0, 256);
+  const cardLine = cardId
+    ? `\nCard: ${[cardTitleText, displayCode, cardId].filter(Boolean).join(" · ")}`
+    : "";
   const issueBody = `${text}
 
 ---
-Type: ${kind.type}
+Type: ${kind.type}${cardLine}
 Submitted by: ${nickname || "Anonymous"}
 Page: ${pageUrl}
 Date: ${new Date(current).toISOString()}`;

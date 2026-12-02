@@ -26,7 +26,7 @@
     },
     "api/index.js": {
       "includeFiles": "{app/data/**,app/server/**,docs/intake/research/set5-wip-pool.json,docs/intake/research/set6-wip-pool.json,docs/intake/research/set7-wip-pool.json,docs/intake/research/set8-wip-pool.json}",
-      "maxDuration": 10
+      "maxDuration": 60
     }
   },
   "crons": [

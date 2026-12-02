@@ -43,9 +43,36 @@ function json(response, status, value) {
   response.end(JSON.stringify(payload));
 }
 
+const SESSION_COOKIE = "klafi_session";
+const SESSION_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
+const SESSION_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function readSessionCookie(request) {
+  const raw = request.headers?.cookie;
+  const header = Array.isArray(raw) ? raw.join("; ") : String(raw || "");
+  if (!header) return null;
+  const match = header.match(/(?:^|;\s*)klafi_session=([^;]+)/);
+  if (!match?.[1]) return null;
+  try {
+    const value = decodeURIComponent(match[1]).trim();
+    return SESSION_TOKEN_RE.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function sessionCookieHeader(token, request) {
+  if (!token || !SESSION_TOKEN_RE.test(token)) return null;
+  const proto = String(request?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  const host = String(request?.headers?.host || "").toLowerCase();
+  const isLocal = host.startsWith("127.0.0.1") || host.startsWith("localhost");
+  const secure = proto === "https" || (process.env.NODE_ENV === "production" && !isLocal);
+  return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Max-Age=${SESSION_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure ? "; Secure" : ""}`;
+}
+
 function bearer(request) {
   const match = request.headers.authorization?.match(/^Bearer\s+(.+)$/i);
-  return match?.[1] ?? null;
+  return match?.[1] ?? readSessionCookie(request);
 }
 
 async function loadShell() {
@@ -135,12 +162,15 @@ export function sessionFromHomeRow(row) {
     visitDay: extras.visitDay || null,
     visitDates: Array.isArray(extras.visitDates) ? extras.visitDates : [],
     visitStreak: extras.visitStreak || 0,
-    bestVisitStreak: extras.bestVisitStreak || 0,
+    bestVisitStreak: Math.max(Number(extras.bestVisitStreak) || 0, Number(extras.visitStreak) || 0),
     visitStreakClaims: extras.visitStreakClaims || [],
     visitDateClaims: extras.visitDateClaims || [],
     pendingStreakReward: extras.pendingStreakReward || null,
     streakCalendarAckDay: extras.streakCalendarAckDay || null,
     streakPrizeSkipped: Boolean(extras.streakPrizeSkipped),
+    tradeUnlocked: Boolean(extras.tradeUnlocked),
+    tradeBonusWeek: extras.tradeBonusWeek || null,
+    claimedAchievementRewards: extras.claimedAchievementRewards || [],
     stateRevision: Number(extras.stateRevision) || 0,
     eventCounts: extras.eventCounts || {},
     referralCode: normalizeInviteCode(extras.referralCode),
@@ -341,11 +371,71 @@ export async function handleSlimHome(request, response) {
     }
     const visit = applyVisitStreak(session, Date.now());
     if (visit.stamped) {
-      await db.query(
-        `UPDATE kalpi_sessions SET extras = COALESCE(extras, '{}'::jsonb) || $2::jsonb, updated_at = NOW() WHERE token = $1`,
-        [token, JSON.stringify(visitStreakExtras(session))],
-      );
+      const client = await db.connect();
+      try {
+        await client.query("BEGIN");
+        const locked = await client.query(
+          `SELECT extras FROM kalpi_sessions WHERE token = $1 FOR UPDATE`,
+          [token],
+        );
+        if (locked.rows[0]) {
+          const freshExtras = locked.rows[0].extras || {};
+          const merged = {
+            ...session,
+            visitDay: freshExtras.visitDay || null,
+            visitStreak: freshExtras.visitStreak || 0,
+            bestVisitStreak: freshExtras.bestVisitStreak || 0,
+            visitStreakClaims: freshExtras.visitStreakClaims || [],
+            pendingStreakReward: freshExtras.pendingStreakReward || null,
+            streakCalendarAckDay: freshExtras.streakCalendarAckDay || null,
+            streakPrizeSkipped: Boolean(freshExtras.streakPrizeSkipped),
+            stateRevision: Number(freshExtras.stateRevision) || 0,
+          };
+          const lockedVisit = applyVisitStreak(merged, Date.now());
+          if (lockedVisit.stamped) {
+            if (lockedVisit.reset) {
+              // Credit any unopened previous-cycle streak rewards so Day 30->31 wrap never loses them.
+              const abandoned = await client.query(
+                `UPDATE kalpi_instances
+                 SET seen_at = NOW()
+                 WHERE session_token = $1
+                   AND seen_at IS NULL
+                   AND acquired_by ~ '^streak-[0-9]+$'
+                 RETURNING card_id`,
+                [token],
+              );
+              for (const row of abandoned.rows) {
+                await client.query(
+                  `INSERT INTO kalpi_inventory (session_token, card_id, copies)
+                   VALUES ($1, $2, 1)
+                   ON CONFLICT (session_token, card_id)
+                   DO UPDATE SET copies = kalpi_inventory.copies + 1`,
+                  [token, row.card_id],
+                );
+                session.inventory = session.inventory || {};
+                session.inventory[row.card_id] = (Number(session.inventory[row.card_id]) || 0) + 1;
+              }
+            }
+            merged.stateRevision = (Number(merged.stateRevision) || 0) + 1;
+            await client.query(
+              `UPDATE kalpi_sessions
+               SET extras = COALESCE(extras, '{}'::jsonb) || $2::jsonb, updated_at = NOW()
+               WHERE token = $1`,
+              [token, JSON.stringify({ ...visitStreakExtras(merged), stateRevision: merged.stateRevision })],
+            );
+          }
+          Object.assign(session, visitStreakExtras(merged), { stateRevision: merged.stateRevision });
+        }
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw err;
+      } finally {
+        client.release();
+      }
     }
+    const cookie = sessionCookieHeader(token, request);
+    if (cookie) response.setHeader("Set-Cookie", cookie);
     json(response, 200, {
       token,
       state: slimPublicState(session, config),

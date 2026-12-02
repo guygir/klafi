@@ -55,7 +55,7 @@ test("slim community Postgres query keeps 2↔3 sides and AND/OR accept", async 
     ],
   );
 
-  const listed = await listSlimCommunityTrades(db, "viewer", now);
+  const listed = await listSlimCommunityTrades(db, "viewer", now, { tradeUnlockMinCards: 0 });
   assert.equal(listed.length, 1);
   assert.deepEqual(listed[0].offeredCardIds, ["A", "B"]);
   assert.deepEqual(listed[0].wantedCardIds, ["X", "Y", "Z"]);
@@ -113,7 +113,7 @@ test("slim community Postgres query hides a reserved-only OR give option", async
     ],
   );
 
-  const listed = await listSlimCommunityTrades(db, "viewer", now);
+  const listed = await listSlimCommunityTrades(db, "viewer", now, { tradeUnlockMinCards: 0 });
   const offer = listed.find((trade) => trade.tradeId === "t-or-or");
   assert.ok(offer);
   assert.equal(offer.canAccept, true);
@@ -123,7 +123,7 @@ test("slim community Postgres query hides a reserved-only OR give option", async
   ]);
 
   await db.query("DELETE FROM kalpi_inventory WHERE session_token = 'viewer' AND card_id = 'Y'");
-  const reservedOnly = await listSlimCommunityTrades(db, "viewer", now);
+  const reservedOnly = await listSlimCommunityTrades(db, "viewer", now, { tradeUnlockMinCards: 0 });
   const blocked = reservedOnly.find((trade) => trade.tradeId === "t-or-or");
   assert.equal(blocked.canAccept, false);
   assert.equal(blocked.acceptChoices, undefined);

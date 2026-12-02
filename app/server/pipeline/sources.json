@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "ynet-news",
+      "publisher": "ynet",
+      "rssUrl": "https://www.ynet.co.il/Integration/StoryRss2.xml",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "walla-news",
+      "publisher": "וואלה",
+      "rssUrl": "https://rss.walla.co.il/feed/1",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "maariv-politics",
+      "publisher": "מעריב",
+      "rssUrl": "https://www.maariv.co.il/Rss/RssFeedsPolitic",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "kan-news",
+      "publisher": "כאן 11",
+      "rssUrl": "https://www.kan.org.il/rss/news.xml",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "inn-politics",
+      "publisher": "ערוץ 7",
+      "rssUrl": "https://www.inn.co.il/Rss.aspx?act=.1",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "mako-news",
+      "publisher": "N12",
+      "rssUrl": "https://rcs.mako.co.il/rss/31750a2610f26110VgnVCM1000005201000aRCRD.xml",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "haaretz-politics",
+      "publisher": "הארץ",
+      "rssUrl": "https://www.haaretz.co.il/srv/rss---feedly",
+      "enabled": true,
+      "maxItems": 6
+    },
+    {
+      "id": "reshet13-news",
+      "publisher": "חדשות 13",
+      "rssUrl": "https://www.bing.com/news/search?q=site%3A13tv.co.il%20%D7%A4%D7%95%D7%9C%D7%99%D7%98%D7%99&format=rss&setlang=he&cc=IL",
+      "enabled": true,
+      "maxItems": 8,
+      "note": "13tv has no RSS; Bing News restricted to the site"
+    },
+    {
+      "id": "kan-news-search",
+      "publisher": "כאן 11",
+      "rssUrl": "https://www.bing.com/news/search?q=site%3Akan.org.il%20%D7%97%D7%93%D7%A9%D7%95%D7%AA&format=rss&setlang=he&cc=IL",
+      "enabled": true,
+      "maxItems": 8,
+      "note": "kan.org.il RSS answers 403 to bots"
+    },
+    {
+      "id": "c14-news",
+      "publisher": "ערוץ 14",
+      "rssUrl": "https://www.c14.co.il/feed/",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "i24news-he",
+      "publisher": "i24NEWS",
+      "rssUrl": "https://www.i24news.tv/he/rss",
+      "enabled": true,
+      "maxItems": 10
+    },
+    {
+      "id": "ch16-news",
+      "publisher": "ערוץ 16",
+      "rssUrl": "https://www.bing.com/news/search?q=%22%D7%A2%D7%A8%D7%95%D7%A5%2016%22%20%D7%97%22%D7%9B&format=rss&setlang=he&cc=IL",
+      "enabled": false,
+      "maxItems": 6,
+      "note": "c16.co.il / ch16.co.il expose no reachable feed and Bing has no index yet; enable when one appears"
+    },
+    {
+      "id": "103fm",
+      "publisher": "103FM",
+      "rssUrl": "https://www.bing.com/news/search?q=site%3A103fm.maariv.co.il&format=rss&setlang=he&cc=IL",
+      "enabled": true,
+      "maxItems": 8,
+      "note": "radio interviews"
+    },
+    {
+      "id": "glz",
+      "publisher": "גלי צה\"ל",
+      "rssUrl": "https://www.bing.com/news/search?q=site%3Aglz.co.il&format=rss&setlang=he&cc=IL",
+      "enabled": true,
+      "maxItems": 8,
+      "note": "radio interviews"
+    },
+    {
+      "id": "interviews-search",
+      "publisher": "ראיונות",
+      "rssUrl": "https://www.bing.com/news/search?q=%22%D7%91%D7%A8%D7%90%D7%99%D7%95%D7%9F%22%20%D7%97%22%D7%9B&format=rss&setlang=he&cc=IL",
+      "enabled": true,
+      "maxItems": 10,
+      "note": "cross-outlet interview quotes"
+    },
+    {
+      "id": "studio-search",
+      "publisher": "אולפנים",
+      "rssUrl": "https://www.bing.com/news/search?q=%22%D7%91%D7%90%D7%95%D7%9C%D7%A4%D7%9F%22%20%D7%97%22%D7%9B&format=rss&setlang=he&cc=IL",
+      "enabled": true,
+      "maxItems": 8,
+      "note": "TV studio clashes"
+    },
+    {
+      "id": "israelhayom",
+      "publisher": "ישראל היום",
+      "rssUrl": "https://www.israelhayom.co.il/rss.xml",
+      "enabled": true,
+      "maxItems": 10
+    },
+    {
+      "id": "kikar",
+      "publisher": "כיכר השבת",
+      "rssUrl": "https://www.kikar.co.il/feed",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "jdn",
+      "publisher": "JDN",
+      "rssUrl": "https://www.jdn.co.il/feed/",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "ch10-haredi",
+      "publisher": "חדשות 10",
+      "rssUrl": "https://ch10.co.il/feed/",
+      "enabled": true,
+      "maxItems": 6
+    },
+    {
+      "id": "srugim",
+      "publisher": "סרוגים",
+      "rssUrl": "https://www.srugim.co.il/feed",
+      "enabled": true,
+      "maxItems": 8
+    },
+    {
+      "id": "kipa",
+      "publisher": "כיפה",
+      "rssUrl": "https://www.kipa.co.il/feed/",
+      "enabled": true,
+      "maxItems": 6
+    },
+    {
+      "id": "davar",
+      "publisher": "דבר",
+      "rssUrl": "https://www.davar1.co.il/feed/",
+      "enabled": true,
+      "maxItems": 6
+    },
+    {
+      "id": "zman",
+      "publisher": "זמן ישראל",
+      "rssUrl": "https://www.zman.co.il/feed/",
+      "enabled": true,
+      "maxItems": 6
+    },
+    {
+      "id": "bhol",
+      "publisher": "בחדרי חרדים",
+      "rssUrl": "https://www.bhol.co.il/rss",
+      "enabled": false,
+      "maxItems": 6,
+      "note": "feed is stale (latest item 2016)"
+    }
+  ]
+}

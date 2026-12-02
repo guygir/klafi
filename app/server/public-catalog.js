@@ -138,6 +138,20 @@ function findSet5Match(candidate, parties = [], members = []) {
   };
 }
 
+function sanitizeSet5PlayerNote(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return "";
+  // Must contain Hebrew and must not contain internal English editorial / triage / art-spec remarks.
+  if (!/[\u0590-\u05FF]/.test(raw)) return "";
+  if (/(Preserve all of this in metadata|Guy called this|Banger|Source pending|editorial note|TODO|dedupe|prune time|Accepted addition|video review|Moved into Set|JPEG|PNG|baked-in text|First sentence is interviewer|Target is LGBT|clean-shaven|bowed downcast|Studio)/i.test(raw)) {
+    return "";
+  }
+  const latinChars = (raw.match(/[A-Za-z]/g) || []).length;
+  const hebrewChars = (raw.match(/[\u0590-\u05FF]/g) || []).length;
+  if (latinChars > hebrewChars) return "";
+  return raw;
+}
+
 const MOMENT_SETS = Object.freeze({
   "set-5": {
     idPrefix: "SET5",
@@ -223,8 +237,9 @@ export function runtimeMomentCard(candidate, extras = {}, setId = "set-5") {
     label: String(candidate.extraSourceLabels?.[i] || "").trim() || url,
   }));
   // Human-readable receipt label (usually the source headline); fall back to the raw URL.
-  const sourceLabel = String(candidate.sourceLabel || "").trim() || sourceUrl || "Source pending";
-  const context = candidate.notes || candidate.art?.note || "";
+  const sourceLabel = String(candidate.sourceLabel || "").trim() || sourceUrl || "מקור בתהליך אימות";
+  // Never fall back to internal art specs (candidate.art?.note) for player-facing copy.
+  const context = sanitizeSet5PlayerNote(candidate.contextHe) || sanitizeSet5PlayerNote(candidate.notes) || "";
   // A printed list name (נעם) can differ from the 14 game parties. card.set stays the game party.
   const setNameHe = String(candidate.partyNameHe || "").trim() || party?.displayNameHe || meta.nameHe;
   const setName = String(candidate.partyNameEn || "").trim() || party?.displayNameEn || meta.nameEn;
@@ -249,7 +264,7 @@ export function runtimeMomentCard(candidate, extras = {}, setId = "set-5") {
     subtitle: listSlot ? `מקום ${listSlot} · ${setLabel}` : (meta.unplacedLine ? unplacedHe : `${meta.nameHe} · ${party?.displayNameHe || ""}`.replace(/ · $/, "")),
     subtitleHe: listSlot ? `מקום ${listSlot}` : (meta.unplacedLine ? unplacedHe : meta.nameHe),
     body: context,
-    whyItMatters: candidate.notes || meta.why,
+    whyItMatters: sanitizeSet5PlayerNote(candidate.notes) || meta.why,
     source: sourceLabel,
     listSlot,
     [meta.indexField]: index,
@@ -268,7 +283,7 @@ export function runtimeMomentCard(candidate, extras = {}, setId = "set-5") {
       ...(extraSources.length ? { extraSources } : {}),
       context,
       quoteStatus: candidate.quoteStatus || "exact",
-      selectionRationale: candidate.notes || meta.rationale,
+      selectionRationale: sanitizeSet5PlayerNote(candidate.notes) || meta.rationale,
       flavorDisclosure: "editorial-symbolism-not-evidence",
       releasePhase: treatment === "critical" ? "contrast" : "constructive",
       editorialRole: treatment,
@@ -340,6 +355,83 @@ export function attachMembershipNotes(cards, members = []) {
     if (note) card.membershipNote = note;
   }
   return cards;
+}
+
+export function runtimeWeeklyReleaseSet(weeklySet) {
+  return {
+    id: weeklySet.id,
+    order: Number(weeklySet.orderIndex) || 10,
+    name: weeklySet.nameEn || weeklySet.nameHe || weeklySet.id,
+    nameHe: weeklySet.nameHe || weeklySet.id,
+    tier: "weekly",
+    runtimeState: weeklySet.status === "published" ? "active" : "held",
+    runtimeAvailableFrom: weeklySet.publishedAt || null,
+    plannedPublishAt: weeklySet.publishedAt || null,
+    packWeight: Number(weeklySet.packWeight) || 30,
+    rarities: weeklySet.rarities || { Common: 50, Uncommon: 32, Rare: 18 },
+    dynamicWeekly: true,
+  };
+}
+
+export function runtimeWeeklySetCard(setCard, weeklySet, extras = {}) {
+  const parties = extras.parties || [];
+  const members = extras.members || [];
+  const party = parties.find((p) => p.id === setCard.partyId) || null;
+  const member = members.find((m) =>
+    normalizePersonName(m.nameHe) === normalizePersonName(setCard.speakerNameHe)
+    || (setCard.speakerNameEn && normalizePersonName(m.nameEn) === normalizePersonName(setCard.speakerNameEn)));
+  const slot = Number(member?.slot);
+  const listSlot = Number.isInteger(slot) && slot > 0 ? slot : null;
+  const artUrl = String(setCard.artUrl || "").trim();
+  const isExternal = /^https?:\/\//i.test(artUrl) || artUrl.startsWith("/generated-art/");
+  return {
+    id: setCard.id,
+    set: party?.id || setCard.partyId || weeklySet.id,
+    setName: party?.displayNameEn || weeklySet.nameEn || weeklySet.nameHe,
+    setNameHe: party?.displayNameHe || weeklySet.nameHe,
+    letters: (party?.finalLetters || party?.requestedLetters || ["שב"])[0],
+    displayCode: setCard.displayCode || setCard.id,
+    pip: party?.pip || "#1B3A6B",
+    title: setCard.speakerNameEn || setCard.speakerNameHe,
+    titleHe: setCard.speakerNameHe,
+    hebrewTitle: setCard.speakerNameHe,
+    type: "Quote",
+    typeHe: "ציטוט",
+    rarity: setCard.rarity || "Common",
+    subtitle: `${weeklySet.nameHe}${party?.displayNameHe ? ` · ${party.displayNameHe}` : ""}`,
+    subtitleHe: weeklySet.nameHe,
+    body: setCard.contextHe || "",
+    whyItMatters: setCard.contextHe || `ציטוט מתוך ${weeklySet.nameHe}.`,
+    source: setCard.sourceUrl || setCard.sourceLabel || "",
+    listSlot,
+    membershipNote: String(member?.membershipNote || "").trim(),
+    artKey: isExternal ? null : (artUrl || null),
+    artUrl: isExternal ? artUrl : null,
+    walkout: {
+      kind: "quote",
+      text: setCard.quoteText,
+      speaker: setCard.speakerNameHe,
+      date: weeklySet.publishedAt ? String(weeklySet.publishedAt).slice(0, 10) : "",
+      sourceId: setCard.id,
+      sourceLabel: setCard.sourceLabel || setCard.sourceUrl || "",
+      sourceUrl: setCard.sourceUrl || "",
+      context: setCard.contextHe || "",
+      quoteStatus: setCard.quoteStatus || "exact",
+      selectionRationale: setCard.contextHe || `נבחר לסט ${weeklySet.nameHe}`,
+      flavorDisclosure: "editorial-symbolism-not-evidence",
+      contentStatus: "approved",
+    },
+    eventOnly: false,
+    packEligible: true,
+    idleEligible: true,
+    releaseSetId: weeklySet.id,
+    releaseOrder: Number(weeklySet.orderIndex) || 10,
+    releaseTier: "weekly",
+    releaseState: weeklySet.status === "published" ? "active" : "held",
+    availableFrom: weeklySet.publishedAt || null,
+    binderGroup: weeklySet.id,
+    subjectSet: null,
+  };
 }
 
 export function expandPublicCatalog(cards, specials = { sets: [], cards: [] }, extras = {}) {

@@ -141,4 +141,18 @@ test("player name reports open a GitHub issue through the same helper as bugs", 
   assert.match(payload.body, /שם מדווח: בדיקה פוגענית בטבלה/);
   assert.match(payload.body, /Submitted by: גיזפין/);
   assert.match(payload.body, /Page: https:\/\/klafi\.vercel\.app\/\?view=growth/);
+
+  const cardReport = await createGithubBugFromBody(env, {
+    text: "לא דומה בכלל",
+    kind: "source",
+    nickname: "שחקן 278e",
+    cardId: "SET5-06",
+    cardTitle: "שמחה רוטמן",
+    displayCode: "רגע-06",
+    pageUrl: "https://klafi.vercel.app/?view=binder",
+  }, {}, { fetchImpl, now: () => 9 });
+  assert.equal(cardReport.ok, true);
+  const cardPayload = JSON.parse(calls[1].init.body);
+  assert.match(cardPayload.title, /^\[KLAFI source\] \(SET5-06\) לא דומה בכלל/);
+  assert.match(cardPayload.body, /Card: שמחה רוטמן · רגע-06 · SET5-06/);
 });
