@@ -72,20 +72,31 @@ function validRarities(value) {
 }
 
 export function normalizePackConfig(value = {}) {
-  const incoming = new Map((Array.isArray(value.sets) ? value.sets : []).map((set) => [set.id, set]));
+  const incomingList = Array.isArray(value.sets) ? value.sets : [];
+  const incoming = new Map(incomingList.map((set) => [set.id, set]));
+  const defaultIds = new Set(DEFAULT_PACK_SETS.map((set) => set.id));
+  const baseSets = DEFAULT_PACK_SETS.map((defaults) => {
+    const patch = incoming.get(defaults.id) || {};
+    return {
+      id: defaults.id,
+      weight: clampInt(patch.weight, 0, 1000, defaults.weight),
+      includeEventCards: patch.includeEventCards === undefined
+        ? defaults.includeEventCards
+        : Boolean(patch.includeEventCards),
+      rarities: normalizeRarities(patch.rarities, defaults.rarities),
+    };
+  });
+  const dynamicSets = incomingList
+    .filter((set) => set && typeof set.id === "string" && set.id && !defaultIds.has(set.id))
+    .map((set) => ({
+      id: set.id,
+      weight: clampInt(set.weight, 0, 1000, 30),
+      includeEventCards: Boolean(set.includeEventCards),
+      rarities: normalizeRarities(set.rarities, DEFAULT_RARITIES),
+    }));
   return {
     pityAfter: clampInt(value.pityAfter, 1, 20, 4),
-    sets: DEFAULT_PACK_SETS.map((defaults) => {
-      const patch = incoming.get(defaults.id) || {};
-      return {
-        id: defaults.id,
-        weight: clampInt(patch.weight, 0, 1000, defaults.weight),
-        includeEventCards: patch.includeEventCards === undefined
-          ? defaults.includeEventCards
-          : Boolean(patch.includeEventCards),
-        rarities: normalizeRarities(patch.rarities, defaults.rarities),
-      };
-    }),
+    sets: [...baseSets, ...dynamicSets],
   };
 }
 
@@ -97,7 +108,7 @@ export function validPackConfig(value) {
     if (!Number.isInteger(n) || n < 1 || n > 20) return false;
   }
   if (value.sets === undefined) return true;
-  if (!Array.isArray(value.sets) || value.sets.length > 20) return false;
+  if (!Array.isArray(value.sets) || value.sets.length > 60) return false;
   return value.sets.every((item) =>
     item
     && typeof item === "object"
@@ -112,10 +123,14 @@ export function validPackConfig(value) {
 export function mergePackConfig(current, patch) {
   const base = normalizePackConfig(current);
   if (!patch || typeof patch !== "object") return base;
-  const incoming = new Map((Array.isArray(patch.sets) ? patch.sets : []).map((set) => [set.id, set]));
+  const incomingList = Array.isArray(patch.sets) ? patch.sets : [];
+  const incoming = new Map(incomingList.map((set) => [set.id, set]));
+  const baseIds = new Set(base.sets.map((set) => set.id));
+  const mergedBase = base.sets.map((set) => ({ ...set, ...(incoming.get(set.id) || {}) }));
+  const added = incomingList.filter((set) => set?.id && !baseIds.has(set.id));
   return normalizePackConfig({
     pityAfter: patch.pityAfter ?? base.pityAfter,
-    sets: base.sets.map((set) => ({ ...set, ...(incoming.get(set.id) || {}) })),
+    sets: [...mergedBase, ...added],
   });
 }
 

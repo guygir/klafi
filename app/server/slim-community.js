@@ -49,9 +49,25 @@ function json(response, status, value) {
   response.end(JSON.stringify(payload));
 }
 
+const SESSION_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function readSessionCookie(request) {
+  const raw = request.headers?.cookie;
+  const header = Array.isArray(raw) ? raw.join("; ") : String(raw || "");
+  if (!header) return null;
+  const match = header.match(/(?:^|;\s*)klafi_session=([^;]+)/);
+  if (!match?.[1]) return null;
+  try {
+    const value = decodeURIComponent(match[1]).trim();
+    return SESSION_TOKEN_RE.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 function bearer(request) {
   const match = request.headers.authorization?.match(/^Bearer\s+(.+)$/i);
-  return match?.[1] ?? null;
+  return match?.[1] ?? readSessionCookie(request);
 }
 
 async function loadShell() {
@@ -225,7 +241,7 @@ async function sessionInventory(db, token) {
   );
 }
 
-export async function listSlimCommunityTrades(db, token, now) {
+export async function listSlimCommunityTrades(db, token, now, { tradeUnlockMinCards = 15 } = {}) {
   await db.query(
     `UPDATE kalpi_trades SET status = 'expired'
      WHERE status = 'open' AND expires_at <= $1`,
@@ -238,6 +254,10 @@ export async function listSlimCommunityTrades(db, token, now) {
     [token],
   );
   const hidden = new Set(Array.isArray(hiddenRow.rows[0]?.ids) ? hiddenRow.rows[0].ids : []);
+  const viewerRow = token
+    ? await db.query("SELECT extras->>'tradeUnlocked' AS unlocked FROM kalpi_sessions WHERE token = $1", [token])
+    : { rows: [] };
+  const viewerUnlocked = viewerRow.rows[0]?.unlocked === "true" || Object.keys(inventory).length >= tradeUnlockMinCards;
   const result = await db.query(
     `SELECT t.*, owner.display_name AS owner_label
      FROM kalpi_trades t
@@ -283,7 +303,11 @@ export async function listSlimCommunityTrades(db, token, now) {
   const at = new Date(now).toISOString();
   return result.rows
     .filter((row) => row.owner_token === token || !hidden.has(row.trade_id))
-    .map((row) => slimTradeView(row, { token, inventory, ownerHasOffered, trades, at }));
+    .map((row) => {
+      const view = slimTradeView(row, { token, inventory, ownerHasOffered, trades, at });
+      // Trading opens at 15 unique cards (or once unlocked): below it the board is view-only.
+      return viewerUnlocked ? view : { ...view, canAccept: false };
+    });
 }
 
 async function collectorBoards(db, config, now, token) {

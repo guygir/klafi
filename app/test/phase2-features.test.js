@@ -1,0 +1,180 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { createKalpiApp } from "../server/app.js";
+import { runtimePaths } from "../server/runtime.js";
+import { runtimeSet5Card } from "../server/public-catalog.js";
+
+async function startApp(t, extra = {}) {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-phase2-"));
+  const handler = await createKalpiApp({
+    ...runtimePaths(),
+    dataDir,
+    debugEnabled: true,
+    databaseUrl: null,
+    ...extra,
+  });
+  const server = http.createServer(handler);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const base = `http://127.0.0.1:${port}`;
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    await rm(dataDir, { recursive: true, force: true });
+  });
+  return { base };
+}
+
+async function api(base, pathname, { method = "GET", token, body, headers = {} } = {}) {
+  const response = await fetch(`${base}${pathname}`, {
+    method,
+    headers: {
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(body !== undefined ? { "content-type": "application/json" } : {}),
+      ...headers,
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const json = await response.json().catch(() => null);
+  return { status: response.status, body: json };
+}
+
+test("Set 5 runtime catalog strips internal English editorial notes from player copy", () => {
+  const card = runtimeSet5Card({
+    n: 21,
+    nameHe: "מירי רגב",
+    nameEn: "Miri Regev",
+    displayText: "שקט!",
+    rarity: "Uncommon",
+    notes: "Guy called this a Banger. Preserve all of this in metadata.",
+    sources: [],
+    art: { status: "approved", artKey: "set5-21", note: "864x1152 JPEG clean-shaven baked-in text" },
+  });
+  assert.equal(card.body, "");
+  assert.doesNotMatch(card.whyItMatters, /Banger|Preserve/i);
+  assert.doesNotMatch(card.walkout.selectionRationale, /Banger|Preserve/i);
+  assert.doesNotMatch(card.walkout.context, /JPEG|baked-in/i);
+  assert.doesNotMatch(card.source, /Source pending/i);
+});
+
+test("malformed klafi_session cookie never crashes routes and failed achievement claim never locks out later claim", async (t) => {
+  const { base } = await startApp(t);
+  // Malformed percent-encoded session cookie must gracefully ignore instead of throwing URIError 500
+  const badCookie = await api(base, "/api/catalog", { headers: { cookie: "klafi_session=%ZZ" } });
+  assert.equal(badCookie.status, 200);
+
+  const token = (await api(base, "/api/session", { method: "POST" })).body.token;
+  // Premature claim with deterministic key returns 409 and MUST NOT be cached in idempotency
+  const premature = await api(base, "/api/rewards/achievement", {
+    method: "POST",
+    token,
+    headers: { "x-idempotency-key": "ach-reward-faction-pick" },
+    body: { achievementId: "faction-pick" },
+  });
+  assert.equal(premature.status, 409);
+  assert.equal(premature.body.error, "ACHIEVEMENT_NOT_EARNED");
+
+  // Now earn the badge and retry with the EXACT SAME deterministic key -> must succeed (201)
+  const factionId = badCookie.body.cards.find(({ set }) => set && set !== "SYS" && set !== "set-5").set;
+  await api(base, "/api/faction", { method: "POST", token, body: { factionId } });
+  const retry = await api(base, "/api/rewards/achievement", {
+    method: "POST",
+    token,
+    headers: { "x-idempotency-key": "ach-reward-faction-pick" },
+    body: { achievementId: "faction-pick" },
+  });
+  assert.equal(retry.status, 201);
+  assert.equal(retry.body.cards.length, 1);
+  assert.ok(retry.body.state.inventory[retry.body.cards[0].cardId] >= 1, "reward card credited immediately to inventory");
+});
+
+test("earned achievement rewards grant exact tier-matched star pulls (1★ simple, 2★ medium, 3★ hard) once only", async (t) => {
+  const { base } = await startApp(t);
+  const boot = await api(base, "/api/session", { method: "POST" });
+  const token = boot.body.token;
+  const catalog = await api(base, "/api/catalog", { token });
+  const byId = new Map(catalog.body.cards.map((c) => [c.id, c]));
+  const factionId = catalog.body.cards.find(({ set }) => set && set !== "SYS" && set !== "set-5").set;
+
+  // Picking a faction earns the simple "faction-pick" badge (1-star Common reward).
+  const picked = await api(base, "/api/faction", {
+    method: "POST",
+    token,
+    body: { factionId },
+  });
+  assert.equal(picked.status, 200);
+  const badge = picked.body.achievements.find(({ id }) => id === "faction-pick");
+  assert.equal(badge?.earned, true);
+  assert.equal(badge?.rewardClaimed, false);
+  assert.equal(badge?.reward?.stars, 1);
+
+  const claim = await api(base, "/api/rewards/achievement", {
+    method: "POST",
+    token,
+    body: { achievementId: "faction-pick" },
+  });
+  assert.equal(claim.status, 201);
+  assert.equal(claim.body.cards.length, 1);
+  const grantedCard = byId.get(claim.body.cards[0].cardId);
+  assert.ok(String(grantedCard?.rarity || "").startsWith("Common"), `simple badge grants 1-star Common, got ${grantedCard?.rarity}`);
+  assert.equal(
+    claim.body.state.achievements.find(({ id }) => id === "faction-pick")?.rewardClaimed,
+    true,
+  );
+
+  // Trigger once only: second claim with a new idempotency key is rejected.
+  const second = await api(base, "/api/rewards/achievement", {
+    method: "POST",
+    token,
+    headers: { "x-idempotency-key": "second-attempt" },
+    body: { achievementId: "faction-pick" },
+  });
+  assert.equal(second.status, 409);
+  assert.equal(second.body.error, "ALREADY_CLAIMED");
+});
+
+test("trades unlock permanently at 15 distinct cards and allow one open offer at a time", async (t) => {
+  const { base } = await startApp(t);
+  const owner = (await api(base, "/api/session", { method: "POST" })).body.token;
+  const accepter = (await api(base, "/api/session", { method: "POST" })).body.token;
+  const catalog = (await api(base, "/api/catalog", { token: owner })).body.cards.filter((c) => !c.eventOnly);
+
+  // With fewer than 15 distinct cards, trading is locked.
+  await api(base, "/api/debug/unlock-card", { method: "POST", token: owner, body: { cardId: catalog[0].id } });
+  const lockedState = await api(base, "/api/state", { token: owner });
+  assert.equal(lockedState.body.tradeUnlocked, false);
+  assert.equal(lockedState.body.tradeUnlockTarget, 15);
+  const blocked = await api(base, "/api/trades", {
+    method: "POST",
+    token: owner,
+    body: { offeredCardId: catalog[0].id, wantedCardId: catalog[1].id },
+  });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.body.error, "TRADE_LOCKED_MIN_CARDS");
+
+  // Reach 15 distinct cards for both players -> trades unlock permanently.
+  for (let i = 0; i < 15; i += 1) {
+    await api(base, "/api/debug/unlock-card", { method: "POST", token: owner, body: { cardId: catalog[i].id } });
+    await api(base, "/api/debug/unlock-card", { method: "POST", token: accepter, body: { cardId: catalog[i + 5].id } });
+  }
+  const unlockedState = await api(base, "/api/state", { token: owner });
+  assert.equal(unlockedState.body.tradeUnlocked, true);
+
+  // One open offer at a time: a second offer while the first is open is blocked.
+  const first = await api(base, "/api/trades", {
+    method: "POST",
+    token: owner,
+    body: { offeredCardId: catalog[0].id, wantedCardId: catalog[18].id },
+  });
+  assert.equal(first.status, 201);
+  const second = await api(base, "/api/trades", {
+    method: "POST",
+    token: owner,
+    body: { offeredCardId: catalog[1].id, wantedCardId: catalog[19].id },
+  });
+  assert.equal(second.status, 409);
+  assert.equal(second.body.error, "ACTIVE_TRADE_EXISTS");
+});

@@ -66,6 +66,7 @@ export const EMPTY_STATE = {
   numberedIssued: {},
   cardHolderSnapshot: { holders: {}, numberedHolders: {}, computedAt: null },
   leagues: {},
+  pipeline: { candidates: [], weeklySets: [], scrapeRuns: [] },
 };
 
 export function normalizeState(value = {}) {
@@ -81,6 +82,11 @@ export function normalizeState(value = {}) {
   state.idempotency ??= {};
   state.numberedIssued ??= {};
   state.leagues ??= {};
+  state.pipeline = {
+    candidates: Array.isArray(state.pipeline?.candidates) ? state.pipeline.candidates : [],
+    weeklySets: Array.isArray(state.pipeline?.weeklySets) ? state.pipeline.weeklySets : [],
+    scrapeRuns: Array.isArray(state.pipeline?.scrapeRuns) ? state.pipeline.scrapeRuns : [],
+  };
   state.cardHolderSnapshot = {
     holders: state.cardHolderSnapshot?.holders || {},
     numberedHolders: state.cardHolderSnapshot?.numberedHolders || {},
@@ -124,6 +130,9 @@ export function normalizeState(value = {}) {
     session.referralRewardedAt ??= null;
     session.instances ??= [];
     session.packs ??= [];
+    session.claimedAchievementRewards ??= [];
+    session.tradeBonusWeek ??= null;
+    session.tradeUnlocked = Boolean(session.tradeUnlocked);
   }
   return state;
 }
@@ -315,6 +324,9 @@ export class JsonStore {
         streakCalendarAckDay: null,
         streakPrizeSkipped: false,
         achievementsEarned: {},
+        claimedAchievementRewards: [],
+        tradeBonusWeek: null,
+        tradeUnlocked: false,
         publicBinderSlug: ensurePublicBinderSlug({}),
         referralCode: this.freshReferralCode(),
         invitedBy: invitedBy && invitedBy !== token ? invitedBy : null,
@@ -384,17 +396,20 @@ export class JsonStore {
         return { status: existing.status, body: existing.body, replayed: true };
       }
       const result = await operation();
-      this.state.idempotency[storageKey] = {
-        route,
-        status: result.status,
-        body: result.body,
-        createdAt: new Date().toISOString(),
-      };
-      const keys = Object.keys(this.state.idempotency);
-      for (const expired of keys.slice(0, Math.max(0, keys.length - 5000))) {
-        delete this.state.idempotency[expired];
+      // Only persist idempotent responses for 2xx successes so transient/precondition 4xx errors never lock out retries.
+      if (result.status >= 200 && result.status < 300) {
+        this.state.idempotency[storageKey] = {
+          route,
+          status: result.status,
+          body: result.body,
+          createdAt: new Date().toISOString(),
+        };
+        const keys = Object.keys(this.state.idempotency);
+        for (const expired of keys.slice(0, Math.max(0, keys.length - 5000))) {
+          delete this.state.idempotency[expired];
+        }
+        await this.persist();
       }
-      await this.persist();
       return { ...result, replayed: false };
     });
   }
@@ -717,8 +732,11 @@ export class JsonStore {
     return reservedOfferCopies(this.state.trades, sessionToken, cardId, at);
   }
 
-  async listTrades(token) {
+  async listTrades(token, { tradeUnlockMinCards = 0 } = {}) {
     const current = this.getSession(token);
+    const currentUnlocked = tradeUnlockMinCards <= 0
+      || Boolean(current?.tradeUnlocked)
+      || Object.keys(current?.inventory || {}).length >= tradeUnlockMinCards;
     const hidden = new Set(current?.hiddenTradeIds || []);
     return this.state.trades
       .filter((trade) => trade.status === "open" || trade.ownerToken === token || trade.acceptedBy === token)
@@ -736,6 +754,8 @@ export class JsonStore {
         return {
           ...view,
           ownerLabel: owner?.displayName || "שחקן קְלָפִי",
+          // Trading opens at the unlock threshold: below it the board is view-only.
+          ...(currentUnlocked ? {} : { canAccept: false }),
         };
       });
   }
@@ -937,6 +957,181 @@ export class JsonStore {
 
   async getLeague(code) {
     return this.state.leagues?.[normalizeLeagueCode(code)] || null;
+  }
+
+  // --- Content Pipeline (Quote Candidates, Weekly Sets, Scrape Runs) ---
+  async listQuoteCandidates({ status = null, limit = 200 } = {}) {
+    let rows = [...(this.state.pipeline?.candidates || [])];
+    if (status && status !== "all") rows = rows.filter((c) => c.status === status);
+    rows.sort((a, b) => (Number(b.coverageScore) || 0) - (Number(a.coverageScore) || 0)
+      || Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+    return rows.slice(0, limit);
+  }
+
+  async upsertQuoteCandidates(items = []) {
+    return this.exclusive(async () => {
+      this.state.pipeline ??= { candidates: [], weeklySets: [], scrapeRuns: [] };
+      // Unique per (article, quote text) — one article can carry several quotes.
+      const keyOf = (c) => `${c.sourceUrl}\n${c.displayText || c.originalText || ""}`;
+      const existingKeys = new Set(this.state.pipeline.candidates.map(keyOf));
+      let inserted = 0;
+      let skipped = 0;
+      for (const item of items) {
+        if (!item?.sourceUrl || existingKeys.has(keyOf(item))) {
+          skipped += 1;
+          continue;
+        }
+        const record = {
+          id: item.id || `cand-${randomUUID().slice(0, 10)}`,
+          sourceUrl: item.sourceUrl,
+          publisher: item.publisher || "",
+          publishedAt: item.publishedAt || null,
+          speakerNameHe: item.speakerNameHe || "",
+          speakerNameEn: item.speakerNameEn || "",
+          partyId: item.partyId || "",
+          originalText: item.originalText || item.displayText || "",
+          displayText: item.displayText || item.originalText || "",
+          quoteStatus: item.quoteStatus || "exact",
+          contextHe: item.contextHe || "",
+          rationaleHe: item.rationaleHe || "",
+          suggestedRarity: item.suggestedRarity || "Common",
+          suggestedScene: item.suggestedScene || "",
+          cardKind: item.cardKind === "moment" ? "moment" : "quote",
+          coverageScore: Number(item.coverageScore) || 0,
+          status: item.status || "pending",
+          reviewerNotes: item.reviewerNotes || "",
+          createdAt: item.createdAt || new Date().toISOString(),
+          reviewedAt: item.reviewedAt || null,
+        };
+        this.state.pipeline.candidates.unshift(record);
+        existingKeys.add(keyOf(record));
+        inserted += 1;
+      }
+      this.state.pipeline.candidates = this.state.pipeline.candidates.slice(0, 2000);
+      await this.persist();
+      return { inserted, skipped };
+    });
+  }
+
+  async updateQuoteCandidate(id, patch = {}) {
+    return this.exclusive(async () => {
+      const candidate = (this.state.pipeline?.candidates || []).find((c) => c.id === id);
+      if (!candidate) return null;
+      const allowed = [
+        "speakerNameHe", "speakerNameEn", "partyId", "displayText", "originalText",
+        "quoteStatus", "contextHe", "rationaleHe", "suggestedRarity", "suggestedScene",
+        "status", "reviewerNotes", "sourceUrl", "publisher",
+      ];
+      for (const key of allowed) {
+        if (patch[key] !== undefined) candidate[key] = patch[key];
+      }
+      if (patch.status && ["approved", "rejected", "hold", "scheduled", "published"].includes(patch.status)) {
+        candidate.reviewedAt = new Date().toISOString();
+      }
+      await this.persist();
+      return structuredClone(candidate);
+    });
+  }
+
+  async listWeeklySets({ status = null } = {}) {
+    let sets = [...(this.state.pipeline?.weeklySets || [])];
+    if (status && status !== "all") sets = sets.filter((s) => s.status === status);
+    sets.sort((a, b) => (Number(b.orderIndex) || 0) - (Number(a.orderIndex) || 0)
+      || Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+    return sets.map((s) => structuredClone(s));
+  }
+
+  async getWeeklySet(setId) {
+    const found = (this.state.pipeline?.weeklySets || []).find((s) => s.id === setId);
+    return found ? structuredClone(found) : null;
+  }
+
+  async saveWeeklySet(setRecord) {
+    return this.exclusive(async () => {
+      this.state.pipeline ??= { candidates: [], weeklySets: [], scrapeRuns: [] };
+      const idx = this.state.pipeline.weeklySets.findIndex((s) => s.id === setRecord.id);
+      const normalized = {
+        id: setRecord.id,
+        nameHe: setRecord.nameHe || setRecord.id,
+        nameEn: setRecord.nameEn || "",
+        orderIndex: Number(setRecord.orderIndex) || (10 + this.state.pipeline.weeklySets.length),
+        status: setRecord.status || "draft",
+        stylePreset: setRecord.stylePreset || {},
+        packWeight: Number(setRecord.packWeight) || 30,
+        rarities: setRecord.rarities || { Common: 50, Uncommon: 32, Rare: 18 },
+        createdAt: setRecord.createdAt || new Date().toISOString(),
+        publishedAt: setRecord.publishedAt || null,
+        cards: Array.isArray(setRecord.cards) ? structuredClone(setRecord.cards) : [],
+      };
+      if (idx >= 0) this.state.pipeline.weeklySets[idx] = normalized;
+      else this.state.pipeline.weeklySets.unshift(normalized);
+      // Mark scheduled candidates
+      const scheduledIds = new Set(normalized.cards.map((c) => c.candidateId).filter(Boolean));
+      for (const cand of this.state.pipeline.candidates) {
+        if (scheduledIds.has(cand.id) && cand.status === "approved") {
+          cand.status = "scheduled";
+        }
+      }
+      await this.persist();
+      return structuredClone(normalized);
+    });
+  }
+
+  async updateWeeklySetCard(setId, cardId, patch = {}) {
+    return this.exclusive(async () => {
+      const set = (this.state.pipeline?.weeklySets || []).find((s) => s.id === setId);
+      const card = set?.cards?.find((c) => c.id === cardId);
+      if (!card) return null;
+      const allowed = [
+        "speakerNameHe", "speakerNameEn", "partyId", "rarity", "quoteText", "quoteStatus",
+        "sourceUrl", "sourceLabel", "contextHe", "artPrompt", "artUrl", "artMeta", "artStatus",
+      ];
+      for (const key of allowed) {
+        if (patch[key] !== undefined) card[key] = patch[key];
+      }
+      card.updatedAt = new Date().toISOString();
+      await this.persist();
+      return structuredClone(card);
+    });
+  }
+
+  async publishWeeklySet(setId, publishedAt = new Date().toISOString()) {
+    return this.exclusive(async () => {
+      const set = (this.state.pipeline?.weeklySets || []).find((s) => s.id === setId);
+      if (!set) return null;
+      set.status = "published";
+      set.publishedAt = publishedAt;
+      const candIds = new Set((set.cards || []).map((c) => c.candidateId).filter(Boolean));
+      for (const cand of this.state.pipeline.candidates || []) {
+        if (candIds.has(cand.id)) cand.status = "published";
+      }
+      await this.persist();
+      return structuredClone(set);
+    });
+  }
+
+  async recordScrapeRun(run) {
+    return this.exclusive(async () => {
+      this.state.pipeline ??= { candidates: [], weeklySets: [], scrapeRuns: [] };
+      const record = {
+        id: run.id || `scrape-${randomUUID().slice(0, 8)}`,
+        startedAt: run.startedAt || new Date().toISOString(),
+        finishedAt: run.finishedAt || new Date().toISOString(),
+        sourcesFetched: Number(run.sourcesFetched) || 0,
+        articlesScanned: Number(run.articlesScanned) || 0,
+        candidatesInserted: Number(run.candidatesInserted) || 0,
+        duplicatesSkipped: Number(run.duplicatesSkipped) || 0,
+        errors: Array.isArray(run.errors) ? run.errors : [],
+      };
+      this.state.pipeline.scrapeRuns.unshift(record);
+      this.state.pipeline.scrapeRuns = this.state.pipeline.scrapeRuns.slice(0, 50);
+      await this.persist();
+      return record;
+    });
+  }
+
+  async listScrapeRuns(limit = 20) {
+    return (this.state.pipeline?.scrapeRuns || []).slice(0, limit);
   }
 
   exclusive(operation) {

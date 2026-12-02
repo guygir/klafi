@@ -4,9 +4,11 @@ import { createRuntimeHandler } from "../app/server/runtime.js";
 let handlerPromise;
 
 export const config = {
-  maxDuration: 10,
+  // Studio art generation (reference-photo search + image model) runs 15–40s.
+  maxDuration: 60,
   includeFiles: [
     "app/data/cards.json",
+    "app/data/candidate-roster-26.json",
     "app/data/advocacy.json",
     "app/data/studio-content.json",
     "app/data/specials-content.json",

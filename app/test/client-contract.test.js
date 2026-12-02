@@ -1364,8 +1364,13 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(css, /\.filter-sets button \{[^}]*scroll-snap-align:\s*start/);
   assert.match(css, /#binder-view \.filter-sets \{[^}]*flex:\s*1 1 100%/);
   assert.match(javascript, /function studioViewAllowed/);
-  assert.match(javascript, /view === "studio" && !studioViewAllowed\(\)/);
-  assert.match(javascript, /if \(name === "studio" && !studioViewAllowed\(\)\) name = "home"/);
+  assert.match(javascript, /\(view === "studio" \|\| view === "studio2"\) && !studioViewAllowed\(\)/);
+  assert.match(javascript, /if \(\(name === "studio" \|\| name === "studio2"\) && !studioViewAllowed\(\)\) name = "home"/);
+  // Studio2 is its own admin-only view (Phase 3 pipeline), separate from Studio.
+  assert.match(html, /id="studio2-view" class="view" data-studio-only hidden/);
+  assert.match(html, /data-nav="studio2" data-studio-only hidden>Studio2/);
+  assert.match(html, /Step 1 · Fetch quotes/);
+  assert.match(html, /Step 2 · Generate art/);
   assert.match(javascript, /persistPlayerView\("home"\)/);
   assert.match(tipsJs, /export function navReserve/);
   assert.match(tipsJs, /export function placeCard/);

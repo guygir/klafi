@@ -40,6 +40,7 @@ export function runtimePaths() {
     samplesPath: path.join(appRoot, "data/editorial-samples.json"),
     demoPackPath: path.join(appRoot, "data/demo-pack.json"),
     studioContentPath: path.join(appRoot, "data/studio-content.json"),
+    candidateRosterPath: path.join(appRoot, "data/candidate-roster-26.json"),
     specialsPath: path.join(appRoot, "data/specials-content.json"),
     presentationContentPath: path.join(appRoot, "data/presentation-content.json"),
     eventsPath: path.join(appRoot, "data/events.json"),

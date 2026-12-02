@@ -152,7 +152,12 @@ export function collectionStarCount(session, cards) {
 
 /** Best pack-open run. Still stored. Streak badges read bestVisitStreak. */
 export function bestLoginStreak(session) {
-  return Math.max(Number(session?.bestLoginStreak) || 0, Number(session?.loginStreak) || 0);
+  return Math.max(
+    Number(session?.bestLoginStreak) || 0,
+    Number(session?.loginStreak) || 0,
+    Number(session?.bestVisitStreak) || 0,
+    Number(session?.visitStreak) || 0,
+  );
 }
 
 /** The best visit run the player ever reached (visitStreak resets; this never drops). */
@@ -304,13 +309,24 @@ export function revokeUndeservedAchievements(session, cards, catalog = []) {
   return revoked;
 }
 
+export const ACHIEVEMENT_REWARD_BY_TIER = {
+  simple: { kind: "card", rarity: "Common", stars: 1, labelHe: "פרס ★" },
+  medium: { kind: "card", rarity: "Uncommon", stars: 2, labelHe: "פרס ★★" },
+  hard: { kind: "card", rarity: "Rare", stars: 3, labelHe: "פרס ★★★" },
+};
+
+export function achievementRewardForTier(tier) {
+  return ACHIEVEMENT_REWARD_BY_TIER[normalizeTier(tier)] || ACHIEVEMENT_REWARD_BY_TIER.simple;
+}
+
 /** An earned stamp wins over the live measure: once earned, a badge stays earned. */
-export function achievementProgress(definition, measures, earnedAt = null) {
+export function achievementProgress(definition, measures, earnedAt = null, claimed = false) {
   const target = ruleTarget(definition, measures);
   const raw = ruleValue(definition, measures);
   const earned = Boolean(earnedAt) || raw >= target;
   const hidden = Boolean(definition.hidden);
   const secret = hidden && !earned;
+  const tier = normalizeTier(definition.tier);
   return {
     id: definition.id,
     ...(definition.setId ? { setId: definition.setId } : {}),
@@ -318,9 +334,11 @@ export function achievementProgress(definition, measures, earnedAt = null) {
     ...(definition.season ? { season: definition.season, seasonNameHe: seasonById(definition.season).nameHe } : {}),
     name: secret ? "?" : (definition.nameHe || definition.name),
     description: secret ? "שחקו עוד כדי לגלות..." : (definition.descriptionHe || definition.description),
-    tier: normalizeTier(definition.tier),
+    tier,
     earned,
     earnedAt: earnedAt || null,
+    reward: achievementRewardForTier(tier),
+    rewardClaimed: Boolean(claimed),
     progress: earned ? target : Math.min(raw, target),
     target,
     // The numbered badge shows how many opened numbered copies the player holds (at least 1 once earned).
@@ -346,8 +364,9 @@ export function achievementState(session, cards, catalog = []) {
   const undeserved = new Set(undeservedAchievementStamps(session, cards, catalog));
   const stamps = { ...(session.achievementsEarned || {}) };
   for (const id of undeserved) delete stamps[id];
+  const claimed = new Set(session.claimedAchievementRewards || []);
   const definitions = catalog.length ? catalog : FALLBACK;
-  const list = definitions.map((definition) => achievementProgress(definition, measures(definition), stamps[definition.id]));
+  const list = definitions.map((definition) => achievementProgress(definition, measures(definition), stamps[definition.id], claimed.has(definition.id)));
   return { achievements: list, achievementPages: achievementPages(list) };
 }
 
