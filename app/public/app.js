@@ -4006,6 +4006,12 @@ async function handlePackAction() {
       showView("binder");
       renderProgression({ announce: true });
       showToast("קלף האירוע נוסף לאוסף.");
+    } else if (model.currentPack.mode === "achievement") {
+      renderAchievements();
+      renderBinder();
+      renderGrowth();
+      showView("achievements");
+      renderProgression({ announce: true });
     } else if (model.currentPack.mode === "studio-debug") {
       // Debug pull: nothing was granted, so there is nothing to mark seen or refresh.
       showView("studio");
@@ -4055,7 +4061,10 @@ function finishWalkoutCard() {
   playRevealSound(WALKOUT_STAGES[model.walkoutStage]);
   model.packPhase = "complete-card";
   const isLast = model.currentCardIndex === model.currentPack.cards.length - 1;
-  const doneLabel = model.currentPack.mode === "studio-debug" ? "חזרה לסטודיו" : "לאוסף";
+  const doneLabel = {
+    "studio-debug": "חזרה לסטודיו",
+    achievement: "חזרה להישגים",
+  }[model.currentPack.mode] || "לאוסף";
   setPackAction(isLast ? doneLabel : "הקלף הבא", false, "");
   maybeShowNumberedTip();
   if (!model.showcase) klafiTips.sync();
@@ -9608,22 +9617,26 @@ async function claimAchievementReward(achievementId) {
       },
       body: JSON.stringify({ achievementId }),
     });
-    if (result?.state) {
-      setServerState(result.state, { merge: true });
-      applyHomePayload({ state: model.serverState });
-    }
+    if (result?.state) setServerState(result.state, { merge: true });
     hideWait();
-    const pulled = result?.cards?.[0];
+    const cards = (result?.cards || []).filter(({ cardId }) => cardId);
+    if (!model.catalog.length && cards.length) await loadStaticCatalog();
+    const reveal = cards.length > 0 && cards.every(({ cardId }) => model.byId.has(cardId));
+    // Reveal before repainting: a repaint outside the pack view opens the level-up dialog over the card.
+    if (reveal) {
+      await playGrantedPackReveal({
+        cards,
+        packId: `achievement-${achievementId}-${cards[0].instanceId}`,
+        mode: "achievement",
+        rip: false,
+      });
+    }
+    if (result?.state) applyHomePayload({ state: model.serverState });
     renderAchievements();
     renderBinder();
     renderHome();
     renderGrowth();
-    if (pulled?.cardId) {
-      const card = model.byId.get(pulled.cardId);
-      showToast(card ? `הפרס נאסף: ${cardTitle(card)}!` : "פרס ההישג נאסף בהצלחה!", 3500);
-      if (card) openCardDialog(card.id);
-      else renderProgression({ announce: true });
-    } else {
+    if (!reveal) {
       showToast("פרס ההישג נאסף בהצלחה!");
       renderProgression({ announce: true });
     }
