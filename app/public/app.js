@@ -3391,7 +3391,7 @@ function renderTodayDocket() {
   elements.todayLeaderHook.textContent = !collectorCrowd
     ? "הטבלה מחכה לעוד שחקנים"
     : yourRank && seasonRank
-    ? `כל הזמנים: אתם מקום ${yourRank}. העונה (${seasonNameHe(currentSeason)}): אתם מקום ${seasonRank}.`
+    ? `כל הזמנים: אתם מקום ${yourRank}.\nהעונה (${seasonNameHe(currentSeason)}): אתם מקום ${seasonRank}.`
     : yourRank
     ? `אתם במקום ${yourRank}`
     : leader?.current
