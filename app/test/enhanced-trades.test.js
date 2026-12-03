@@ -401,6 +401,59 @@ test("recycle cannot spend a copy reserved by an open offer (3 copies)", async (
   assert.equal(afterRecycle.partner.inventory[cards[0].id], 1);
 });
 
+test("a single copy cannot back two open offers or be given away while offered", async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), "klafi-enhanced-single-copy-"));
+  const clock = { value: Date.parse("2026-10-10T12:00:00.000Z") };
+  const running = await start(dataDir, clock);
+  t.after(async () => {
+    await running.close();
+    await rm(dataDir, { recursive: true, force: true });
+  });
+  const cards = (await api(running.base, "/api/catalog")).body.cards
+    .filter(({ eventOnly, rarity }) => !eventOnly && String(rarity || "").startsWith("Common"))
+    .slice(0, 3);
+  const owner = (await api(running.base, "/api/session", { method: "POST" })).body.token;
+  const partner = (await api(running.base, "/api/session", { method: "POST" })).body.token;
+  await unlockMany(running.base, owner, [cards[0].id]);
+  await unlockMany(running.base, partner, [cards[1].id, cards[2].id]);
+
+  const first = await api(running.base, "/api/trades", {
+    token: owner,
+    method: "POST",
+    body: { offeredCardId: cards[0].id, wantedCardId: cards[1].id },
+  });
+  assert.equal(first.status, 201);
+  const second = await api(running.base, "/api/trades", {
+    token: owner,
+    method: "POST",
+    body: { offeredCardId: cards[0].id, wantedCardId: cards[2].id },
+  });
+  assert.equal(second.status, 400);
+  assert.equal(second.body.error, "NOT_OWNED");
+
+  const partnerWantsIt = await api(running.base, "/api/trades", {
+    token: partner,
+    method: "POST",
+    body: { offeredCardId: cards[2].id, wantedCardId: cards[0].id },
+  });
+  assert.equal(partnerWantsIt.status, 201);
+  const giveAway = await api(running.base, `/api/trades/${partnerWantsIt.body.trade.tradeId}/accept`, {
+    token: owner,
+    method: "POST",
+  });
+  assert.notEqual(giveAway.status, 200);
+  assert.equal(giveAway.body.error, "ACCEPT_ACCEPTER_MISSING");
+
+  const accepted = await api(running.base, `/api/trades/${first.body.trade.tradeId}/accept`, {
+    token: partner,
+    method: "POST",
+  });
+  assert.equal(accepted.status, 200);
+  const ownerState = (await api(running.base, "/api/state", { token: owner })).body;
+  assert.equal(ownerState.inventory[cards[0].id] || 0, 0);
+  assert.equal(ownerState.inventory[cards[1].id], 1);
+});
+
 test("postgres SQL store: migration 012 columns round-trip on createTrade", async (t) => {
   const { db, store } = await postgresStoreWithMigrations();
   t.after(async () => db.close());

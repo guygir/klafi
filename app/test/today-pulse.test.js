@@ -63,17 +63,22 @@ test("empty pulse keeps today's Jerusalem day", () => {
   assert.equal(pulse.users, 0);
 });
 
-test("daily series returns Jerusalem days oldest to newest with idle users", () => {
+test("daily series counts opens on the day they happened, oldest to newest", () => {
   const now = Date.parse(IN_DAY);
   const range = jerusalemDayRange(3, now);
   assert.equal(range.length, 3);
   assert.equal(range[2], jerusalemDayKey(now));
+  const opened = (seenAt, extra = {}) => ({ acquiredBy: "idle", pulledAt: OTHER_DAY, seenAt, ...extra });
   const series = countDailyPulseSeries(sessionsFromGrants({
-    a: [IN_DAY],
-    b: [OTHER_DAY, IN_DAY],
-    c: [OTHER_DAY],
+    // Idle slot stamped yesterday, opened today: active today only.
+    a: [opened(IN_DAY), opened(IN_DAY)],
+    b: [opened(OTHER_DAY), opened(IN_DAY, { acquiredBy: "quiz" })],
+    c: [opened(OTHER_DAY)],
+    // Granted but never opened: not active.
+    d: [{ acquiredBy: "idle", pulledAt: IN_DAY }],
+    e: [opened(IN_DAY, { acquiredBy: "studio-debug" }), opened(IN_DAY, { acquiredBy: "simulated-trade" })],
   }), 2, now);
   assert.equal(series.length, 2);
   assert.deepEqual(series[0], { day: range[1], packs: 2, users: 2 });
-  assert.deepEqual(series[1], { day: range[2], packs: 2, users: 2 });
+  assert.deepEqual(series[1], { day: range[2], packs: 3, users: 2 });
 });

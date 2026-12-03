@@ -4262,17 +4262,16 @@ function renderWalkoutStage() {
     return;
   }
   const stage = WALKOUT_STAGES[model.walkoutStage];
-  elements.packStep.textContent = model.currentPack.mode === "studio-debug"
+  const stepLabel = model.currentPack.mode === "studio-debug"
     ? STUDIO_DEBUG_LABEL
     : `קלף ${model.currentCardIndex + 1}`;
+  const stageNote = stage !== "portrait"
+    ? "הקישו פעמיים לדילוג"
+    : instance.finish === "Promotion" ? "קלף אירוע" : "";
+  // The walkout card fills the space under the header: a heading that comes and goes resizes it.
+  elements.packStep.textContent = stageNote ? `${stepLabel} · ${stageNote}` : stepLabel;
   paintPackCounter(model.currentCardIndex + 1, model.currentPack.cards.length);
-  elements.packHeading.textContent = {
-    blank: "הקישו פעמיים לדילוג",
-    quote: "הקישו פעמיים לדילוג",
-    party: "הקישו פעמיים לדילוג",
-    identity: "הקישו פעמיים לדילוג",
-    portrait: instance.finish === "Promotion" ? "קלף אירוע" : "",
-  }[stage];
+  elements.packHeading.textContent = "";
 
   let walkoutCard = elements.ripStage.querySelector(".walkout .kalpi-card");
   if (!walkoutCard || elements.ripStage.dataset.cardId !== card.id || elements.ripStage.dataset.cardIndex !== String(model.currentCardIndex)) {
@@ -9106,7 +9105,7 @@ async function hydrateStudioDailyUsers() {
     const peak = series.reduce((best, point) => Math.max(best, Number(point.users) || 0), 0);
     if (elements.studioDailyUsersSummary) {
       elements.studioDailyUsersSummary.textContent = latest
-        ? `Today (${latest.day}): ${latest.users} users · ${latest.packs} packs · 14-day peak ${peak}`
+        ? `Today (${latest.day}): ${latest.users} users · ${latest.packs} cards opened · 14-day peak ${peak}`
         : "No daily series yet.";
     }
     renderStudioDailyUsersChart(series);
