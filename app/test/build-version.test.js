@@ -13,6 +13,14 @@ test("version: then the highest (#NNN) in git log, then client fallback", () => 
   assert.deepEqual(deriveVersion({ env: { VERCEL_GIT_PULL_REQUEST_ID: "" }, gitLog: "no refs" }), { version: null, source: "fallback" });
   assert.equal(highestPrRef("Revert \"x (#150)\" (#151)"), 151);
 });
+test("version: merge commits count too, so production does not fall back to an old squash PR", () => {
+  assert.deepEqual(
+    deriveVersion({ env: { VERCEL_GIT_COMMIT_MESSAGE: "Merge pull request #195 from guygir/fix/studio-dau" }, gitLog: "x (#188)" }),
+    { version: "v2.3", source: "commit-message" },
+  );
+  assert.equal(highestPrRef("Merge pull request #196 from guygir/x\nOld squash (#188)"), 196);
+  assert.equal(highestPrRef("Fixes the Merge pull request #9 wording"), null);
+});
 test("version: Season 2 starts at v2.0 on its launch PR", () => {
   assert.equal(versionLabel(SEASON_2_FIRST_PR - 1), `v1.${SEASON_2_FIRST_PR - 1}`);
   assert.equal(versionLabel(SEASON_2_FIRST_PR), "v2.0");

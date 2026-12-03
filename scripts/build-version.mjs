@@ -1,13 +1,14 @@
 /**
  * Automatic player-facing version label, derived at build time. No manual bump.
  * Season 1 was v1.<PR number>; from the Season 2 launch PR on it is v2.<PRs since that launch> (v2.0 at launch).
- * Order: "(#NNN)" in VERCEL_GIT_COMMIT_MESSAGE (squash merges on main), the preview's
+ * Order: the PR number in VERCEL_GIT_COMMIT_MESSAGE (squash or merge commit on main), the preview's
  * VERCEL_GIT_PULL_REQUEST_ID, the highest "(#NNN)" in the local git log, else null
  * (the client then keeps its baked HEARD_YOU_VERSION).
  */
 import { execFileSync } from "node:child_process";
 
-const PR_REF = /\(#(\d{1,6})\)/g;
+/** "(#NNN)" from squash merges, "Merge pull request #NNN" from merge commits. */
+const PR_REF = /\(#(\d{1,6})\)|^Merge pull request #(\d{1,6})\b/gm;
 /** The Season 2 launch PR: the label there reads v2.0. */
 export const SEASON_2_FIRST_PR = 192;
 
@@ -17,7 +18,7 @@ export function versionLabel(pr) {
 
 export function highestPrRef(text) {
   let best = 0;
-  for (const match of String(text || "").matchAll(PR_REF)) best = Math.max(best, Number(match[1]));
+  for (const match of String(text || "").matchAll(PR_REF)) best = Math.max(best, Number(match[1] || match[2]));
   return best || null;
 }
 
