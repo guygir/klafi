@@ -3385,8 +3385,13 @@ function renderTodayDocket() {
     || 0;
   const yourRank = currentCollector?.rank || model.leaderboards?.yourCollectorRank;
   const collectorCrowd = collectorTotal >= 2 || (model.leaderboards?.collectors?.length || 0) >= 2;
+  const { current: currentSeason, seasons } = seasonInfo();
+  const seasonBoard = seasons.length > 1 ? model.leaderboards?.collectorsBySeason?.[currentSeason] : null;
+  const seasonRank = seasonBoard?.collectors?.find(({ current }) => current)?.rank || seasonBoard?.yourCollectorRank;
   elements.todayLeaderHook.textContent = !collectorCrowd
     ? "הטבלה מחכה לעוד שחקנים"
+    : yourRank && seasonRank
+    ? `כל הזמנים: אתם מקום ${yourRank}. העונה (${seasonNameHe(currentSeason)}): אתם מקום ${seasonRank}.`
     : yourRank
     ? `אתם במקום ${yourRank}`
     : leader?.current
