@@ -55,10 +55,31 @@ export function jerusalemDayRange(days = 14, now = Date.now()) {
   return range;
 }
 
-/**
- * Daily active users for Studio: same definition as todayPulse —
- * unique sessions with ≥1 idle pack grant that Jerusalem day.
- */
+export const DAILY_ACTIVE_DEFINITION = "Unique sessions that opened ≥1 card that Jerusalem day (seen_at)";
+
+/** Idle grants are stamped with their scheduled slot, not the visit, so activity reads seen_at. */
+export function countsAsDailyOpen(acquiredBy) {
+  const source = String(acquiredBy || "");
+  return !source.includes("debug") && !source.includes("simulated");
+}
+
+/** Daily active users for Studio: unique sessions with ≥1 card opened that Jerusalem day. */
 export function countDailyPulseSeries(sessions, days = 14, now = Date.now()) {
-  return jerusalemDayRange(days, now).map((day) => countTodayPulse(sessions, day));
+  const range = jerusalemDayRange(days, now);
+  const byDay = new Map(range.map((day) => [day, { day, packs: 0, users: new Set() }]));
+  for (const [token, session] of Object.entries(sessions || {})) {
+    for (const instance of session?.instances || []) {
+      if (!instance?.seenAt || !countsAsDailyOpen(instance.acquiredBy)) continue;
+      const seen = Date.parse(instance.seenAt);
+      if (!Number.isFinite(seen)) continue;
+      const bucket = byDay.get(jerusalemDayKey(seen));
+      if (!bucket) continue;
+      bucket.packs += 1;
+      bucket.users.add(token);
+    }
+  }
+  return range.map((day) => {
+    const { packs, users } = byDay.get(day);
+    return { day, packs, users: users.size };
+  });
 }

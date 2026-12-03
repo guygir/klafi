@@ -19,7 +19,7 @@ import {
   usesNumberedPool,
   takePlainInstanceForCard,
 } from "./numbered.js";
-import { emptyTodayPulse, jerusalemDayRange } from "../public/today-pulse.js";
+import { DAILY_ACTIVE_DEFINITION, emptyTodayPulse, jerusalemDayRange } from "../public/today-pulse.js";
 import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
 import { raceTargetForSavedFaction, visibleDailyRaceLeaders } from "./daily-race.js";
 import {
@@ -1078,14 +1078,15 @@ export class PostgresStore {
     const byDay = new Map(range.map((day) => [day, { day, packs: 0, users: 0 }]));
     try {
       const result = await this.pool.query(
-        `SELECT (pulled_at AT TIME ZONE 'Asia/Jerusalem')::date::text AS day,
+        `SELECT (seen_at AT TIME ZONE 'Asia/Jerusalem')::date::text AS day,
                 COUNT(*)::int AS packs,
                 COUNT(DISTINCT session_token)::int AS users
          FROM kalpi_instances
-         WHERE acquired_by = 'idle'
-           AND pulled_at IS NOT NULL
-           AND pulled_at >= ($1::date)::timestamp AT TIME ZONE 'Asia/Jerusalem'
-           AND pulled_at < (($2::date) + 1)::timestamp AT TIME ZONE 'Asia/Jerusalem'
+         WHERE seen_at IS NOT NULL
+           AND seen_at >= ($1::date)::timestamp AT TIME ZONE 'Asia/Jerusalem'
+           AND seen_at < (($2::date) + 1)::timestamp AT TIME ZONE 'Asia/Jerusalem'
+           AND COALESCE(acquired_by, '') NOT LIKE '%debug%'
+           AND COALESCE(acquired_by, '') NOT LIKE '%simulated%'
          GROUP BY 1`,
         [start, endExclusive],
       );
@@ -1102,7 +1103,7 @@ export class PostgresStore {
     }
     return {
       metric: "daily_active_users",
-      definition: "Unique sessions with ≥1 idle pack grant that Jerusalem day",
+      definition: DAILY_ACTIVE_DEFINITION,
       timezone: "Asia/Jerusalem",
       days: range.length,
       series: range.map((day) => byDay.get(day)),

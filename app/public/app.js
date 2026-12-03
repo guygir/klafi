@@ -4006,6 +4006,12 @@ async function handlePackAction() {
       showView("binder");
       renderProgression({ announce: true });
       showToast("קלף האירוע נוסף לאוסף.");
+    } else if (model.currentPack.mode === "achievement") {
+      renderAchievements();
+      renderBinder();
+      renderGrowth();
+      showView("achievements");
+      renderProgression({ announce: true });
     } else if (model.currentPack.mode === "studio-debug") {
       // Debug pull: nothing was granted, so there is nothing to mark seen or refresh.
       showView("studio");
@@ -4055,7 +4061,10 @@ function finishWalkoutCard() {
   playRevealSound(WALKOUT_STAGES[model.walkoutStage]);
   model.packPhase = "complete-card";
   const isLast = model.currentCardIndex === model.currentPack.cards.length - 1;
-  const doneLabel = model.currentPack.mode === "studio-debug" ? "חזרה לסטודיו" : "לאוסף";
+  const doneLabel = {
+    "studio-debug": "חזרה לסטודיו",
+    achievement: "חזרה להישגים",
+  }[model.currentPack.mode] || "לאוסף";
   setPackAction(isLast ? doneLabel : "הקלף הבא", false, "");
   maybeShowNumberedTip();
   if (!model.showcase) klafiTips.sync();
@@ -4262,17 +4271,16 @@ function renderWalkoutStage() {
     return;
   }
   const stage = WALKOUT_STAGES[model.walkoutStage];
-  elements.packStep.textContent = model.currentPack.mode === "studio-debug"
+  const stepLabel = model.currentPack.mode === "studio-debug"
     ? STUDIO_DEBUG_LABEL
     : `קלף ${model.currentCardIndex + 1}`;
+  const stageNote = stage !== "portrait"
+    ? "הקישו פעמיים לדילוג"
+    : instance.finish === "Promotion" ? "קלף אירוע" : "";
+  // The walkout card fills the space under the header: a heading that comes and goes resizes it.
+  elements.packStep.textContent = stageNote ? `${stepLabel} · ${stageNote}` : stepLabel;
   paintPackCounter(model.currentCardIndex + 1, model.currentPack.cards.length);
-  elements.packHeading.textContent = {
-    blank: "הקישו פעמיים לדילוג",
-    quote: "הקישו פעמיים לדילוג",
-    party: "הקישו פעמיים לדילוג",
-    identity: "הקישו פעמיים לדילוג",
-    portrait: instance.finish === "Promotion" ? "קלף אירוע" : "",
-  }[stage];
+  elements.packHeading.textContent = "";
 
   let walkoutCard = elements.ripStage.querySelector(".walkout .kalpi-card");
   if (!walkoutCard || elements.ripStage.dataset.cardId !== card.id || elements.ripStage.dataset.cardIndex !== String(model.currentCardIndex)) {
@@ -9106,7 +9114,7 @@ async function hydrateStudioDailyUsers() {
     const peak = series.reduce((best, point) => Math.max(best, Number(point.users) || 0), 0);
     if (elements.studioDailyUsersSummary) {
       elements.studioDailyUsersSummary.textContent = latest
-        ? `Today (${latest.day}): ${latest.users} users · ${latest.packs} packs · 14-day peak ${peak}`
+        ? `Today (${latest.day}): ${latest.users} users · ${latest.packs} cards opened · 14-day peak ${peak}`
         : "No daily series yet.";
     }
     renderStudioDailyUsersChart(series);
@@ -9609,22 +9617,26 @@ async function claimAchievementReward(achievementId) {
       },
       body: JSON.stringify({ achievementId }),
     });
-    if (result?.state) {
-      setServerState(result.state, { merge: true });
-      applyHomePayload({ state: model.serverState });
-    }
+    if (result?.state) setServerState(result.state, { merge: true });
     hideWait();
-    const pulled = result?.cards?.[0];
+    const cards = (result?.cards || []).filter(({ cardId }) => cardId);
+    if (!model.catalog.length && cards.length) await loadStaticCatalog();
+    const reveal = cards.length > 0 && cards.every(({ cardId }) => model.byId.has(cardId));
+    // Reveal before repainting: a repaint outside the pack view opens the level-up dialog over the card.
+    if (reveal) {
+      await playGrantedPackReveal({
+        cards,
+        packId: `achievement-${achievementId}-${cards[0].instanceId}`,
+        mode: "achievement",
+        rip: false,
+      });
+    }
+    if (result?.state) applyHomePayload({ state: model.serverState });
     renderAchievements();
     renderBinder();
     renderHome();
     renderGrowth();
-    if (pulled?.cardId) {
-      const card = model.byId.get(pulled.cardId);
-      showToast(card ? `הפרס נאסף: ${cardTitle(card)}!` : "פרס ההישג נאסף בהצלחה!", 3500);
-      if (card) openCardDialog(card.id);
-      else renderProgression({ announce: true });
-    } else {
+    if (!reveal) {
       showToast("פרס ההישג נאסף בהצלחה!");
       renderProgression({ announce: true });
     }

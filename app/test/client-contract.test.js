@@ -1167,6 +1167,14 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.ok(referralWaitAt >= 0 && referralWaitAt < referralPostAt, "referral claim shows פותחים… before the request");
   assert.ok(referralRevealAt > referralPostAt, "referral uses the same granted-pack reveal after the claim");
   assert.match(javascript, /await playGrantedPackReveal\(\{\s*cards, packId, mode: "referral"\s*\}\)/);
+  const achievementClaim = javascript.slice(javascript.indexOf("async function claimAchievementReward"), javascript.indexOf("function currentReportSubject"));
+  const achievementPostAt = achievementClaim.indexOf("/api/rewards/achievement");
+  const achievementRevealAt = achievementClaim.indexOf("playGrantedPackReveal(");
+  assert.ok(achievementRevealAt > achievementPostAt, "an achievement reward plays the card reveal after the claim");
+  assert.ok(achievementRevealAt < achievementClaim.indexOf("renderHome()"), "the reveal starts before Home repaints (level dialog waits)");
+  assert.match(achievementClaim, /mode: "achievement"/);
+  assert.doesNotMatch(achievementClaim, /openCardDialog\(/);
+  assert.match(javascript, /mode === "achievement"\) \{[\s\S]*?showView\("achievements"\)/);
   assert.match(javascript, /await rip\.finished/);
   assert.match(javascript, /if \(!model\.token\) await hydrateHome\(\)/);
   assert.match(warmup, /\/catalog\.json/);
