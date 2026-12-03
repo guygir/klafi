@@ -729,6 +729,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(html, /id="today-leader-hook"/);
   assert.match(html, /id="collector-rank"/);
   assert.match(javascript, /אתם במקום \$\{yourRank\}/);
+  // With more than one season, the home row shows the all-time rank and the current season's rank.
+  assert.match(javascript, /`כל הזמנים: אתם מקום \$\{yourRank\}\.\\nהעונה \(\$\{seasonNameHe\(currentSeason\)\}\): אתם מקום \$\{seasonRank\}\.`/);
   assert.match(javascript, /אתם מקום \$\{yourRank\} מתוך \$\{collectorTotal\}/);
   assert.doesNotMatch(javascript, /אתם \$\{yourRank\}\/\$\{collectorTotal\}/);
   assert.match(css, /#collector-rank\.work-note \{[^}]*font-size: 14px !important/);
