@@ -8,7 +8,7 @@ import {
 } from "../public/numbered-copies.js";
 import { stampEligible, stampKey, stampMax } from "../server/numbered.js";
 
-const sets = ["set-5", "set-7", "set-8", "set-9"];
+const sets = ["set-5", "set-7", "set-8", "set-9", "set-10"];
 
 test("sets 7 and 8: UC has 2 numbered copies, R has 1, C none, regardless of list slot", () => {
   for (const releaseSetId of ["set-7", "set-8"]) {
@@ -38,7 +38,7 @@ test("copy table normalizes and the studio default matches the code default", ()
   assert.deepEqual(normalizeNumberedCopiesByRarity(undefined), DEFAULT_NUMBERED_COPIES_BY_RARITY);
   assert.deepEqual(normalizeNumberedCopiesByRarity({ "set-7": { Uncommon: "3", Rare: -1 }, "BAD ID": {} }),
     { "set-7": { Common: 0, Uncommon: 3, Rare: 0 } });
-  assert.equal(numberedCopiesFor({ releaseSetId: "set-10", listSlot: 3 }, {}), 3);
+  assert.equal(numberedCopiesFor({ releaseSetId: "set-99", listSlot: 3 }, {}), 3);
   const studio = JSON.parse(readFileSync(new URL("../data/studio-content.json", import.meta.url), "utf8"));
   assert.deepEqual(studio.gameConfig.progression.numberedSets, sets);
   assert.deepEqual(normalizeNumberedCopiesByRarity(studio.gameConfig.progression.numberedCopiesByRarity), DEFAULT_NUMBERED_COPIES_BY_RARITY);
