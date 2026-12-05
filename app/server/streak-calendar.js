@@ -44,6 +44,9 @@ function prizeFromToken(token) {
 export const BONUS_DAYS = Object.freeze({
   "2026-10-11": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "העצמה נשית", setId: "set-7" }),
   "2026-10-18": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "צדיקים", setId: "set-8" }),
+  // Added on the day itself, after players had already taken that date's own prize: `ownClaim`
+  // gives the bonus its own claim key, so they still get the pack.
+  "2026-12-05": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "דצמבר", setId: "set-10", ownClaim: true }),
   "2026-10-27": Object.freeze({
     kind: "pack",
     label: "יום",
@@ -53,11 +56,16 @@ export const BONUS_DAYS = Object.freeze({
   }),
 });
 
-/** Calendar payloads keep kind, label, and cardId. The stamp stays on the server. */
+/** Calendar payloads keep kind, label, and cardId. The stamp and claim flag stay on the server. */
 export function publicDateReward(reward) {
-  if (!reward || typeof reward !== "object" || !Object.hasOwn(reward, "stamp")) return reward || null;
-  const { stamp, ...rest } = reward;
+  if (!reward || typeof reward !== "object" || !(Object.hasOwn(reward, "stamp") || Object.hasOwn(reward, "ownClaim"))) return reward || null;
+  const { stamp, ownClaim, ...rest } = reward;
   return rest;
+}
+
+/** The visitDateClaims entry for a date: the date itself, or `<date>+bonus` for an ownClaim bonus day. */
+export function dateClaimKey(date) {
+  return BONUS_DAYS[date]?.ownClaim ? bonusAckMarker(date) : date;
 }
 
 export function bonusDayFor(date) {
@@ -178,7 +186,7 @@ export function datePrizeFor(date) {
 }
 
 export function dateAcquiredBy(date) {
-  return datePrizeFor(date) ? `date-${date}` : null;
+  return datePrizeFor(date) ? `date-${dateClaimKey(date)}` : null;
 }
 
 export function streakRewardForDay(day) {
@@ -350,7 +358,7 @@ export function publicNextDatePrize(session) {
         wait: 0,
         reward: publicDateReward(todayReward),
         waiting: true,
-        claimed: claims.has(today),
+        claimed: claims.has(dateClaimKey(today)),
         opened: false,
       };
     }
@@ -419,12 +427,12 @@ export function publicStreakCalendar(session, { electionPreview = false } = {}) 
         day: Number(date.slice(-2)),
         monthChip: monthChip(date),
         // A bonus day's V waits until its gift is taken.
-        checked: visited.has(date) && !(bonusDayFor(date) && !dateClaims.has(date) && !granted?.seenAt),
+        checked: visited.has(date) && !(bonusDayFor(date) && !dateClaims.has(dateClaimKey(date)) && !granted?.seenAt),
         current: date === today,
         election: date === ELECTION_DAY,
         seasonStart: date === SEASON_3_START_DAY ? 3 : null,
         reward: publicDateReward(reward),
-        claimed: Boolean(reward && dateClaims.has(date)),
+        claimed: Boolean(reward && dateClaims.has(dateClaimKey(date))),
         opened: Boolean(granted?.seenAt),
         // Localhost only: the election cell can be opened before 27 Oct. Production never sets this.
         previewOpen: Boolean(
@@ -432,7 +440,7 @@ export function publicStreakCalendar(session, { electionPreview = false } = {}) 
           && date === ELECTION_DAY
           && date !== today
           && reward
-          && !dateClaims.has(date)
+          && !dateClaims.has(dateClaimKey(date))
           && !granted?.seenAt
         ),
       };
