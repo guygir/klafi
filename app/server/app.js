@@ -58,6 +58,7 @@ import {
   calendarDay,
   currentRunStreakInstance,
   dateAcquiredBy,
+  dateClaimKey,
   bonusDayFor,
   datePrizeFor,
   ELECTION_DAY,
@@ -1793,14 +1794,15 @@ export async function createKalpiApp({
     const reward = today ? datePrizeFor(today) : null;
     if (!reward) return null;
     session.visitDateClaims ??= [];
-    if (session.visitDateClaims.includes(today)) return null;
+    const claimKey = dateClaimKey(today);
+    if (session.visitDateClaims.includes(claimKey)) return null;
     const acquiredBy = dateAcquiredBy(today);
     const instance = await grantRewardInstance(session, reward, {
       acquiredBy,
-      packPrefix: `date-${today}`,
+      packPrefix: `date-${claimKey}`,
     });
     if (!instance) return null;
-    session.visitDateClaims = [...new Set([...session.visitDateClaims, today])];
+    session.visitDateClaims = [...new Set([...session.visitDateClaims, claimKey])];
     return instance;
   }
 
@@ -3083,7 +3085,7 @@ export async function createKalpiApp({
               if (!reward) return { already: true };
               const acquiredBy = dateAcquiredBy(date);
               const existing = (current.instances || []).find((item) => item.acquiredBy === acquiredBy);
-              if (existing?.seenAt || (current.visitDateClaims || []).includes(date)) return { already: true };
+              if (existing?.seenAt || (current.visitDateClaims || []).includes(dateClaimKey(date))) return { already: true };
               const instance = await grantPendingDatePrize(current);
               if (!instance) return { already: true };
               const credited = creditStreakInstance(current, instance, new Date(now()).toISOString());
