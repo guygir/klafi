@@ -13,7 +13,8 @@ const set6 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set
 const set7 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set7-wip-pool.json"), "utf8"));
 const set8 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set8-wip-pool.json"), "utf8"));
 const set9 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set9-wip-pool.json"), "utf8"));
-const expanded = expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9));
+const set10 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set10-wip-pool.json"), "utf8"));
+const expanded = expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10));
 const catalog = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),

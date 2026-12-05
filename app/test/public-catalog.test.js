@@ -16,7 +16,7 @@ const publicDir = path.resolve(here, "../public");
 const projectRoot = path.resolve(here, "../..");
 
 async function loadCatalogSources() {
-  const [cards, specials, studio, set5, set6, set7, set8, set9] = await Promise.all([
+  const [cards, specials, studio, set5, set6, set7, set8, set9, set10] = await Promise.all([
     readFile(path.resolve(here, "../data/cards.json"), "utf8").then(JSON.parse),
     readFile(path.resolve(here, "../data/specials-content.json"), "utf8").then(JSON.parse),
     readFile(path.resolve(here, "../data/studio-content.json"), "utf8").then(JSON.parse),
@@ -25,8 +25,9 @@ async function loadCatalogSources() {
     readFile(path.join(projectRoot, "docs/intake/research/set7-wip-pool.json"), "utf8").then(JSON.parse),
     readFile(path.join(projectRoot, "docs/intake/research/set8-wip-pool.json"), "utf8").then(JSON.parse),
     readFile(path.join(projectRoot, "docs/intake/research/set9-wip-pool.json"), "utf8").then(JSON.parse),
+    readFile(path.join(projectRoot, "docs/intake/research/set10-wip-pool.json"), "utf8").then(JSON.parse),
   ]);
-  return { cards, specials, studio, set5, set6, set7, set8, set9, extras: catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9) };
+  return { cards, specials, studio, set5, set6, set7, set8, set9, set10, extras: catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10) };
 }
 
 test("static catalog.json matches the public card expansion", async () => {
@@ -301,7 +302,8 @@ test("Vercel copies live card art including Set 5", async () => {
     assert.ok(size < 700 * 1024, `${name} is still too heavy for the Hobby copy (${size})`);
   }
   assert.ok(set5Bytes < 8 * 1024 * 1024, `Set 5 live JPEGs should stay well under Hobby headroom (${set5Bytes})`);
-  assert.ok(liveBytes < 50 * 1024 * 1024, `live Vercel art should stay slim (${liveBytes})`);
+  // 60 MiB since Season 2 set 10 (December): two monthly paper-art sets live side by side.
+  assert.ok(liveBytes < 60 * 1024 * 1024, `live Vercel art should stay slim (${liveBytes})`);
 });
 
 test("public sets use 67.5/24/8.5 (set 7: 64/27/9), stored per 200 and the star rule holds", async () => {

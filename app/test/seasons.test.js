@@ -86,13 +86,13 @@ test("season roll: archives the level, restarts level and claimed rewards, keeps
   assert.equal(rollSessionSeason({ highestRank: 4 }, 1, SEASON_1), false, "season 1 never rolls");
 });
 
-test("progression: season 2 counts November cards only; slim and full agree", async () => {
+test("progression: season 2 counts November and December cards only; slim and full agree", async () => {
   const shell = await readJson("public/shell.json");
   const studio = await readJson("data/studio-content.json");
   const s1 = shell.seasonIdleCardIds[1];
   const s2 = shell.seasonIdleCardIds[2];
-  assert.equal(s2.length, 37);
-  assert.ok(s2.every((id) => id.startsWith("SET9-")));
+  assert.equal(s2.length, 37 + 33);
+  assert.ok(s2.every((id) => id.startsWith("SET9-") || id.startsWith("SET10-")));
   const cards = [
     ...s1.map((id) => ({ id, releaseSetId: "set-5", idleEligible: true, rarity: "Common" })),
     ...s2.map((id) => ({ id, releaseSetId: "set-9", idleEligible: true, rarity: "Common" })),
