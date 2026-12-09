@@ -26,6 +26,7 @@
     },
     "api/index.js": {
       "includeFiles": "{app/data/**,app/server/**,docs/intake/research/set*-wip-pool.json}",
+      "excludeFiles": "docs/{content,design,growth,implementation,operations,presentation,product,qa,qa-enhanced-trades,review,strategy}/**",
       "maxDuration": 60
     }
   },
