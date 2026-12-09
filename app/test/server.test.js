@@ -773,7 +773,7 @@ test("players can see and accept open trades from other collectors", async (t) =
     method: "POST",
     body: { offeredCardId: offered.id, wantedCardId: wanted.id },
   });
-  assert.equal(Date.parse(created.body.trade.expiresAt) - Date.parse(created.body.trade.createdAt), 24 * 60 * 60 * 1000);
+  assert.equal(Date.parse(created.body.trade.expiresAt) - Date.parse(created.body.trade.createdAt), 7 * 24 * 60 * 60 * 1000);
   // Trying to double-offer the single owned copy is rejected (copy already reserved).
   const overReserved = await api(running.base, "/api/trades", {
     token: ownerToken,

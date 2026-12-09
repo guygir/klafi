@@ -108,7 +108,7 @@ import {
 } from "./idle-config.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const TRADE_TTL_MS = 24 * 60 * 60 * 1000;
+const TRADE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const RANK_TITLES = [
   "אזרח סקרן",
   "קורא כותרות",

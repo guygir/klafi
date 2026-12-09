@@ -25,6 +25,7 @@ import { offersForTradeList, readTradeCache, tradeBoardPaintMatches, tradeBoardP
 import {
   TRADE_SIDE_MAX,
   emptyTradeSide,
+  expiredTradeDraft,
   keepValidTradeComposeWanted,
   offeredCardIds,
   orderTradeComposeSlotCards,
@@ -34,6 +35,7 @@ import {
   sortTradeComposeWanted as sortWantedByHolders,
   tradeComposeCardsInSet,
   tradeComposeCountTag,
+  tradeComposeIsEmpty,
   tradeComposeWantPool,
   tradeModeHintHe,
   tradeOrChipTapOpensDialog,
@@ -6879,10 +6881,45 @@ function tradeSlotCardOptions(cards, selected, sideKey) {
   ].join("");
 }
 
+function refilledTradeStorageKey() {
+  return `klafi-trade-refilled:${model.token || ""}`;
+}
+
+/**
+ * When the player's own offer timed out with nobody accepting it, the form starts as that offer
+ * (once per offer), so "פרסמו החלפה" re-posts it without picking every card again.
+ */
+function refillComposeFromExpiredTrade(ownedCards, wantCards) {
+  if (!model.token || !model.serverState?.inventory || !tradeComposeIsEmpty(model.tradeCompose)) return;
+  const offerable = new Set(ownedCards.map(({ id }) => id));
+  const wantable = new Set(wantCards.map(({ id }) => id));
+  const draft = expiredTradeDraft(model.trades, {
+    canOffer: (id) => offerable.has(id),
+    canWant: (id) => wantable.has(id),
+  });
+  if (!draft) return;
+  let done = "";
+  try { done = localStorage.getItem(refilledTradeStorageKey()) || ""; } catch {}
+  if (done === draft.tradeId) return;
+  try { localStorage.setItem(refilledTradeStorageKey(), draft.tradeId); } catch {}
+  for (const key of ["offered", "wanted"]) {
+    const { mode, cardIds } = draft[key];
+    model.tradeCompose[key] = {
+      mode,
+      cardIds: cardIds.length ? [...cardIds] : [""],
+      slotSets: cardIds.length ? cardIds.map((id) => {
+        const card = model.byId.get(id);
+        return card ? tradeReleaseSetKey(card) : "";
+      }) : [""],
+    };
+  }
+}
+
 function renderTradeComposeSlots() {
   const tradableCards = tradeCatalog();
   const ownedCards = sortTradeComposeOffered(tradableCards.filter((candidate) => plainOwnedCount(candidate) > 0));
   const wantCards = tradeWantComposePool(tradableCards);
+  refillComposeFromExpiredTrade(ownedCards, wantCards);
   pruneInvalidWantSlots(wantCards);
   syncWantMissingOnlyControl();
   const { current: currentSeason, seasons } = seasonInfo();

@@ -86,3 +86,29 @@ export function tradeComposeCountTag(count) {
 export function tradeOrChipTapOpensDialog(alreadyPicked) {
   return Boolean(alreadyPicked);
 }
+
+/**
+ * The trade form's starting draft after the player's own offer timed out with nobody accepting it:
+ * the newest offer of theirs, when it expired. Cards they no longer hold (offered) or can no longer
+ * ask for (wanted) are dropped. Null when there is nothing to refill.
+ */
+export function expiredTradeDraft(trades, { canOffer = () => true, canWant = () => true } = {}) {
+  const mine = (trades || [])
+    .filter((trade) => trade?.ownedByCurrent)
+    .sort((left, right) => Date.parse(right.createdAt || 0) - Date.parse(left.createdAt || 0));
+  const latest = mine[0];
+  if (!latest || latest.status !== "expired") return null;
+  const side = (ids, fallback, mode, keep) => {
+    const list = (Array.isArray(ids) && ids.length ? ids : [fallback]).filter(Boolean).filter(keep);
+    return { mode: mode === "or" ? "or" : "and", cardIds: list.slice(0, TRADE_SIDE_MAX) };
+  };
+  const offered = side(latest.offeredCardIds, latest.offeredCardId, latest.offeredMode, canOffer);
+  const wanted = side(latest.wantedCardIds, latest.wantedCardId, latest.wantedMode, canWant);
+  if (!offered.cardIds.length && !wanted.cardIds.length) return null;
+  return { tradeId: latest.tradeId, offered, wanted };
+}
+
+/** The form is untouched: one empty slot on each side. */
+export function tradeComposeIsEmpty(compose) {
+  return ["offered", "wanted"].every((key) => !(compose?.[key]?.cardIds || []).some(Boolean));
+}
