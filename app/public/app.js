@@ -81,7 +81,7 @@ const PENDING_REPORTS_KEY = "kalpi-pending-reports";
 const PENDING_MUTATIONS_KEY = "kalpi-pending-mutations";
 /** Sets drawn as ink doodles on cream paper: the card fades into paper with ink text. */
 const PAPER_ART_SET_IDS = new Set(["set-9", "set-10"]);
-const STATIC_DATA_VERSION = "visible-sets-10-december";
+const STATIC_DATA_VERSION = "visible-sets-10-december-names";
 const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10"];
 const TRADE_BOARD_PAGE_SIZE = 3;
 const WALKOUT_STAGES = ["blank", "quote", "party", "identity", "portrait"];

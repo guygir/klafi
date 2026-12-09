@@ -481,7 +481,7 @@ test("party movers keep the current ballot list and a לשעבר receipt", async
   const gotliv = expanded.filter((card) => card.titleHe === "טלי גוטליב");
   const benShitrit = expanded.filter((card) => card.titleHe === "רפי בן שטרית");
   const segalovitz = expanded.filter((card) => card.titleHe === "יואב סגלוביץ");
-  const ginzburg = expanded.filter((card) => card.titleHe === "איתן גינצבורג" || card.titleHe === "איתן גינזבורג");
+  const ginzburg = expanded.filter((card) => card.titleHe === "איתן גינזבורג");
   const gafni = expanded.find(({ id }) => id === "REC-GAFNI-LONGEVITY-2026-01");
 
   assert.equal(studio.members.find(({ id }) => id === "OTZ-M02")?.membershipNote, "ליכוד לשעבר");
