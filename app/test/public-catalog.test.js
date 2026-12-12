@@ -581,3 +581,16 @@ test("set 8 ships 28 cards, 14/9/5, and stays in the normalized pack", async () 
   assert.equal(set8Odds.length, 28);
   assert.ok(set8Odds.every(({ probability }) => probability > 0));
 });
+
+test("paper-art cards carry their own frame and paper stamp, so a page opened before the set shipped draws them right", async () => {
+  const catalog = JSON.parse(await readFile(path.join(publicDir, "catalog.json"), "utf8"));
+  const paperSets = new Set(["set-9", "set-10", "set-11"]);
+  for (const card of catalog.allCards) {
+    if (paperSets.has(card.releaseSetId)) {
+      assert.equal(card.artStyle, "paper", `${card.id} is stamped paper`);
+      assert.equal(card.frame, "fullart-v1", `${card.id} asks for the full-art frame`);
+    } else {
+      assert.notEqual(card.artStyle, "paper", `${card.id} is not paper art`);
+    }
+  }
+});
