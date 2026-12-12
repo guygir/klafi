@@ -9,6 +9,7 @@ export const DEFAULT_NUMBERED_COPIES_BY_RARITY = Object.freeze({
   "set-8": Object.freeze({ Common: 0, Uncommon: 2, Rare: 1 }),
   "set-9": Object.freeze({ Common: 0, Uncommon: 2, Rare: 1 }),
   "set-10": Object.freeze({ Common: 0, Uncommon: 2, Rare: 1 }),
+  "set-11": Object.freeze({ Common: 0, Uncommon: 2, Rare: 1 }),
 });
 
 const RARITIES = ["Common", "Uncommon", "Rare"];

@@ -82,9 +82,9 @@ const PENDING_IDLE_SEEN_KEY = "kalpi-pending-idle-seen";
 const PENDING_REPORTS_KEY = "kalpi-pending-reports";
 const PENDING_MUTATIONS_KEY = "kalpi-pending-mutations";
 /** Sets drawn as ink doodles on cream paper: the card fades into paper with ink text. */
-const PAPER_ART_SET_IDS = new Set(["set-9", "set-10"]);
-const STATIC_DATA_VERSION = "visible-sets-10-december-names";
-const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10"];
+const PAPER_ART_SET_IDS = new Set(["set-9", "set-10", "set-11"]);
+const STATIC_DATA_VERSION = "visible-sets-11-hashbaa";
+const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11"];
 const TRADE_BOARD_PAGE_SIZE = 3;
 const WALKOUT_STAGES = ["blank", "quote", "party", "identity", "portrait"];
 
@@ -4470,6 +4470,7 @@ const FILTER_SET_SHORT = {
   "set-8": "צדיקים",
   "set-9": "נובמבר",
   "set-10": "דצמבר",
+  "set-11": "השבעה",
   "decisions": "החלטות",
   "records": "הישגים",
 };
@@ -4737,7 +4738,7 @@ function stampForCard(card) {
 
 function catalogNumberedSets() {
   const configured = model.gameConfig?.progression?.numberedSets;
-  return Array.isArray(configured) && configured.length ? configured : ["set-5", "set-7", "set-8", "set-9", "set-10"];
+  return Array.isArray(configured) && configured.length ? configured : ["set-5", "set-7", "set-8", "set-9", "set-10", "set-11"];
 }
 
 function catalogNumberedCopies(card) {

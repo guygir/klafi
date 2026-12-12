@@ -20,8 +20,9 @@ const set7 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set
 const set8 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set8-wip-pool.json"), "utf8"));
 const set9 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set9-wip-pool.json"), "utf8"));
 const set10 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set10-wip-pool.json"), "utf8"));
+const set11 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set11-wip-pool.json"), "utf8"));
 
-const visibleCards = visiblePlayerCards(expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10)));
+const visibleCards = visiblePlayerCards(expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11)));
 const pack = normalizePackConfig(studio.gameConfig?.pack);
 const packById = new Map(pack.sets.map((set) => [set.id, set]));
 const releaseById = new Map((studio.gameConfig?.releaseSets || []).map((set) => [set.id, set]));

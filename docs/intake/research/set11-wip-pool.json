@@ -1,0 +1,1643 @@
+{
+  "id": "set11-wip-pool",
+  "status": "local-draft",
+  "asOfDate": "2026-12-12",
+  "note": "Set 11 (השבעה), Season 2: 57 quote cards from Guy's Dec 5–11 keep list and the Codex artwork handoff (2026-12-12), display codes השב-01–57, grouped by politician, commons first.",
+  "sourceDocument": "Guy's keep list (kept-57-cards.json, 2026-12-12) + השבעה artwork handoff manifest",
+  "candidates": [
+    {
+      "n": 1,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben Gvir",
+      "listSlot": 1,
+      "displayText": "״בזמן שיאיר גולן עסוק בשטיח אדום ותזמורות, גבר נרצח בנגב. יאיר, תתעסק במה שחשוב לא בשטויות.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/itamarbengvir/status/2131371604500160916"
+      ],
+      "sourceLabel": "X בן גביר, 11 בדצמבר 2026",
+      "notes": "ב-X, ביומו הראשון של יאיר גולן כשר לביטחון פנים.",
+      "art": {
+        "artKey": "hero-art-shb-01-bengvir-a85ae45b.jpg",
+        "status": "provided",
+        "sha256": "a85ae45b401f6723e67eb0a46edef84185b6da78ac18bd52fd6fb09ea3dacb8d",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 06.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "06",
+      "reviewEntryId": "12-11 #17"
+    },
+    {
+      "n": 2,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben Gvir",
+      "listSlot": 1,
+      "displayText": "״אללה בידו!״",
+      "quoteStatus": "exact",
+      "date": "2026-12-06",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/itamarbengvir/status/2129655850633744825",
+        "https://www.srugim.co.il/101018055-הלם-בימין-תגובות-זועמות-אחרי-הכרזת"
+      ],
+      "sourceLabel": "X @itamarbengvir, 6 בדצמבר 2026",
+      "extraSourceLabels": [
+        "סרוגים, 6 בדצמבר 2026"
+      ],
+      "notes": "ב-X, דקה אחרי ״עלה בידי״ של איזנקוט.",
+      "art": {
+        "artKey": "hero-art-shb-02-bengvir-a689e57c.jpg",
+        "status": "provided",
+        "sha256": "a689e57c6237c50a903956553855074b66419197818013f6d23934d42bb376ca",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 49.3, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "49",
+      "reviewEntryId": "12-06 #29"
+    },
+    {
+      "n": 3,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben Gvir",
+      "listSlot": 1,
+      "displayText": "״אתם חוברים לאנשים שהחלום שלהם זה לגזור לכם את הפאות״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.srugim.co.il/101018532-בן-גביר-לחכים-החרדים-אתם-פוגעים-בברית",
+        "https://ch10.co.il/news/1119687"
+      ],
+      "sourceLabel": "סרוגים, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "חרדים10, 10 בדצמבר 2026"
+      ],
+      "notes": "בנאום במליאה, לח״כי יהדות התורה שהצטרפו לקואליציה.",
+      "art": {
+        "artKey": "hero-art-shb-03-bengvir-6ac37369.jpg",
+        "status": "provided",
+        "sha256": "6ac37369a96b8705628c4d530596fd2ed84a8d66276911b475c9a6d9f1137679",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 20.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "20",
+      "reviewEntryId": "12-10 #18"
+    },
+    {
+      "n": 4,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben Gvir",
+      "listSlot": 1,
+      "displayText": "״מנסור עבאס הוא דובי בתחפושת״",
+      "quoteStatus": "exact",
+      "date": "2026-12-08",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.maariv.co.il/culture/tv/article-1396867"
+      ],
+      "sourceLabel": "שידור חי, מוריה בשש (רשת 13), 8 בדצמבר 2026 · כתבת מעריב על הריאיון",
+      "notes": "בריאיון בשידור חי ב״מוריה בשש״ ברשת 13.",
+      "art": {
+        "artKey": "hero-art-shb-04-bengvir-1398f11a.jpg",
+        "status": "provided",
+        "sha256": "1398f11ad94e5cf74028ff99571dd6f2fe79e95ce2bd3b3f8681e81561ba0cba",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 30.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "30",
+      "reviewEntryId": "12-08 #3"
+    },
+    {
+      "n": 5,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben Gvir",
+      "listSlot": 1,
+      "displayText": "״תתכוננו, אנחנו הולכים לעשות להם קפלן על סטרואידים!״",
+      "quoteStatus": "exact",
+      "date": "2026-12-09",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/itamarbengvir/status/2130678854423363642",
+        "https://www.c14.co.il/article/1835228",
+        "https://www.jdn.co.il/news/2782885/",
+        "https://www.ice.co.il/local-news/news/article/1140866",
+        "https://www.kipa.co.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA/1238472-0/",
+        "https://www.israelhayom.co.il/israelnow/article/22031328"
+      ],
+      "sourceLabel": "X איתמר בן גביר, 9 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ערוץ 14, 9 בדצמבר 2026",
+        "JDN, 9 בדצמבר 2026",
+        "ice, 9 בדצמבר 2026",
+        "כיפה, 9 בדצמבר 2026",
+        "ישראל היום, 9 בדצמבר 2026"
+      ],
+      "notes": "ב-X, יום לפני השבעת ממשלת איזנקוט.",
+      "art": {
+        "artKey": "hero-art-shb-05-bengvir-0e60c917.jpg",
+        "status": "provided",
+        "sha256": "0e60c9175fa7822f16573a4bbe01efeccba1defa430a01a21874720b0241a70f",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 25.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "25",
+      "reviewEntryId": "12-09 #1"
+    },
+    {
+      "n": 6,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben Gvir",
+      "listSlot": 1,
+      "displayText": "״לא נולדתי שר ולא אמות שר.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-08",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/itamarbengvir/status/2130233248454156546",
+        "https://www.ynet.co.il/news/article/skaspurg7l"
+      ],
+      "sourceLabel": "X איתמר בן גביר, 8 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ynet, 8 בדצמבר 2026"
+      ],
+      "notes": "ב-X, על הצעתו לוותר על מקום בממשלה כדי לאפשר ממשלת אחדות.",
+      "art": {
+        "artKey": "hero-art-shb-06-bengvir-ed940685.jpg",
+        "status": "provided",
+        "sha256": "ed940685e728f120c73463d96ed40053be558b86fa6833fd1cf0246664a1437e",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 31.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "31",
+      "reviewEntryId": "12-08 #4"
+    },
+    {
+      "n": 7,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben Gvir",
+      "listSlot": 1,
+      "displayText": "״לא אעשה חפיפה ליאיר גולן בתפקיד״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/YuvalKarni/status/2129911658290061648",
+        "https://t.me/Political_arena/231483"
+      ],
+      "sourceLabel": "X יובל קרני, 7 בדצמבר 2026",
+      "extraSourceLabels": [
+        "זירה פוליטית (טלגרם), 7 בדצמבר 2026"
+      ],
+      "notes": "על חילופי השרים במשרד לביטחון לאומי.",
+      "art": {
+        "artKey": "hero-art-shb-07-bengvir-1cf16184.jpg",
+        "status": "provided",
+        "sha256": "1cf16184435b617ade6416005f6d51a3f4307700e87cec3bc11a5ab498c0659b",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 43.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "43",
+      "reviewEntryId": "12-07 #22"
+    },
+    {
+      "n": 8,
+      "nameHe": "גדי איזנקוט",
+      "nameEn": "Gadi Eisenkot",
+      "listSlot": 1,
+      "displayText": "״המבחן היחיד, יהיה הנאמנות לממלכה ולאינטרס הציבורי, לא למלך ולאינטרס הפוליטי״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Common",
+      "sources": [
+        "https://www.ynet.co.il/news/article/rjvx3rdlql",
+        "https://www.walla.co.il/news/politics/383965516",
+        "https://www.maariv.co.il/breaking-news/article-1397424",
+        "https://x.com/Knesset99/status/2131057629120381072"
+      ],
+      "sourceLabel": "ynet, נאום ההשבעה המלא, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "וואלה, נאום ההשבעה המלא, 10 בדצמבר 2026",
+        "מעריב, הנאום המלא, 10 בדצמבר 2026",
+        "X ערוץ כנסת 99, 10 בדצמבר 2026"
+      ],
+      "notes": "בנאום הצגת הממשלה במליאה, לפני הצבעת האמון.",
+      "art": {
+        "artKey": "hero-art-shb-08-eisenkot-de47c577.jpg",
+        "status": "provided",
+        "sha256": "de47c577d1bc116ed47627bfb6119daf22a56b940c30608fe39af85aa05cdfcc",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 12.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "12",
+      "reviewEntryId": "12-10 #2"
+    },
+    {
+      "n": 9,
+      "nameHe": "גדי איזנקוט",
+      "nameEn": "Gadi Eisenkot",
+      "listSlot": 1,
+      "displayText": "״אני בן-גוריוניסט״",
+      "quoteStatus": "exact",
+      "date": "2026-12-09",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.walla.co.il/news/breaking-news/383965319",
+        "https://x.com/avisol2025/status/2130641887245529261",
+        "https://www.kikar.co.il/interviews/eisenkot-haredi-draft-interview"
+      ],
+      "sourceLabel": "וואלה, 9 בדצמבר 2026",
+      "extraSourceLabels": [
+        "X אבי סולומון, כתב הכנסת של וואלה, 9 בדצמבר 2026",
+        "כיכר השבת, ריאיון מ-8.7.2026 (רקע), 9 בדצמבר 2026"
+      ],
+      "notes": "בפגישה עם ארגוני המשרתים והמילואימניקים, יום לפני ההשבעה.",
+      "art": {
+        "artKey": "hero-art-shb-09-eisenkot-1263cbbb.jpg",
+        "status": "provided",
+        "sha256": "1263cbbbb793610ef3b145cc3d240b1fa3efd0624c2958789e1f4de46f6370d7",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 26.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "26",
+      "reviewEntryId": "12-09 #2"
+    },
+    {
+      "n": 10,
+      "nameHe": "גדי איזנקוט",
+      "nameEn": "Gadi Eisenkot",
+      "listSlot": 1,
+      "displayText": "״עלה בידי״",
+      "quoteStatus": "exact",
+      "date": "2026-12-06",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/gadi_eisenkot/status/2129655964735271049",
+        "https://www.ynet.co.il/news/article/hkoz26iyqe"
+      ],
+      "sourceLabel": "X גדי איזנקוט, 6 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ynet, 6 בדצמבר 2026"
+      ],
+      "notes": "בשיחת טלפון לנשיא הרצוג, ביום האחרון למנדט.",
+      "art": {
+        "artKey": "hero-art-shb-10-eisenkot-34248a34.jpg",
+        "status": "provided",
+        "sha256": "34248a34a76cb3eed815b68ab451fabf114edb607d5a70beb6fdf8d328e123af",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 46.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "46",
+      "reviewEntryId": "12-06 #13"
+    },
+    {
+      "n": 11,
+      "nameHe": "גדי איזנקוט",
+      "nameEn": "Gadi Eisenkot",
+      "listSlot": 1,
+      "displayText": "״בנט ניסה לעשות לי כיפה אדומה, עשיתי לו כיפה חומה״",
+      "quoteStatus": "exact",
+      "date": "2026-12-05",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.mako.co.il/special-mako-news/Article-3e720c5ae3742a1026.htm",
+        "https://x.com/N12News/status/2129282060158156901"
+      ],
+      "sourceLabel": "מאקו / חדשות 12, 5 בדצמבר 2026",
+      "extraSourceLabels": [
+        "N12 ב-X, 5 בדצמבר 2026"
+      ],
+      "notes": "בחדרים סגורים, בתגובה לפוסט של בנט, כפי שדווח בחדשות 12.",
+      "art": {
+        "artKey": "hero-art-shb-11-eisenkot-e4cb748b.jpg",
+        "status": "provided",
+        "sha256": "e4cb748b5eab7364d1d8f3f32a2b63bc3edfd89d541176d44be45f594dcb4872",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 57.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "57",
+      "reviewEntryId": "12-05 #11"
+    },
+    {
+      "n": 12,
+      "nameHe": "גדי איזנקוט",
+      "nameEn": "Gadi Eisenkot",
+      "listSlot": 1,
+      "displayText": "״מתחייב לשמור אמונים למדינה ולחוקיה״",
+      "quoteStatus": "shortened",
+      "date": "2026-12-10",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.mako.co.il/news-politics/2026_q4/liveblog-d422eb7144062a1032.htm",
+        "https://www.instagram.com/p/DgyBD_UI2Xr/",
+        "https://x.com/ZiratNews/status/2131127202762686859",
+        "https://x.com/C14_news/status/2131126494177177780",
+        "https://x.com/newsisrael13/status/2131124179663827164"
+      ],
+      "sourceLabel": "N12, בלוג חי, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "וואלה באינסטגרם, 10 בדצמבר 2026",
+        "X זירת החדשות, 10 בדצמבר 2026",
+        "X ערוץ 14, 10 בדצמבר 2026",
+        "X חדשות 13, 10 בדצמבר 2026"
+      ],
+      "notes": "בהצהרת האמונים כראש הממשלה, אחרי הצבעת האמון.",
+      "art": {
+        "artKey": "hero-art-shb-12-eisenkot-6577c29a.jpg",
+        "status": "provided",
+        "sha256": "6577c29a69d3b69714ee4b1d05acdbc5a287f04b788ab96b6ea87cff0ba898f0",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 24.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "24",
+      "reviewEntryId": "12-10 #26"
+    },
+    {
+      "n": 13,
+      "nameHe": "יונתן שלו",
+      "nameEn": "Yonatan Shalev",
+      "listSlot": 10,
+      "displayText": "״אני חייב להיות סגן שר כי יקרעו לי את הצורה מבוקר ועד ערב על מהפכת המשרתים״",
+      "quoteStatus": "attributed-paraphrase",
+      "date": "2026-12-08",
+      "rarity": "Common",
+      "sources": [
+        "https://www.n13news.com/1313953-יונתן-שלו-סגן-שר-בדיחה",
+        "https://www.srugim.co.il/101018051-יונתן-שלו-אני-הולך-להיות-בדיחה",
+        "https://x.com/shemeshmicha/status/2129646482613559728",
+        "https://rotter.net/forum/scoops1/974799.shtml",
+        "https://www.inn.co.il/news/712516"
+      ],
+      "sourceLabel": "חדשות 13 (n13news, רן אברהמי, 6.12 21:05), 8 בדצמבר 2026",
+      "extraSourceLabels": [
+        "סרוגים, 8 בדצמבר 2026",
+        "X מיכאל שמש (נוסח ״אהפוך לבדיחה, יקרעו אותי״), 8 בדצמבר 2026",
+        "רוטר (כותרת בשם מיכאל שמש), 8 בדצמבר 2026",
+        "ערוץ 7, 8 בדצמבר 2026"
+      ],
+      "notes": "בשיחות סגורות בתוך מפלגתו, כפי שדווח בחדשות 13.",
+      "art": {
+        "artKey": "hero-art-shb-13-shalev-a86f4ff9.jpg",
+        "status": "provided",
+        "sha256": "a86f4ff9dee09f73c44ce66519632f0a899b0e9a731b9ebd0012625fe818dfee",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 29.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "29",
+      "reviewEntryId": "12-08 #2"
+    },
+    {
+      "n": 14,
+      "nameHe": "יונתן שלו",
+      "nameEn": "Yonatan Shalev",
+      "listSlot": 10,
+      "displayText": "״מאז הבחירות הוא התרחק, לא שיתף, לא דיבר, התנהל לבד עם עצמו ברמה האישית ובקושי התעניין״",
+      "quoteStatus": "exact",
+      "date": "2026-12-05",
+      "rarity": "Common",
+      "sources": [
+        "https://www.srugim.co.il/101017942-יונתן-שלו-בתגובה-ראשונה-לדרמה-הפוליטית"
+      ],
+      "sourceLabel": "סרוגים, 5 בדצמבר 2026",
+      "notes": "על בנט, מאחורי הקלעים של הפרישה מביחד, כפי שדווח בחדשות 13.",
+      "art": {
+        "artKey": "hero-art-shb-14-shalev-b7ce57c9.jpg",
+        "status": "provided",
+        "sha256": "b7ce57c9d371fe0b11a275d7b1b7089ed7f8ed9288ec999049ed2fad6ad6ee93",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 56.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "56",
+      "reviewEntryId": "12-05 #4"
+    },
+    {
+      "n": 15,
+      "nameHe": "יונתן שלו",
+      "nameEn": "Yonatan Shalev",
+      "listSlot": 10,
+      "displayText": "״אני נהנה לראות אתכם עצבנים, זה עושה לי טוב״",
+      "quoteStatus": "exact",
+      "date": "2026-12-06",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.i24news.co.il/news/news/politics/knesset-committee-clashes"
+      ],
+      "sourceLabel": "i24NEWS, 6 בדצמבר 2026",
+      "notes": "בוועדה המיוחדת לחוק-יסוד: השפיטה, מול חברי הקואליציה היוצאת.",
+      "art": {
+        "artKey": "hero-art-shb-15-shalev-1370c95c.jpg",
+        "status": "provided",
+        "sha256": "1370c95cfec10db7fdbc7ddc3b0db6eb538e552f59a4b48374dbbdc4b4e50b94",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 52.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "52",
+      "reviewEntryId": "12-06 #37"
+    },
+    {
+      "n": 16,
+      "nameHe": "יונתן שלו",
+      "nameEn": "Yonatan Shalev",
+      "listSlot": 10,
+      "displayText": "״לך לבית הפנקייק״",
+      "quoteStatus": "attributed-paraphrase",
+      "date": "2026-12-06",
+      "rarity": "Rare",
+      "sources": [
+        "https://shakuf.co.il/66067",
+        "https://0404.co.il/article/1196753",
+        "https://x.com/TallyGotliv/status/2129564806759813573",
+        "https://rotter.net/forum/scoops1/974762.shtml"
+      ],
+      "sourceLabel": "שקוף, 6 בדצמבר 2026",
+      "extraSourceLabels": [
+        "חדשות 04, 6 בדצמבר 2026",
+        "X טלי גוטליב (סרטון), 6 בדצמבר 2026",
+        "רוטר (תמלול דברי גוטליב), 6 בדצמבר 2026"
+      ],
+      "notes": "בעימות בוועדה המיוחדת לחוק-יסוד: השפיטה.",
+      "art": {
+        "artKey": "hero-art-shb-16-shalev-548f73dc.jpg",
+        "status": "provided",
+        "sha256": "548f73dcdc5dc9c0bd7b589f0a9e79fbcef46cd77b3930813523224639e40d52",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 53.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "53",
+      "reviewEntryId": "12-06 #39"
+    },
+    {
+      "n": 17,
+      "nameHe": "בועז ביסמוט",
+      "nameEn": "Boaz Bismuth",
+      "partyId": "LIK",
+      "listSlot": 21,
+      "displayText": "״איך רמטכ\"ל לשעבר בוחר בטיבי על פני ביבי כשיש חזיתות פתוחות?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Common",
+      "sources": [
+        "https://13tv.co.il/item/news/politics/politics/txej7-905512731/",
+        "https://x.com/newsisrael13/status/2131483021182411141"
+      ],
+      "sourceLabel": "חדשות 13, 11 בדצמבר 2026",
+      "extraSourceLabels": [
+        "X חדשות 13, 11 בדצמבר 2026"
+      ],
+      "notes": "בריאיון לחדשות 13, בתום יומיים סוערים בכנסת.",
+      "art": {
+        "artKey": "hero-art-shb-17-bismuth-29c466af.jpg",
+        "status": "provided",
+        "sha256": "29c466af15cc280b59eaad9d6d5ccae2236831619e951ce65762934369ff8468",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 05.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "05",
+      "reviewEntryId": "12-11 #9"
+    },
+    {
+      "n": 18,
+      "nameHe": "בועז ביסמוט",
+      "nameEn": "Boaz Bismuth",
+      "partyId": "LIK",
+      "listSlot": 21,
+      "displayText": "״עכשיו מתברר שכשהבטיח גיוס חרדים, התכוון לממשלה, לא לצבא״",
+      "quoteStatus": "exact",
+      "date": "2026-12-09",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/BismuthBoaz/status/2130722072691405304",
+        "https://www.israelhayom.co.il/israelnow/article/22032803"
+      ],
+      "sourceLabel": "X בועז ביסמוט, 9 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ישראל היום, 9 בדצמבר 2026"
+      ],
+      "notes": "ב-X, אחרי פרסום מתווה הגיוס בהסכם עם יהדות התורה.",
+      "art": {
+        "artKey": "hero-art-shb-18-bismuth-ea6b2af4.jpg",
+        "status": "provided",
+        "sha256": "ea6b2af49f7eab4aca41c19878a8318074bc0ce483464d8017beb7393787a2c6",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 27.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "27",
+      "reviewEntryId": "12-09 #8"
+    },
+    {
+      "n": 19,
+      "nameHe": "בועז ביסמוט",
+      "nameEn": "Boaz Bismuth",
+      "partyId": "LIK",
+      "listSlot": 21,
+      "displayText": "״אם אני משקר, אני הופך לשר.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-09",
+      "rarity": "Rare",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_16840143.doc"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 9 בדצמבר 2026",
+      "notes": "בדיון במליאה.",
+      "art": {
+        "artKey": "hero-art-shb-19-bismuth-b074ae7f.jpg",
+        "status": "provided",
+        "sha256": "b074ae7ffd93a9866d2026fe2e28f40443ee217ea0e1c9e55c7df141a7585c91",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 28.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "28",
+      "reviewEntryId": "12-09 #12"
+    },
+    {
+      "n": 20,
+      "nameHe": "בנימין נתניהו",
+      "nameEn": "Benjamin Netanyahu",
+      "listSlot": 1,
+      "displayText": "״מוצ״ש בקפלן. כן, קראתם נכון. המחנה הלאומי בקפלן!״",
+      "quoteStatus": "shortened",
+      "date": "2026-12-11",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/netanyahu/status/2131295489463079287"
+      ],
+      "sourceLabel": "X נתניהו, 11 בדצמבר 2026",
+      "notes": "ב-X, יום אחרי ההשבעה, בקריאה לתומכיו להפגין בקפלן.",
+      "art": {
+        "artKey": "hero-art-shb-20-netanyahu-80b38b47.jpg",
+        "status": "provided",
+        "sha256": "80b38b47ee17262670f2db19affd444dd1a542e8044cd793aa239385da450745",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 10.4, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "10",
+      "reviewEntryId": "12-11 #25"
+    },
+    {
+      "n": 21,
+      "nameHe": "בנימין נתניהו",
+      "nameEn": "Benjamin Netanyahu",
+      "listSlot": 1,
+      "displayText": "״אתם קוראים לעצמכם מפלגת ישר, אתם הכול חוץ מישר״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.kan.org.il/content/kan-news/politic/live-1128383/liveid-1128720/",
+        "https://www.israelhayom.co.il/news/politics/article/22038575"
+      ],
+      "sourceLabel": "כאן חדשות, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ישראל היום, עדכונים שוטפים, 10 בדצמבר 2026"
+      ],
+      "notes": "בנאומו במליאה לפני הצבעת האמון.",
+      "art": {
+        "artKey": "hero-art-shb-21-netanyahu-a5118bdb.jpg",
+        "status": "provided",
+        "sha256": "a5118bdb31c8879bf00f0c0baed78ccbe6d3a4d5641308f510bf952dbd4bc0d0",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 18.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "18",
+      "reviewEntryId": "12-10 #15"
+    },
+    {
+      "n": 22,
+      "nameHe": "בנימין נתניהו",
+      "nameEn": "Benjamin Netanyahu",
+      "listSlot": 1,
+      "displayText": "״אני לא הולך הביתה״",
+      "quoteStatus": "shortened",
+      "date": "2026-12-08",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.ynet.co.il/news/article/ryui82hgqe",
+        "https://www.israelhayom.co.il/israelnow/article/22023525",
+        "https://www.c14.co.il/article/1832983",
+        "https://www.kipa.co.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA/1238390-0/",
+        "https://www.jdn.co.il/news/2782108/",
+        "https://www.kikar.co.il/news/netanyahu-asked-is-it-over-response",
+        "https://x.com/liorharari100/status/2130348242592210985",
+        "https://x.com/News_Secrets_of/status/2130345590303166659"
+      ],
+      "sourceLabel": "ynet (8.12 18:58) – מקור ראשי, 8 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ישראל היום, 8 בדצמבר 2026",
+        "ערוץ 14, 8 בדצמבר 2026",
+        "כיפה, 8 בדצמבר 2026",
+        "JDN, 8 בדצמבר 2026",
+        "כיכר השבת, 8 בדצמבר 2026",
+        "X ליאור הררי (19:06, כיתוב ״לשום מקום״), 8 בדצמבר 2026",
+        "X סודות News (18:55, כיתוב ״אני לא עוזב לשום מקום״), 8 בדצמבר 2026"
+      ],
+      "notes": "בסרטון שבו קרא להפגין מול הכנסת נגד ממשלת איזנקוט.",
+      "art": {
+        "artKey": "hero-art-shb-22-netanyahu-128bc564.jpg",
+        "status": "provided",
+        "sha256": "128bc564c2a2a58fb7c30457d1cfdf6486079eb93a59a95be6f681f54a86602c",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 32.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "32",
+      "reviewEntryId": "12-08 #6"
+    },
+    {
+      "n": 23,
+      "nameHe": "נפתלי בנט",
+      "nameEn": "Naftali Bennett",
+      "listSlot": 1,
+      "displayText": "״אני לא בקואליציה, אבל אני גם לא אוטומטית באופוזיציה״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Common",
+      "sources": [
+        "https://www.srugim.co.il/101018517-בנט-במסר-לאיזנקוט-מהפכת-המשרתים-בוא-תבוא",
+        "https://www.kipa.co.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA/%D7%A4%D7%95%D7%9C%D7%99%D7%98%D7%99/1238564-0"
+      ],
+      "sourceLabel": "סרוגים, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "כיפה, 10 בדצמבר 2026"
+      ],
+      "notes": "בהצהרה לקראת השבעת הממשלה, שנגדה הצביע.",
+      "art": {
+        "artKey": "hero-art-shb-23-bennett-936053ab.jpg",
+        "status": "provided",
+        "sha256": "936053ab0e45fbee447a332a60dfeb4caa0348c151c0269053584e3253af95f3",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 21.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "21",
+      "reviewEntryId": "12-10 #22"
+    },
+    {
+      "n": 24,
+      "nameHe": "נפתלי בנט",
+      "nameEn": "Naftali Bennett",
+      "listSlot": 1,
+      "displayText": "״לא הציעו לי שריון, לא הייתי רוצה ולא מעניין אותי להתקרב עם מקל״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Common",
+      "sources": [
+        "https://www.maariv.co.il/news/politics/article-1396417"
+      ],
+      "sourceLabel": "מעריב, 7 בדצמבר 2026",
+      "notes": "בתגובה לדיווחים על מתווה חנינה לנתניהו.",
+      "art": {
+        "artKey": "hero-art-shb-24-bennett-66292574.jpg",
+        "status": "provided",
+        "sha256": "662925745cc27bd1bf848dad2885a83a508d1258ca00a0c34816d0286be6c0e8",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 42.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "42",
+      "reviewEntryId": "12-07 #21"
+    },
+    {
+      "n": 25,
+      "nameHe": "נפתלי בנט",
+      "nameEn": "Naftali Bennett",
+      "listSlot": 1,
+      "displayText": "״עם סמוטריץ' נפגשתי כדי להגביר את הלחץ על נתניהו.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-06",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.mako.co.il/news-politics/2026_q4/Article-ba5b2c2383c42a1032.htm"
+      ],
+      "sourceLabel": "N12, 6 בדצמבר 2026",
+      "notes": "בריאיון לחדשות 12, על פגישתו החשאית עם סמוטריץ׳.",
+      "art": {
+        "artKey": "hero-art-shb-25-bennett-4f4f3156.jpg",
+        "status": "provided",
+        "sha256": "4f4f31560c2becbdfbd040d08fbf63051bdc723551008e49251b14fb7713e8ff",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 50.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "50",
+      "reviewEntryId": "12-06 #32"
+    },
+    {
+      "n": 26,
+      "nameHe": "אלי גולדשמידט",
+      "nameEn": "Eli Goldschmidt",
+      "partyId": "LIK",
+      "listSlot": 26,
+      "displayText": "״יש הקונה את עולמו בשעה אחת ויש המאבד את עולמו בשעה אחת״",
+      "quoteStatus": "exact",
+      "date": "2026-12-05",
+      "rarity": "Common",
+      "sources": [
+        "https://www.kan.org.il/content/kan-news/politic/live-1126576/liveid-1126708"
+      ],
+      "sourceLabel": "כאן 11, 5 בדצמבר 2026",
+      "notes": "בריאיון לכאן ב׳, לקראת הכרזת ״עלה בידי״ של איזנקוט.",
+      "art": {
+        "artKey": "hero-art-shb-26-goldschmidt-eb0abb3f.jpg",
+        "status": "provided",
+        "sha256": "eb0abb3f6b7d701939f8a645229d460bf571a60db1c5ef23334e96055ec2952e",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 54.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "54",
+      "reviewEntryId": "12-05 #2"
+    },
+    {
+      "n": 27,
+      "nameHe": "אלי גולדשמידט",
+      "nameEn": "Eli Goldschmidt",
+      "partyId": "LIK",
+      "listSlot": 26,
+      "displayText": "״יום חג בעזה, בטהרן ובמפקדת חיזבאללה.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-06",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/EliGold_schmidt/status/2129661575648969141",
+        "https://www.mako.co.il/news-politics/2026_q4/Article-f685746f7bc42a1032.htm"
+      ],
+      "sourceLabel": "X @EliGold_schmidt, 6 בדצמבר 2026",
+      "extraSourceLabels": [
+        "N12, 6 בדצמבר 2026"
+      ],
+      "notes": "דקות אחרי שאיזנקוט הודיע שהצליח להרכיב ממשלה.",
+      "art": {
+        "artKey": "hero-art-shb-27-goldschmidt-33563762.jpg",
+        "status": "provided",
+        "sha256": "3356376277b7cd5fe54cb2ee8fa69646b7d61824b60cc35a92b77ac226bf4ad8",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 47.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "47",
+      "reviewEntryId": "12-06 #21"
+    },
+    {
+      "n": 28,
+      "nameHe": "אלמוג כהן",
+      "nameEn": "Almog Cohen",
+      "partyId": "LIK",
+      "listSlot": 13,
+      "displayText": "״מכרתם את צה\"ל, תתביישו״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Common",
+      "sources": [
+        "https://www.israelhayom.co.il/news/politics/article/22038575",
+        "https://x.com/Knesset99/status/2131053731709866342"
+      ],
+      "sourceLabel": "ישראל היום, עדכונים שוטפים, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "X ערוץ כנסת 99, 10 בדצמבר 2026"
+      ],
+      "notes": "בקריאת ביניים בנאום איזנקוט במליאה; הוצא מהאולם עד ההצבעה.",
+      "art": {
+        "artKey": "hero-art-shb-28-almogcohen-a28cad9e.jpg",
+        "status": "provided",
+        "sha256": "a28cad9e2404824e796d2604d8825c98b2e4e8f9cb0cca1957c1082df5cffaf2",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 17.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "17",
+      "reviewEntryId": "12-10 #9"
+    },
+    {
+      "n": 29,
+      "nameHe": "אלמוג כהן",
+      "nameEn": "Almog Cohen",
+      "partyId": "LIK",
+      "listSlot": 13,
+      "displayText": "״איך, ילד נזלת, איך אתה מוכר את חיילי צה\"ל?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-06",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.i24news.co.il/news/news/politics/knesset-committee-clashes",
+        "https://www.kipa.co.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA/%D7%A4%D7%95%D7%9C%D7%99%D7%98%D7%99/1238180-0"
+      ],
+      "sourceLabel": "i24NEWS, 6 בדצמבר 2026",
+      "extraSourceLabels": [
+        "כיפה, 6 בדצמבר 2026"
+      ],
+      "notes": "בוועדה המיוחדת לחוק-יסוד: השפיטה; הוצא מהאולם.",
+      "art": {
+        "artKey": "hero-art-shb-29-almogcohen-bf82c311.jpg",
+        "status": "provided",
+        "sha256": "bf82c31177d825ef82875fe659c28d80fb2ca044b782b23ee72aead200a1e64d",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 48.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "48",
+      "reviewEntryId": "12-06 #24"
+    },
+    {
+      "n": 30,
+      "nameHe": "אמיר אוחנה",
+      "nameEn": "Amir Ohana",
+      "listSlot": 3,
+      "displayText": "״חברת הכנסת גוטליב, לא חייבים למלא את החלל שבין דובר לדובר. לא חייבים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-08",
+      "rarity": "Common",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_16294792.doc"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 8 בדצמבר 2026",
+      "notes": "כיו״ר הישיבה במליאה, לח״כ טלי גוטליב.",
+      "art": {
+        "artKey": "hero-art-shb-30-ohana-2f8e1875.jpg",
+        "status": "provided",
+        "sha256": "2f8e18757c13762b40b66647a2510e262a6dc03f51e2e4de69cc0bb60df53a52",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 34.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "34",
+      "reviewEntryId": "12-08 #10"
+    },
+    {
+      "n": 31,
+      "nameHe": "אמיר אוחנה",
+      "nameEn": "Amir Ohana",
+      "listSlot": 3,
+      "displayText": "״במשפט שלמה אנחנו האמא האמיתית, אנחנו לא מוכנים להגיד לא יהיה צבא, ולא יהיה שב״כ, ולא יהיה חיל אוויר.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/AmirOhana/status/2130004093108469990"
+      ],
+      "sourceLabel": "X @AmirOhana, 7 בדצמבר 2026",
+      "notes": "ב-X, נגד הממשלה המסתמנת.",
+      "art": {
+        "artKey": "hero-art-shb-31-ohana-56a3d549.jpg",
+        "status": "provided",
+        "sha256": "56a3d549275a6ebdfe1e94b2fe55c633078b1937db470d52654cc4e9f378eed9",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 41.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "41",
+      "reviewEntryId": "12-07 #20"
+    },
+    {
+      "n": 32,
+      "nameHe": "יאיר לפיד",
+      "nameEn": "Yair Lapid",
+      "listSlot": 2,
+      "displayText": "״היום לפני 36 שנה עלה בידי לשכנע את ליהיא לפיד להתחתן איתי. עדיין ההישג הכי גדול שלי בחיים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-06",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/yairlapid/status/2129452228347916773",
+        "https://www.kipa.co.il/%D7%91%D7%A8%D7%A0%D7%96%D7%94/1238186-0"
+      ],
+      "sourceLabel": "X @yairlapid, 6 בדצמבר 2026",
+      "extraSourceLabels": [
+        "כיפה, 6 בדצמבר 2026"
+      ],
+      "notes": "ב-X, ביום נישואיו ה-36, שעות לפני ״עלה בידי״ של איזנקוט.",
+      "art": {
+        "artKey": "hero-art-shb-32-lapid-987a6d04.jpg",
+        "status": "provided",
+        "sha256": "987a6d0411d11bcdc8574ae81d2b04aa73e5bbeb46c1723d7bbf1964a246c9ed",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 51.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "51",
+      "reviewEntryId": "12-06 #35"
+    },
+    {
+      "n": 33,
+      "nameHe": "יאיר לפיד",
+      "nameEn": "Yair Lapid",
+      "listSlot": 2,
+      "displayText": "״אם אבא שלי היה יודע שיום אחד נשב ביחד באותו שולחן ממשלה - הוא היה קם מהקבר״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.srugim.co.il/101018578-יאיר-לפיד-בווידוי-אישי-אבא-שלי-היה-קם"
+      ],
+      "sourceLabel": "סרוגים, 11 בדצמבר 2026",
+      "notes": "ליד שולחן הממשלה החדשה, כשישב ליד השר גולדקנופף.",
+      "art": {
+        "artKey": "hero-art-shb-33-lapid-4cf8a125.jpg",
+        "status": "provided",
+        "sha256": "4cf8a12503f7f8f4c086b74c0c1bb19f3d8360d21b3a16fccb1aa3f01364cc21",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 07.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "07",
+      "reviewEntryId": "12-11 #21"
+    },
+    {
+      "n": 34,
+      "nameHe": "יאיר פינק",
+      "nameEn": "Yaya Fink",
+      "listSlot": 5,
+      "displayText": "״הפגנה היא זכות יסוד בדמוקרטיה. בהצלחה בקפלן, השארנו לכם נקי.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/yayafink/status/2131322820085129718",
+        "https://x.com/netanyahu/status/2131295489463079287"
+      ],
+      "sourceLabel": "X יאיא פינק, 11 בדצמבר 2026",
+      "extraSourceLabels": [
+        "X נתניהו, 11 בדצמבר 2026"
+      ],
+      "notes": "ב-X, בתגובה לקריאת נתניהו להפגין בקפלן.",
+      "art": {
+        "artKey": "hero-art-shb-34-fink-b0478225.jpg",
+        "status": "provided",
+        "sha256": "b0478225883a9edee17ac476f5cdfff1adf8384708898d66ec105ed8f5ab2874",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 09.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "09",
+      "reviewEntryId": "12-11 #23"
+    },
+    {
+      "n": 35,
+      "nameHe": "יאיר פינק",
+      "nameEn": "Yaya Fink",
+      "listSlot": 5,
+      "displayText": "״החלפתי במקום את טלי גוטליב. דרך אגב, היא השאירה לי את הכפכפים. תודה.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/yayafink/status/2131126312719069263"
+      ],
+      "sourceLabel": "X יאיא פינק, 10 בדצמבר 2026",
+      "notes": "ב-X, אחרי ההשבעה, כשעבר למושבי הקואליציה במליאה.",
+      "art": {
+        "artKey": "hero-art-shb-35-fink-b6fa68b5.jpg",
+        "status": "provided",
+        "sha256": "b6fa68b56543dae13017ca62701b046eb9af0ea1f028282f96c5745db769627e",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 22.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "22",
+      "reviewEntryId": "12-10 #24"
+    },
+    {
+      "n": 36,
+      "nameHe": "יעקב אשר",
+      "nameEn": "Yaakov Asher",
+      "listSlot": 1,
+      "displayText": "״אין כזה דבר. או שכולם נכנסים יחד, או שאף אחד לא נכנס.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.ynet.co.il/news/article/bkbf1yvxmg"
+      ],
+      "sourceLabel": "ynet, 7 בדצמבר 2026",
+      "notes": "בהדלקת נר חנוכה בביתו, על אחדות יהדות התורה.",
+      "art": {
+        "artKey": "hero-art-shb-36-asher-88c89868.jpg",
+        "status": "provided",
+        "sha256": "88c898680ffdcfda0ca1135db4c852b765252f5ba595eba4fc43433208917327",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 38.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "38",
+      "reviewEntryId": "12-07 #15"
+    },
+    {
+      "n": 37,
+      "nameHe": "יעקב אשר",
+      "nameEn": "Yaakov Asher",
+      "listSlot": 1,
+      "displayText": "״בצלאל היקר, אני, בניגוד אליך, לא הייתי צריך לצרף את פייגלין כדי לעבור את אחוז החסימה״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.c14.co.il/article/1838028",
+        "https://ch10.co.il/news/1119701",
+        "https://www.israelhayom.co.il/news/politics/article/22038575"
+      ],
+      "sourceLabel": "ערוץ 14, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "חרדים10, 10 בדצמבר 2026",
+        "ישראל היום, עדכונים שוטפים, 10 בדצמבר 2026"
+      ],
+      "notes": "בתגובת לשכתו לסמוטריץ׳, ערב השבעת הממשלה.",
+      "art": {
+        "artKey": "hero-art-shb-37-asher-99c8bc3c.jpg",
+        "status": "provided",
+        "sha256": "99c8bc3c4dfc2775d210cc9085cb5da499899ea554004a3c05751aa3d9b08695",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 19.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "19",
+      "reviewEntryId": "12-10 #17"
+    },
+    {
+      "n": 38,
+      "nameHe": "ישראל כץ",
+      "nameEn": "Israel Katz",
+      "listSlot": 6,
+      "displayText": "״עדיף היה לי להיפגש ישירות עם אחמד טיבי, שהחל ממחר יהיה הבוס האמיתי״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/Israel_katz/status/2130976928005857731",
+        "https://www.kan.org.il/content/kan-news/politic/live-1128383/liveid-1128584/"
+      ],
+      "sourceLabel": "X ישראל כ״ץ, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "כאן חדשות, 10 בדצמבר 2026"
+      ],
+      "notes": "ב-X, כשר הביטחון היוצא, אחרי שליברמן סירב לטקס חילופים.",
+      "art": {
+        "artKey": "hero-art-shb-38-katz-3a562e6e.jpg",
+        "status": "provided",
+        "sha256": "3a562e6ee06ba8686e15b7c9695b502d9c48eb1f30f406fbb30369a31ea3afb8",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 23.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "23",
+      "reviewEntryId": "12-10 #25"
+    },
+    {
+      "n": 39,
+      "nameHe": "ישראל כץ",
+      "nameEn": "Israel Katz",
+      "listSlot": 6,
+      "displayText": "״איזנקוט מיהר להודיע \"עלה בידי\" רק כדי למנוע אפשרות של תקיפה משותפת ישראלית-אמריקאית באיראן לפני הקמת הממשלה.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/Israel_katz/status/2129857511255671024",
+        "https://www.ynet.co.il/news/article/s1rbzy4gqe",
+        "https://www.kan.org.il/content/kan-news/defense/1127336/",
+        "https://www.israelhayom.co.il/news/politics/article/22012257",
+        "https://www.mako.co.il/news-politics/2026_q4/Article-fd6070a72af42a1032.htm"
+      ],
+      "sourceLabel": "X ישראל כ״ץ, 7 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ynet, 7 בדצמבר 2026",
+        "כאן 11, 7 בדצמבר 2026",
+        "ישראל היום, 7 בדצמבר 2026",
+        "N12 / מאקו, 7 בדצמבר 2026"
+      ],
+      "notes": "ב-X, על הודעת איזנקוט שהצליח להרכיב ממשלה.",
+      "art": {
+        "artKey": "hero-art-shb-39-katz-3ec139e8.jpg",
+        "status": "provided",
+        "sha256": "3ec139e8b534c1c2fef08f768c71340dc541fe7721982cad8df6783546d51b87",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 44.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "44",
+      "reviewEntryId": "12-07 #23"
+    },
+    {
+      "n": 40,
+      "nameHe": "מתן כהנא",
+      "nameEn": "Matan Kahana",
+      "partyId": "YSR",
+      "listSlot": 5,
+      "displayText": "״המכשול המרכזי להקמת ממשלת אחדות היה ועודנו חוסר היכולת לבנות אמון מול נתניהו״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Common",
+      "sources": [
+        "https://www.srugim.co.il/101018593-החכ-ממפלגתו-של-איזנקוט-מטיל-פצצה-אני"
+      ],
+      "sourceLabel": "סרוגים, 11 בדצמבר 2026",
+      "notes": "בהודעה כיו״ר הכנסת, יום אחרי השבעת ממשלת איזנקוט.",
+      "art": {
+        "artKey": "hero-art-shb-40-kahana-6bc4dbb1.jpg",
+        "status": "provided",
+        "sha256": "6bc4dbb1d782a84ecf44e89c96271a19edf66d1def85f387aa4640cfeb42a4d3",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 01.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "01",
+      "reviewEntryId": "12-11 #2"
+    },
+    {
+      "n": 41,
+      "nameHe": "מתן כהנא",
+      "nameEn": "Matan Kahana",
+      "partyId": "YSR",
+      "listSlot": 5,
+      "displayText": "״אני מנסה להגן עליך מהצעקות״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.israelhayom.co.il/news/politics/article/22041584",
+        "https://www.israelhayom.co.il/news/politics/article/22038575"
+      ],
+      "sourceLabel": "ישראל היום, הנאומים הסוערים, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ישראל היום, עדכונים שוטפים, 10 בדצמבר 2026"
+      ],
+      "notes": "כיו״ר הכנסת, לנתניהו, על רקע הצעקות במליאה בדיון ההשבעה.",
+      "art": {
+        "artKey": "hero-art-shb-41-kahana-01cdf691.jpg",
+        "status": "provided",
+        "sha256": "01cdf6910bfa7dbb47fa94075c51f10b9e2af0b8fc78824daffe60532447d9f8",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 13.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "13",
+      "reviewEntryId": "12-10 #4"
+    },
+    {
+      "n": 42,
+      "nameHe": "ניר ברקת",
+      "nameEn": "Nir Barkat",
+      "partyId": "LIK",
+      "listSlot": 24,
+      "displayText": "״עכשיו לא חשוב להיות צודקים אלא להיות חכמים״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Common",
+      "sources": [
+        "https://www.israelhayom.co.il/news/politics/article/22038575",
+        "https://www.srugim.co.il/101018510-דרמה-בליכוד-אין-לראש-הממשלה-זכות-לעשות"
+      ],
+      "sourceLabel": "ישראל היום, עדכונים שוטפים, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "סרוגים, ההקלטה מהסיעה, 10 בדצמבר 2026"
+      ],
+      "notes": "בישיבת סיעת הליכוד, שעות לפני ההשבעה, בקריאה לנתניהו לפנות את מקומו.",
+      "art": {
+        "artKey": "hero-art-shb-42-barkat-c0ee00d8.jpg",
+        "status": "provided",
+        "sha256": "c0ee00d8bc43d63f30a7cb64591335f5c6697d13c444976b484699d9526f7226",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 14.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "14",
+      "reviewEntryId": "12-10 #5"
+    },
+    {
+      "n": 43,
+      "nameHe": "ניר ברקת",
+      "nameEn": "Nir Barkat",
+      "partyId": "LIK",
+      "listSlot": 24,
+      "displayText": "״אחרי שאיבדת את אמון השותפים שלך, הדרך היחידה היא שתתפטר מראשות הליכוד כדי לאפשר לח\"כ אחר להוביל״",
+      "quoteStatus": "attributed-paraphrase",
+      "date": "2026-12-10",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.haaretz.co.il/news/politi/2026-12-10/ty-article/000001a2-6057-dae2-a9af-6c7f780d0000",
+        "https://www.kan.org.il/content/kan-news/politic/live-1128383/liveid-1128661/"
+      ],
+      "sourceLabel": "הארץ, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "כאן חדשות, 10 בדצמבר 2026"
+      ],
+      "notes": "בישיבת סיעת הליכוד, שעות לפני השבעת הממשלה.",
+      "art": {
+        "artKey": "hero-art-shb-43-barkat-72bb8b96.jpg",
+        "status": "provided",
+        "sha256": "72bb8b96ab77213410617f94548270cb344ca87f49476b445ce5e61380f245b4",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 15.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "15",
+      "reviewEntryId": "12-10 #6"
+    },
+    {
+      "n": 44,
+      "nameHe": "שלמה קרעי",
+      "nameEn": "Shlomo Karhi",
+      "partyId": "LIK",
+      "listSlot": 23,
+      "displayText": "״חילי היקר, כשר החינוך המיועד של מדינת ישראל, מה המסר החינוכי שאתה מעביר לילדי ישראל: כשקשה לכם תברחו?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/shlomo_karhi/status/2129984679881388393"
+      ],
+      "sourceLabel": "X @shlomo_karhi, 7 בדצמבר 2026",
+      "notes": "ב-X, לח״כ חילי טרופר, על רקע הדיווחים שיתפטר מהכנסת.",
+      "art": {
+        "artKey": "hero-art-shb-44-karhi-3a723e71.jpg",
+        "status": "provided",
+        "sha256": "3a723e714727649de1632208739e8ff2d9d83d8f49863c02fd13a6ce476b9124",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 37.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "37",
+      "reviewEntryId": "12-07 #9"
+    },
+    {
+      "n": 45,
+      "nameHe": "שלמה קרעי",
+      "nameEn": "Shlomo Karhi",
+      "partyId": "LIK",
+      "listSlot": 23,
+      "displayText": "״אפשר גם להגיש הצעת חוק בת ארבע מילים: חוק-יסוד: הכנסת – בטל. למה צריך את הכנסת?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-06",
+      "rarity": "Common",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_16631950.doc"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 6 בדצמבר 2026",
+      "notes": "בדיון במליאה על ביטול חוק השידורים.",
+      "art": {
+        "artKey": "hero-art-shb-45-karhi-f8f228de.jpg",
+        "status": "provided",
+        "sha256": "f8f228de96e4a4eb8165b499b4c01d032309032f9b2a6877a6bdd6f8c90a496a",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 45.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "45",
+      "reviewEntryId": "12-06 #10"
+    },
+    {
+      "n": 46,
+      "nameHe": "אחמד טיבי",
+      "nameEn": "Ahmad Tibi",
+      "listSlot": 2,
+      "displayText": "״אם נתניהו היה צריך חכים ערבים הוא היה נותן לי אחריות על המפעל הביולוגי בנס ציונה״",
+      "quoteStatus": "attributed-paraphrase",
+      "date": "2026-12-10",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/NoaShpigel/status/2131046829231849906",
+        "https://x.com/danielamram3/status/2131060795715014776",
+        "https://x.com/HezkeiB/status/2131049047137923339",
+        "https://www.ynet.co.il/news/article/rkwhfrdexg"
+      ],
+      "sourceLabel": "X נועה שפיגל, הארץ, 10 בדצמבר 2026",
+      "extraSourceLabels": [
+        "X דניאל עמרם, 10 בדצמבר 2026",
+        "X חזקי ברוך, ערוץ 7, 10 בדצמבר 2026",
+        "ynet (מורן אזולאי, נוסח שונה), 10 בדצמבר 2026"
+      ],
+      "notes": "לתקשורת בכנסת, ביום השבעת ממשלת איזנקוט.",
+      "art": {
+        "artKey": "hero-art-shb-46-tibi-7f030937.jpg",
+        "status": "provided",
+        "sha256": "7f030937c939a9cddb42bc43d0d4e5696479fd360eb3384fd72b4392e23eb80f",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 11.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "11",
+      "reviewEntryId": "12-10 #1"
+    },
+    {
+      "n": 47,
+      "nameHe": "אליסף פרץ",
+      "nameEn": "Eliasaf Peretz",
+      "partyId": "YSR",
+      "listSlot": 20,
+      "displayText": "״אני לא גיבור ולא רואה בעצמי כזה, אני מצביע בלב כואב ובלי שום תחושת ניצחון״",
+      "quoteStatus": "exact",
+      "date": "2026-12-10",
+      "rarity": "Common",
+      "sources": [
+        "https://www.inn.co.il/news/712894"
+      ],
+      "sourceLabel": "ערוץ 7, 10 בדצמבר 2026",
+      "notes": "בהודעה סביב הצבעת האמון, שבה הצביע נגד הממשלה.",
+      "art": {
+        "artKey": "hero-art-shb-47-peretz-de017303.jpg",
+        "status": "provided",
+        "sha256": "de0173034373dc5292b8956bab050799d05d528decdf2e522ea32a7df1b08424",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 16.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "16",
+      "reviewEntryId": "12-10 #8"
+    },
+    {
+      "n": 48,
+      "nameHe": "אלישע מדן",
+      "nameEn": "Elisha Madan",
+      "partyId": "LIK",
+      "listSlot": 15,
+      "displayText": "״אנחנו נסתובב עם האוהל הזה בכל הארץ, בצפון, בדרום, במרכז, בערים, בקיבוצים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.kipa.co.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA/1238588-0",
+        "https://x.com/bezalelsm/status/2131269970008920322"
+      ],
+      "sourceLabel": "כיפה, 11 בדצמבר 2026",
+      "extraSourceLabels": [
+        "X סמוטריץ׳, 11 בדצמבר 2026"
+      ],
+      "notes": "בקיפול ״אוהל האחדות״, עם השבעת הממשלה.",
+      "art": {
+        "artKey": "hero-art-shb-48-madan-20caedd3.jpg",
+        "status": "provided",
+        "sha256": "20caedd3d36d238831e36962e3f366ab176dfdcee85ac4e82f5e203ebc90c788",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 03.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "03",
+      "reviewEntryId": "12-11 #7"
+    },
+    {
+      "n": 49,
+      "nameHe": "בצלאל סמוטריץ",
+      "nameEn": "Bezalel Smotrich",
+      "listSlot": 1,
+      "displayText": "״עולה לי בבריאות להגיד משפט כזה - אבל בנט צודק בעובדות״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Common",
+      "sources": [
+        "https://www.walla.co.il/news/israel/383964932"
+      ],
+      "sourceLabel": "וואלה, 7 בדצמבר 2026",
+      "notes": "בישיבת סיעת הציונות הדתית בכנסת.",
+      "art": {
+        "artKey": "hero-art-shb-49-smotrich-11b4ebec.jpg",
+        "status": "provided",
+        "sha256": "11b4ebece901bf5a69c9839297d31de360f86cd5fefd4b1b11e84670ed973a5a",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 39.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "39",
+      "reviewEntryId": "12-07 #18"
+    },
+    {
+      "n": 50,
+      "nameHe": "יאיר גולן",
+      "nameEn": "Yair Golan",
+      "listSlot": 1,
+      "displayText": "״ואמרנו שנעיף את נתניהו. עמדנו בכל אחת מההבטחות.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-08",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/YairGolan1/status/2130365602732880050",
+        "https://www.instagram.com/p/Dgsr7QOILWc/"
+      ],
+      "sourceLabel": "X יאיר גולן, 8 בדצמבר 2026",
+      "extraSourceLabels": [
+        "אינסטגרם סרוגים, 8 בדצמבר 2026"
+      ],
+      "notes": "ב-X, אחרי שוועידת הדמוקרטים אישרה את ההצטרפות לממשלה.",
+      "art": {
+        "artKey": "hero-art-shb-50-golan-54f0ccf3.jpg",
+        "status": "provided",
+        "sha256": "54f0ccf3aeb840b5494cb5ab7560ae5d0d5577c50b5d44af321974f8a1a75f7e",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 35.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "35",
+      "reviewEntryId": "12-08 #26"
+    },
+    {
+      "n": 51,
+      "nameHe": "יוסף ג׳בארין",
+      "nameEn": "Yousef Jabareen",
+      "listSlot": 1,
+      "displayText": "״ואנחנו נעשה זאת באמצעות 11 אצבעות, ששוות פי 11 יותר מהאצבע של בנט״",
+      "quoteStatus": "exact",
+      "date": "2026-12-05",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.srugim.co.il/101017940-גבארין-11-האצבעות-של-המשותפת-יחליפו-את"
+      ],
+      "sourceLabel": "סרוגים, 5 בדצמבר 2026",
+      "notes": "בהודעה כיו״ר הרשימה המשותפת, לפני ״עלה בידי״ של איזנקוט.",
+      "art": {
+        "artKey": "hero-art-shb-51-jabareen-44fd0ed0.jpg",
+        "status": "provided",
+        "sha256": "44fd0ed0317e6ba9bd95efc08517ebeba43c0c320a4b201711037ab643ae57c9",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 55.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "55",
+      "reviewEntryId": "12-05 #3"
+    },
+    {
+      "n": 52,
+      "nameHe": "יועז הנדל",
+      "nameEn": "Yoaz Hendel",
+      "listSlot": 1,
+      "displayText": "״הבעיה היא שאנחנו עם מלא אנשים טובים בדרך לנפילה מהמצוק.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/YoazHendel1/status/2131380259677204712"
+      ],
+      "sourceLabel": "X יועז הנדל, 11 בדצמבר 2026",
+      "notes": "ב-X, יום אחרי השבעת הממשלה שהוא מתנגד לה.",
+      "art": {
+        "artKey": "hero-art-shb-52-hendel-1685af0a.jpg",
+        "status": "provided",
+        "sha256": "1685af0aa4d6d6ac1a7e0dac99ad0a0b3c198d4baf40b8b76ce6750a04e580c3",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 08.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "08",
+      "reviewEntryId": "12-11 #22"
+    },
+    {
+      "n": 53,
+      "nameHe": "לירן אבישר בן חורין",
+      "nameEn": "Liran Avishar Ben Horin",
+      "partyId": "BYD",
+      "listSlot": 5,
+      "displayText": "״איזו אהבה״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.instagram.com/p/Dg0mwTaxvMh/",
+        "https://www.kikar.co.il/political-news/bennett-avishar-ben-horin-applause-vote",
+        "https://x.com/WallaNews/status/2131275451478012012",
+        "https://www.israelhayom.co.il/news/trending-online/article/22044137"
+      ],
+      "sourceLabel": "N12 באינסטגרם, 11 בדצמבר 2026",
+      "extraSourceLabels": [
+        "כיכר השבת, 11 בדצמבר 2026",
+        "X וואלה, 11 בדצמבר 2026",
+        "ישראל היום, 11 בדצמבר 2026"
+      ],
+      "notes": "במליאה, אחרי שבנט הצביע נגד ממשלת איזנקוט וגוש נתניהו מחא לו כפיים.",
+      "art": {
+        "artKey": "hero-art-shb-53-avishar-8ac60ec8.jpg",
+        "status": "provided",
+        "sha256": "8ac60ec85c7e64b729bc0512756df22f0a2bb039a07565c9c766b76a7a82ee6c",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 02.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "f",
+      "reviewCardId": "02",
+      "reviewEntryId": "12-11 #5"
+    },
+    {
+      "n": 54,
+      "nameHe": "מיכל רוזין",
+      "nameEn": "Michal Rozin",
+      "partyId": "DEM",
+      "listSlot": 8,
+      "displayText": "״זו שנה רביעית ברציפות שבה נרצחים למעלה מ-200 בני אדם, ומה קורה עם שר הטיקטוק?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-08",
+      "rarity": "Common",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_16294792.doc"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 8 בדצמבר 2026",
+      "notes": "בדיון במליאה על הפשיעה בחברה הערבית.",
+      "art": {
+        "artKey": "hero-art-shb-54-rozin-68c82b60.jpg",
+        "status": "provided",
+        "sha256": "68c82b608b7c603a6a4efb494287adf259303788e17df9d65c2ab6923febd040",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 33.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "f",
+      "reviewCardId": "33",
+      "reviewEntryId": "12-08 #8"
+    },
+    {
+      "n": 55,
+      "nameHe": "משה סעדה",
+      "nameEn": "Moshe Saada",
+      "partyId": "LIK",
+      "listSlot": 17,
+      "displayText": "״אחרי שנה של דיונים מחוקקים, ועכשיו אומרים לנו: שבוע, שבועיים – מבטלים את כל החוקים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Common",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_16255398.doc"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 7 בדצמבר 2026",
+      "notes": "בדיון במליאה על ביטול חוקי מערכת המשפט.",
+      "art": {
+        "artKey": "hero-art-shb-55-saada-10bc51ae.jpg",
+        "status": "provided",
+        "sha256": "10bc51ae1284cd6c7042d59a77953d6b53850f9432e10e52363a9388077f80e8",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 36.2, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "36",
+      "reviewEntryId": "12-07 #4"
+    },
+    {
+      "n": 56,
+      "nameHe": "עמיחי שיקלי",
+      "nameEn": "Amichai Chikli",
+      "partyId": "LIK",
+      "listSlot": 14,
+      "displayText": "״המרד של אתמול בלילה הוא רק ההתחלה״",
+      "quoteStatus": "exact",
+      "date": "2026-12-11",
+      "rarity": "Common",
+      "sources": [
+        "https://www.kipa.co.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA/1238614-0"
+      ],
+      "sourceLabel": "כיפה, 11 בדצמבר 2026",
+      "notes": "ב-X, יממה אחרי ההשבעה, על ח״כים מגוש השינוי שהצביעו נגד.",
+      "art": {
+        "artKey": "hero-art-shb-56-chikli-3dbcbce7.jpg",
+        "status": "provided",
+        "sha256": "3dbcbce77adc97279b9811e79ef70c232fbcd64fd4f5162eeb3a95512a183133",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 04.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "04",
+      "reviewEntryId": "12-11 #8"
+    },
+    {
+      "n": 57,
+      "nameHe": "שמחה רוטמן",
+      "nameEn": "Simcha Rothman",
+      "listSlot": 4,
+      "displayText": "״אנחנו חיים בעולם השקר. אם היו מחברים את הציטוטים של גדי איזנקוט ויאיר לפיד למכונת אמת - היא הייתה נשרפת״",
+      "quoteStatus": "exact",
+      "date": "2026-12-07",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.walla.co.il/news/israel/383964996",
+        "https://www.maariv.co.il/news/politics/article-1396358"
+      ],
+      "sourceLabel": "וואלה, 7 בדצמבר 2026",
+      "extraSourceLabels": [
+        "מעריב, 7 בדצמבר 2026"
+      ],
+      "notes": "בריאיון ל-103FM, על רקע ביטול חוקי השפיטה.",
+      "art": {
+        "artKey": "hero-art-shb-57-rothman-a67ad62b.jpg",
+        "status": "provided",
+        "sha256": "a67ad62ba26bfa94e9e5619bf4346c9da554364ddac6d3f70cc25af101582635",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 40.1, paper normalised to #FAF7F0."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "40",
+      "reviewEntryId": "12-07 #19"
+    }
+  ]
+}

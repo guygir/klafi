@@ -8,7 +8,7 @@ import {
 } from "../public/numbered-copies.js";
 import { stampEligible, stampKey, stampMax } from "../server/numbered.js";
 
-const sets = ["set-5", "set-7", "set-8", "set-9", "set-10"];
+const sets = ["set-5", "set-7", "set-8", "set-9", "set-10", "set-11"];
 
 test("sets 7 and 8: UC has 2 numbered copies, R has 1, C none, regardless of list slot", () => {
   for (const releaseSetId of ["set-7", "set-8"]) {
