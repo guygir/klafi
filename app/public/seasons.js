@@ -13,7 +13,7 @@ export const SEASONS = Object.freeze([
   Object.freeze({
     id: 2,
     nameHe: "עונה 2",
-    setIds: Object.freeze(["set-9", "set-10"]),
+    setIds: Object.freeze(["set-9", "set-10", "set-11"]),
     startsAt: "2026-12-01T00:00:00+02:00",
   }),
 ]);
