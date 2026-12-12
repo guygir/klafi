@@ -244,7 +244,7 @@ const MOMENT_SETS = Object.freeze({
   },
   "set-11": {
     idPrefix: "SET11",
-    letters: "שבע",
+    letters: "השב",
     nameHe: "השבעה",
     nameEn: "Swearing-In",
     releaseSetId: "set-11",
