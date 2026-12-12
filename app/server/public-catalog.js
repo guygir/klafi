@@ -218,6 +218,7 @@ const MOMENT_SETS = Object.freeze({
     nameHe: "נובמבר",
     nameEn: "November",
     releaseSetId: "set-9",
+    paperArt: true,
     releaseOrder: 15,
     binderGroup: "set-9",
     sourceIdPrefix: "set9",
@@ -233,6 +234,7 @@ const MOMENT_SETS = Object.freeze({
     nameHe: "דצמבר",
     nameEn: "December",
     releaseSetId: "set-10",
+    paperArt: true,
     releaseOrder: 16,
     binderGroup: "set-10",
     sourceIdPrefix: "set10",
@@ -248,6 +250,7 @@ const MOMENT_SETS = Object.freeze({
     nameHe: "השבעה",
     nameEn: "Swearing-In",
     releaseSetId: "set-11",
+    paperArt: true,
     releaseOrder: 17,
     binderGroup: "set-11",
     sourceIdPrefix: "set11",
@@ -317,6 +320,8 @@ export function runtimeMomentCard(candidate, extras = {}, setId = "set-5") {
     // An explicit party line on the card: the members-list "former party" note does not apply.
     partyOverride: Boolean(candidate.partyId),
     artKey: candidate.art?.artKey || null,
+    // Stamped on the card so a page opened before this set shipped still draws it right.
+    ...(meta.paperArt ? { frame: "fullart-v1", artStyle: "paper" } : {}),
     walkout: {
       kind: "quote",
       text: candidate.displayText,

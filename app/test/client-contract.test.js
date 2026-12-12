@@ -1522,3 +1522,9 @@ test("leagues: one room with a confirmed leave, cached first paint, never a pend
   assert.doesNotMatch(tips, /ring: "\.bottom-nav, #open-advocacy/);
   assert.match(tips, /לדווח על באגים, לבקש פיצ׳רים/);
 });
+
+test("paper layout follows the card's own stamp before the hard-coded set list", async () => {
+  const appJs = await readFile(path.join(publicDir, "app.js"), "utf8");
+  assert.match(appJs, /function isPaperArtCard\(card\) \{\s*return card\?\.artStyle === "paper" \|\| PAPER_ART_SET_IDS\.has\(card\?\.releaseSetId\);/);
+  assert.equal((appJs.match(/PAPER_ART_SET_IDS\.has/g) || []).length, 1, "every paper check goes through isPaperArtCard");
+});

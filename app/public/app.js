@@ -83,6 +83,10 @@ const PENDING_REPORTS_KEY = "kalpi-pending-reports";
 const PENDING_MUTATIONS_KEY = "kalpi-pending-mutations";
 /** Sets drawn as ink doodles on cream paper: the card fades into paper with ink text. */
 const PAPER_ART_SET_IDS = new Set(["set-9", "set-10", "set-11"]);
+/** The card's own stamp wins, so a page opened before a new paper set shipped still draws it on paper. */
+function isPaperArtCard(card) {
+  return card?.artStyle === "paper" || PAPER_ART_SET_IDS.has(card?.releaseSetId);
+}
 const STATIC_DATA_VERSION = "visible-sets-11-hashbaa";
 const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11"];
 const TRADE_BOARD_PAGE_SIZE = 3;
@@ -4986,7 +4990,7 @@ function cardMarkup(card, instance = {}, { reveal = false, progressiveStage = nu
   const lastCopyWarning = tradeCopies && warnLastCopy && copies === 1;
   const frame = cardDisplayFrame(card);
   return `
-    <article class="kalpi-card ${presentation.finishClass} ${progressive} ${reveal ? "reveal" : ""}" data-card-surface="${escapeHtml(surface)}" data-card-frame="${escapeHtml(frame)}"${PAPER_ART_SET_IDS.has(card?.releaseSetId) ? ' data-card-art="paper"' : ""} style="--pip:${presentation.pip}" aria-label="קלף ${escapeHtml(presentation.title)}${instance.numberedIndex ? `. ממוספר ${instance.numberedIndex} מתוך ${instance.numberedOf}` : ""}${presentation.trustLabel ? `. ${escapeHtml(presentation.trustLabel)}` : ""}">
+    <article class="kalpi-card ${presentation.finishClass} ${progressive} ${reveal ? "reveal" : ""}" data-card-surface="${escapeHtml(surface)}" data-card-frame="${escapeHtml(frame)}"${isPaperArtCard(card) ? ' data-card-art="paper"' : ""} style="--pip:${presentation.pip}" aria-label="קלף ${escapeHtml(presentation.title)}${instance.numberedIndex ? `. ממוספר ${instance.numberedIndex} מתוך ${instance.numberedOf}` : ""}${presentation.trustLabel ? `. ${escapeHtml(presentation.trustLabel)}` : ""}">
       <section class="card-face front">
         <span class="card-pip" aria-hidden="true"></span>
         <div class="card-image-zone">
@@ -10148,7 +10152,7 @@ const SHARE_PAPER = "#faf7f0";
 const SHARE_INK = "#1f2421";
 
 function paintFullartShareIdentity(context, card, presentation, { x, y, width, height }) {
-  const paper = PAPER_ART_SET_IDS.has(card?.releaseSetId);
+  const paper = isPaperArtCard(card);
   const fade = context.createLinearGradient(0, y, 0, y + height);
   if (paper) {
     fade.addColorStop(0, "rgba(250, 247, 240, 0)");
@@ -10306,7 +10310,7 @@ async function paintShareCardFace(context, card, box) {
   context.save();
   roundedRectPath(context, box.x, box.y, box.width, box.height, radius);
   context.clip();
-  const paper = frame === "fullart-v1" && PAPER_ART_SET_IDS.has(card?.releaseSetId);
+  const paper = frame === "fullart-v1" && isPaperArtCard(card);
   context.fillStyle = paper ? SHARE_PAPER : frame === "fullart-v1" ? "#050505" : "#f4efe4";
   context.fillRect(box.x, box.y, box.width, box.height);
 
