@@ -77,8 +77,9 @@ test("a long run keeps streak claims and does not open a second month", () => {
 });
 
 test("reward days stay on the ladder without a warehouse hold", () => {
-  assert.equal(Object.keys(DATE_PRIZES).length, 29);
-  assert.deepEqual(Object.keys(BONUS_DAYS).sort(), ["2026-10-11", "2026-10-18", "2026-10-27", "2026-12-05"]);
+  assert.equal(Object.keys(DATE_PRIZES).length, 30);
+  assert.deepEqual(Object.keys(BONUS_DAYS).sort(), ["2026-10-11", "2026-10-18", "2026-10-27", "2026-12-05", "2026-12-13"]);
+  assert.deepEqual(publicDateReward(DATE_PRIZES["2026-12-13"]), { kind: "pack", label: "סט חדש", sublabel: "השבעה", setId: "set-11" });
   assert.deepEqual(publicDateReward(DATE_PRIZES["2026-12-05"]), { kind: "pack", label: "סט חדש", sublabel: "דצמבר", setId: "set-10" });
   assert.deepEqual(DATE_PRIZES["2026-10-11"], { kind: "pack", label: "סט חדש", sublabel: "העצמה נשית", setId: "set-7" });
   assert.deepEqual(DATE_PRIZES["2026-10-18"], { kind: "pack", label: "סט חדש", sublabel: "צדיקים", setId: "set-8" });
@@ -238,8 +239,8 @@ test("December 2026 has its own date prizes; January goes back to the monthly pa
   assert.deepEqual(byKind[1], [1, 3, 9, 14, 19]);
   assert.deepEqual(byKind[2], [7, 11, 15, 20, 25]);
   assert.deepEqual(byKind[3], [17, 22, 28, 31]);
-  assert.deepEqual(byKind.pack, [2, 4, 5, 8, 12, 18, 24, 26, 30], "the 5th is the December new-set pack");
-  assert.deepEqual(byKind.none, [6, 10, 13, 16, 21, 23, 27, 29]);
+  assert.deepEqual(byKind.pack, [2, 4, 5, 8, 12, 13, 18, 24, 26, 30], "the 5th is the December new-set pack, the 13th the השבעה one");
+  assert.deepEqual(byKind.none, [6, 10, 16, 21, 23, 27, 29]);
   assert.equal(datePrizeFor("2027-01-03"), null, "January 3 is a no-gift day in the monthly pattern");
   assert.equal(datePrizeFor("2027-01-04").kind, "pack");
 });

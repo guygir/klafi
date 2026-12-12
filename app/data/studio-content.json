@@ -296,8 +296,8 @@
         "order": 17,
         "tier": "objective",
         "runtimeState": "active",
-        "runtimeAvailableFrom": "2026-12-12T00:00:00+02:00",
-        "plannedPublishAt": "2026-12-11T22:00:00.000Z",
+        "runtimeAvailableFrom": "2026-12-13T00:00:00+02:00",
+        "plannedPublishAt": "2026-12-12T22:00:00.000Z",
         "launchGate": "blocked"
       },
       {

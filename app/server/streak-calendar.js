@@ -47,6 +47,7 @@ export const BONUS_DAYS = Object.freeze({
   // Added on the day itself, after players had already taken that date's own prize: `ownClaim`
   // gives the bonus its own claim key, so they still get the pack.
   "2026-12-05": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "דצמבר", setId: "set-10", ownClaim: true }),
+  "2026-12-13": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "השבעה", setId: "set-11" }),
   "2026-10-27": Object.freeze({
     kind: "pack",
     label: "יום",
