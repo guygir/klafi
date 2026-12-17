@@ -87,7 +87,7 @@ const PAPER_ART_SET_IDS = new Set(["set-9", "set-10", "set-11"]);
 function isPaperArtCard(card) {
   return card?.artStyle === "paper" || PAPER_ART_SET_IDS.has(card?.releaseSetId);
 }
-const STATIC_DATA_VERSION = "visible-sets-11-hashbaa";
+const STATIC_DATA_VERSION = "visible-sets-11-hashbaa-2";
 const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11"];
 const TRADE_BOARD_PAGE_SIZE = 3;
 const WALKOUT_STAGES = ["blank", "quote", "party", "identity", "portrait"];

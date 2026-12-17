@@ -67,7 +67,7 @@ const inboundInvite = pendingInvite();
 const homePath = inboundInvite
   ? `/api/home?invite=${encodeURIComponent(inboundInvite)}`
   : "/api/home";
-const staticDataVersion = "visible-sets-11-hashbaa";
+const staticDataVersion = "visible-sets-11-hashbaa-2";
 const PLAYABLE_ART_SET_IDS = ["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11"];
 const json = async (response) => {
   const body = await response.json();
