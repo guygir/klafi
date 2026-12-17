@@ -49,10 +49,10 @@
       ],
       "notes": "ב-X, דקה אחרי ״עלה בידי״ של איזנקוט.",
       "art": {
-        "artKey": "hero-art-shb-02-bengvir-a689e57c.jpg",
+        "artKey": "hero-art-shb-02-bengvir-99bedbcb.jpg",
         "status": "provided",
-        "sha256": "a689e57c6237c50a903956553855074b66419197818013f6d23934d42bb376ca",
-        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 49.3, paper normalised to #FAF7F0."
+        "sha256": "99bedbcb5540948aec2d5e6ed107c27bc840817cc04b85aaf2d94fb8a8ee48b3",
+        "note": "648x988 JPEG q74 (full 3:4 frame at 648x864 on card-shaped 63:96 paper), handoff version 49.3, paper normalised to #FAF7F0. Drawing moved down 71px so it reaches the card's bottom fade."
       },
       "existingStudioRef": null,
       "gender": "m",
