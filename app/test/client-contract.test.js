@@ -169,6 +169,10 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(themeCss, /card-face\.front \.card-name-zone[\s\S]{0,280}?bottom:\s*22\.2%/);
   assert.match(themeCss, /\[data-card-frame="fullart-v1"\] \.card-party-zone \{[^}]*?bottom:\s*17\.6%[^}]*?font-size:\s*calc\(4\.6cqw \* var\(--meta-fit, 1\)\)/);
   assert.match(themeCss, /\[data-card-frame="fullart-v1"\] \.card-rarity-zone \{[^}]*?bottom:\s*17\.6%[^}]*?font-size:\s*calc\(4\.6cqw \* var\(--meta-fit, 1\)\)/);
+  assert.match(themeCss, /place-items: center;\n  text-align: center;\n  text-wrap: wrap;/, "full-art quotes are centred");
+  assert.match(javascript, /drawWrappedLines\(context, quoteFit\.lines, centerX, quoteStart/, "and in the share picture");
+  assert.doesNotMatch(themeCss, /text-wrap:\s*(pretty|balance)/, "Safari shortens every quote line with these");
+  assert.match(javascript, /keepLastWordsTogether\(presentation\.quote\)/, "no single word alone on the last line");
   assert.match(javascript, /function fitFullartMeta\(frame\)[\s\S]{0,900}?--meta-fit/, "party and rarity shrink together, so they stay one size");
   assert.match(themeCss, /#binder-view \.kalpi-card\[data-card-frame="fullart-v1"\]\[data-card-surface="binder"\] \.card-rarity-zone \{\s*font-size:\s*calc\(4\.6cqw/, "the album uses the same size for both");
   assert.match(themeCss, /bottom:\s*0;\s*height:\s*17%;\s*max-height:\s*17%/);
