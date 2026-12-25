@@ -1733,6 +1733,9 @@ body:has(#app[data-theme="pack-v2"]) {
 #app[data-card-frame="fullart-v1"] .card-rarity-run,
 #app .kalpi-card[data-card-frame="fullart-v1"] .card-rarity-run {
   display: inline-flex;
+  /* Trade rows style every span inside them; the label must keep the size and colour of its own row. */
+  color: inherit;
+  font: inherit;
   align-items: center;
   justify-content: center;
   gap: 0.32em;
