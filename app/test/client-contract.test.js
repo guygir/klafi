@@ -171,6 +171,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(themeCss, /\[data-card-frame="fullart-v1"\] \.card-rarity-zone \{[^}]*?bottom:\s*17\.6%[^}]*?font-size:\s*calc\(4\.6cqw \* var\(--meta-fit, 1\)\)/);
   assert.match(themeCss, /place-items: center;\n  text-align: center;\n  text-wrap: wrap;/, "full-art quotes are centred");
   assert.match(javascript, /drawWrappedLines\(context, quoteFit\.lines, centerX, quoteStart/, "and in the share picture");
+  assert.match(await readFile(new URL("../public/ui-next.js", import.meta.url), "utf8"), /if \(choice === "classic"\) return;/, "the new layout is the default; classic is a choice");
   assert.doesNotMatch(themeCss, /text-wrap:\s*(pretty|balance)/, "Safari shortens every quote line with these");
   assert.match(javascript, /keepLastWordsTogether\(presentation\.quote\)/, "no single word alone on the last line");
   assert.match(javascript, /function fitFullartMeta\(frame\)[\s\S]{0,900}?--meta-fit/, "party and rarity shrink together, so they stay one size");
@@ -225,11 +226,11 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(tipsJs, /title: "הוספה לאוסף"/);
   assert.match(tipsJs, /ברכותיי על הקלף החדש!/);
   assert.match(tipsJs, /לחצו לאוסף כדי להכניס אותו לאלבום שלכם/);
-  assert.doesNotMatch(tipsJs, /המחסן אוסף לבד כל שלוש שעות/);
+  assert.doesNotMatch(tipsJs, /המאגר אוסף לבד כל שלוש שעות/);
   assert.doesNotMatch(tipsJs, /עכשיו הוא באלבום\. פתחו קלף/);
   assert.match(html, /id="klafi-tips-title">המטרה</);
   assert.match(html, /id="klafi-tips-body">מטרת המשחק היא לאסוף כמה שיותר קלפים/);
-  assert.doesNotMatch(html, /id="klafi-tips-body">זה מסך היום\. המחסן ממשיך לאסוף קלף/);
+  assert.doesNotMatch(html, /id="klafi-tips-body">זה מסך היום\. המאגר ממשיך לאסוף קלף/);
   assert.match(html, /id="klafi-tips-step"[^>]*>1\/7</);
   assert.match(tipsJs, /getAnimations/);
   assert.match(tipsJs, /viewHasEnterOffset/);
@@ -380,8 +381,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /function streakCellClasses/);
   assert.match(javascript, /cell\.claimed \? "is-claimed"/);
   assert.doesNotMatch(javascript, /cell\.held \? "is-held"/);
-  assert.doesNotMatch(javascript, /המחסן מלא\. פתחו קלף כדי לקבל את הפרס/);
-  assert.doesNotMatch(javascript, /נכנס למחסן/);
+  assert.doesNotMatch(javascript, /המאגר מלא\. פתחו קלף כדי לקבל את הפרס/);
+  assert.doesNotMatch(javascript, /נכנס למאגר/);
   assert.match(javascript, /function streakCheckMarkup\(ringsOnly = false\) \{[\s\S]*?<svg viewBox="0 0 64 64">/);
   assert.match(javascript, /function todayDateOpenable\(cell\) \{\s*return Boolean\(cell\?\.current && cell\.reward && !datePrizeGranted\(cell\)\);\s*\}/);
   assert.match(javascript, /streakCheckMarkup\(false\)/);
@@ -764,8 +765,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.doesNotMatch(html, /id="events-view"/);
   assert.doesNotMatch(javascript, /חזרו לאירוע/);
   assert.match(javascript, /PULL_CAP_REACHED/);
-  assert.match(javascript, /המחסן מלא/);
-  assert.match(javascript, /חבילה נוספת נכנסה למחסן/);
+  assert.match(javascript, /המאגר מלא/);
+  assert.match(javascript, /חבילה נוספת נכנסה למאגר/);
   assert.match(javascript, /elements\.eventDialog,\n\s*elements\.tradeNoticeDialog,\n\s*elements\.streakDialog,\n\s*elements\.waitDialog,\n\s*elements\.shareSheet/);
   assert.match(javascript, /function claimEventPull[\s\S]*?applyEventPullPayload\(result\)[\s\S]*?finally/);
   // Instant pop-up: claimEventPull is synchronous up to the dialog; the outcome is predicted from
@@ -1072,7 +1073,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(html, /\(רגע, אני טוען… אולי מגיע לכם עוד\?\)/);
   assert.match(idleCountdownJs, /export const HOME_SETTLE_HINT = "\(רגע, אני טוען… אולי מגיע לכם עוד\?\)"/);
   assert.doesNotMatch(javascript, /newlySettledCount !== 1/);
-  assert.doesNotMatch(tipsJs, /מתחילים עם קלף אחד|חבילה אחת מוכנה|יש קלף במחסן\?/);
+  assert.doesNotMatch(tipsJs, /מתחילים עם קלף אחד|חבילה אחת מוכנה|יש קלף במאגר\?/);
   assert.match(javascript, /home\.hidden = false/);
   assert.doesNotMatch(javascript, /home\.hidden = granted/);
   assert.doesNotMatch(javascript, /home\.hidden = unsupported \|\| granted \|\| denied/);
@@ -1089,7 +1090,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.doesNotMatch(javascript, /דרגה חדשה ·/);
   assert.match(html, /<p class="eyebrow">עלית רמה!<\/p>/);
   assert.doesNotMatch(html, /עליתם רמה|>רמה חדשה</);
-  assert.doesNotMatch(javascript, /קלף בונוס נכנס למחסן/);
+  assert.doesNotMatch(javascript, /קלף בונוס נכנס למאגר/);
   assert.doesNotMatch(javascript, /level-unlock-faces/);
   assert.doesNotMatch(javascript, /openPendingLevelDialog\(\);\s*return;/);
   assert.doesNotMatch(css, /\.level-unlock-faces/);
@@ -1526,7 +1527,7 @@ test("leagues: one room with a confirmed leave, cached first paint, never a pend
   assert.match(javascript, /title: "בקשת פיצ׳ר",/);
   assert.match(tips, /ring: "\.bottom-nav"/);
   assert.doesNotMatch(tips, /ring: "\.bottom-nav, #open-advocacy/);
-  assert.match(tips, /לדווח על באגים, לבקש פיצ׳רים/);
+  assert.match(tips, /לדווח על באגים ולבקש פיצ׳רים/);
 });
 
 test("paper layout follows the card's own stamp before the hard-coded set list", async () => {

@@ -36,7 +36,7 @@ export const PAGE_GUIDES = Object.freeze({
       pad: 8,
       radius: 14,
       title: "היום",
-      body: "זה מסך היום. כל שלוש שעות, גם בלי שתבואו לבקר, נצברת לכם חבילה לפתיחה, עד מקסימום 8 חבילות. השעון הירוק שמתחת לכותרת מראה מתי תקבלו את החבילה הבאה.",
+      body: "זה מסך היום. כל שלוש שעות, גם בלי שתבואו לבקר, נצברת לכם חבילה לפתיחה, עד מקסימום 8 חבילות. השעון שמתחת לכותרת מראה מתי תקבלו את החבילה הבאה.",
     },
     {
       ring: "#open-pack",
@@ -74,7 +74,7 @@ export const PAGE_GUIDES = Object.freeze({
       radius: 14,
       place: "above",
       title: "הניווט",
-      body: "למטה, תפריט הניווט: היום, אוסף, הישגים וקהילה.\n\nבקרו בכל אחת מהאופציות כדי לגלות כל מה שיש למשחק להציע!\n\nבנוסף, תוכלו לדווח על באגים, לבקש פיצ׳רים בכפתורים (שהם אפילו עוד יותר) למטה.",
+      body: "למטה, תפריט הניווט: היום, אוסף, הישגים וקהילה.\n\nבקרו בכל אחת מהאופציות כדי לגלות כל מה שיש למשחק להציע!\n\nבנוסף, תוכלו לדווח על באגים ולבקש פיצ׳רים.",
     },
     {
       ring: "#open-pack",
@@ -891,7 +891,18 @@ export function attachKlafiTips(env = globalThis) {
     state.started = false;
     state.parked = false;
     state.page = null;
+    state.scrolledStep = null;
     hideOverlay();
+  }
+
+  // The home page can be taller than the screen: bring each step's target up once, then leave scrolling to the player.
+  function bringStepIntoView(step) {
+    if (state.mode !== "page" || state.page !== "home" || state.scrolledStep === state.step) return;
+    state.scrolledStep = state.step;
+    const home = doc.querySelector("#home-view");
+    const node = firstPaintTarget(step.ring);
+    if (!home?.contains?.(node) || home.scrollHeight <= home.clientHeight + 1) return;
+    node.scrollIntoView({ block: "center", inline: "nearest" });
   }
 
   function paint() {
@@ -937,6 +948,7 @@ export function attachKlafiTips(env = globalThis) {
     skipBtn.hidden = false;
     backBtn.hidden = state.step === 1;
     if (mute && mute.dataset.seeded !== state.mode) seedMute(state.mode);
+    bringStepIntoView(step);
     const view = viewportBox();
     dim.setAttribute("viewBox", `0 0 ${view.width} ${view.height}`);
     dim.setAttribute("width", String(view.width));

@@ -1,7 +1,7 @@
 export const TODAY_PULSE_MIN_USERS = 5;
 export const TODAY_PULSE_MIN_PACKS = 8;
 export const TODAY_PULSE_REFRESH_MS = 15 * 60 * 1000;
-export const TODAY_PULSE_QUIET_COPY = "המחסן ממשיך לאסוף חבילות גם עכשיו";
+export const TODAY_PULSE_QUIET_COPY = "המאגר ממשיך לאסוף חבילות גם עכשיו";
 
 export function jerusalemDayKey(ms = Date.now()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date(ms));

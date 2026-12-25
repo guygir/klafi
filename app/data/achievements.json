@@ -5,7 +5,7 @@
     {
       "id": "first-rip",
       "nameHe": "חשיפה ראשונה",
-      "descriptionHe": "חשפו קלף שנאסף במחסן.",
+      "descriptionHe": "חשפו קלף שנאסף במאגר.",
       "rule": "idlePulls",
       "target": 1,
       "tier": "simple"
@@ -44,8 +44,8 @@
     },
     {
       "id": "idle-eight",
-      "nameHe": "מחסן מלא",
-      "descriptionHe": "אספו שמונה קלפים מהמחסן האוטומטי.",
+      "nameHe": "מאגר מלא",
+      "descriptionHe": "אספו שמונה קלפים מהמאגר האוטומטי.",
       "rule": "idlePulls",
       "target": 8,
       "tier": "simple"
@@ -69,7 +69,7 @@
     {
       "id": "warehouse-full",
       "nameHe": "עד אפס מקום",
-      "descriptionHe": "המחסן הגיע לשמונה קלפים שמחכים.",
+      "descriptionHe": "המאגר הגיע לשמונה קלפים שמחכים.",
       "rule": "warehouseFull",
       "target": 1,
       "tier": "simple",

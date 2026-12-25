@@ -63,6 +63,7 @@ const MIGRATIONS = [
   ["012_enhanced_trades", "012_enhanced_trades.sql"],
   ["013_content_pipeline", "013_content_pipeline.sql"],
   ["014_pipeline_quotes_per_article", "014_pipeline_quotes_per_article.sql"],
+  ["015_poll_votes", "015_poll_votes.sql"],
 ];
 
 function iso(value) {
@@ -1115,6 +1116,30 @@ export class PostgresStore {
       session.factionId = factionId;
       return factionId;
     });
+  }
+
+  async votePoll(token, pollId, choice) {
+    await this.executor().query(
+      `INSERT INTO kalpi_poll_votes (poll_id, session_token, choice) VALUES ($1,$2,$3)
+       ON CONFLICT (poll_id, session_token) DO UPDATE SET choice = EXCLUDED.choice, voted_at = NOW()`,
+      [pollId, token, choice],
+    );
+  }
+
+  async pollResults(token) {
+    const result = await this.executor().query(
+      `SELECT poll_id, choice, COUNT(*)::int AS votes, BOOL_OR(session_token = $1) AS mine
+       FROM kalpi_poll_votes
+       GROUP BY poll_id, choice`,
+      [token],
+    );
+    const mine = {};
+    const counts = {};
+    for (const row of result.rows) {
+      (counts[row.poll_id] ??= {})[row.choice] = Number(row.votes);
+      if (row.mine) mine[row.poll_id] = row.choice;
+    }
+    return { mine, counts };
   }
 
   async setDisplayName(token, displayName) {
