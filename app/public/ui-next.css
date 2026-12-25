@@ -137,13 +137,20 @@ html[data-ui="next"] #app .achievement-tiers button { min-height: 46px; font-siz
 html[data-ui="next"] #app .achievement-tiers small { font-size: 13px; }
 html[data-ui="next"] #app .achievement-tiers button.active { background: var(--pack-seal, #175b56); border-color: var(--pack-seal, #175b56); }
 html[data-ui="next"] #app .achievement-badge { padding: 14px 12px; border-radius: 14px; opacity: 1; }
-html[data-ui="next"] #app .achievement-head strong { font-size: 16px; }
+html[data-ui="next"] #app .achievement-head strong { font-size: 16px; line-height: 1.2; white-space: normal; }
 html[data-ui="next"] #app .achievement-badge p { margin: 3px 0 9px; color: var(--soft); font-size: 14px; line-height: 1.35; }
-html[data-ui="next"] #app .achievement-season { font-size: 12px; }
+html[data-ui="next"] #app .achievement-season { flex: 0 0 auto; margin-top: 0; padding: 1px 7px; font-size: 12px; white-space: nowrap; }
 html[data-ui="next"] #app .achievement-track { height: 20px; }
 html[data-ui="next"] #app .achievement-track b { font-size: 12px; }
 html[data-ui="next"] #app .achievement-badge:has(.achievement-claim-btn) { border: 1.5px solid var(--pack-gold, #b38d3f); background: #fbf0d3; }
-html[data-ui="next"] #app .achievement-claim-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 11px; background: #e3bd66; color: #2b2218; font-size: 15px; font-weight: 700; }
+html[data-ui="next"] #app .achievement-claim-btn { min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: #e3bd66; color: #2b2218; font-size: 14px; font-weight: 700; }
+/* A collected prize is only a status, so it stays small and leaves the line to the name and season. */
+html[data-ui="next"] #app .achievement-claim-btn.is-claimed { min-height: 26px; padding: 0 8px; border-radius: 8px; font-size: 12px; }
+html[data-ui="next"] #app .claimed-prize { display: none; }
+@media (max-width: 340px) {
+  html[data-ui="next"] #app .achievement-head strong { font-size: 14px; }
+  html[data-ui="next"] #app .achievement-claim-btn:not(.is-claimed) { padding: 0 8px; font-size: 12px; }
+}
 
 /* Community: a segmented control for the area, plain underlined tabs for the page inside it. */
 html[data-ui="next"] #app .community-nav { display: grid; gap: 4px; margin: 0 0 8px; padding: 0; border: 0; }

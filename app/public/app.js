@@ -6826,7 +6826,7 @@ function renderAchievements() {
           <strong>${escapeHtml(copy.name)}</strong>
           ${seasons.length > 1 && badge.season ? `<span class="achievement-season${pastSeason(badge) ? " past" : ""}">${escapeHtml(seasonNameHe(badge.season))}</span>` : ""}
           ${canClaimReward ? `<button type="button" class="achievement-claim-btn" data-claim-achievement="${escapeHtml(badge.id)}" ${model.claimingAchievement ? "disabled" : ""}>${claimingThis ? "פותח פרס…" : escapeHtml(rewardLabel)}</button>` : ""}
-          ${badge.earned && badge.rewardClaimed ? `<button type="button" class="achievement-claim-btn is-claimed" disabled aria-disabled="true">${escapeHtml(rewardLabel)} · נאסף ✓</button>` : ""}
+          ${badge.earned && badge.rewardClaimed ? `<button type="button" class="achievement-claim-btn is-claimed" disabled aria-disabled="true"><span class="claimed-prize">${escapeHtml(rewardLabel)} · </span>נאסף ✓</button>` : ""}
         </div>
         <p>${escapeHtml(copy.description)}</p>
         ${secret ? "" : `<div class="achievement-track" role="img" aria-label="${progress} מתוך ${target}">
