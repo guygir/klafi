@@ -24,14 +24,16 @@
         "set-8",
         "set-9",
         "set-10",
-        "set-11"
+        "set-11",
+        "set-12"
       ],
       "numberedCopiesByRarity": {
         "set-7": { "Common": 0, "Uncommon": 2, "Rare": 1 },
         "set-8": { "Common": 0, "Uncommon": 2, "Rare": 1 },
         "set-9": { "Common": 0, "Uncommon": 2, "Rare": 1 },
         "set-10": { "Common": 0, "Uncommon": 2, "Rare": 1 },
-        "set-11": { "Common": 0, "Uncommon": 2, "Rare": 1 }
+        "set-11": { "Common": 0, "Uncommon": 2, "Rare": 1 },
+        "set-12": { "Common": 0, "Uncommon": 2, "Rare": 1 }
       },
       "numberedEvery": 30,
       "releaseLevelIncrements": {
@@ -161,7 +163,7 @@
         },
         {
           "id": "set-9",
-          "weight": 15,
+          "weight": 187,
           "includeEventCards": false,
           "rarities": {
             "Common": 68,
@@ -171,7 +173,7 @@
         },
         {
           "id": "set-10",
-          "weight": 25,
+          "weight": 189,
           "includeEventCards": false,
           "rarities": {
             "Common": 67,
@@ -181,10 +183,20 @@
         },
         {
           "id": "set-11",
-          "weight": 60,
+          "weight": 362,
           "includeEventCards": false,
           "rarities": {
             "Common": 68,
+            "Uncommon": 25,
+            "Rare": 8
+          }
+        },
+        {
+          "id": "set-12",
+          "weight": 262,
+          "includeEventCards": false,
+          "rarities": {
+            "Common": 67,
             "Uncommon": 25,
             "Rare": 8
           }
@@ -298,6 +310,16 @@
         "runtimeState": "active",
         "runtimeAvailableFrom": "2026-12-12T00:00:00+02:00",
         "plannedPublishAt": "2026-12-11T22:00:00.000Z",
+        "launchGate": "blocked"
+      },
+      {
+        "id": "set-12",
+        "nameHe": "סוף השנה",
+        "order": 18,
+        "tier": "objective",
+        "runtimeState": "active",
+        "runtimeAvailableFrom": "2026-12-25T00:00:00+02:00",
+        "plannedPublishAt": "2026-12-24T22:00:00.000Z",
         "launchGate": "blocked"
       },
       {

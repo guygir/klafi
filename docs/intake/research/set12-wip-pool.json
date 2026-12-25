@@ -1,0 +1,899 @@
+{
+  "id": "set12-wip-pool",
+  "status": "local-draft",
+  "asOfDate": "2026-12-25",
+  "note": "Set 12 (סוף השנה), Season 2: 33 quote cards from Guy's Dec 12–24 keep list and the Codex comics artwork (2026-12-25), display codes סוף-01–33, grouped by politician, commons first.",
+  "sourceDocument": "Guy's keep list (klafi-keeps-2026-12-12-to-24.md) + set 12 comics artwork",
+  "candidates": [
+    {
+      "n": 1,
+      "nameHe": "דוד אמסלם",
+      "nameEn": "David Amsalem",
+      "partyId": "LIK",
+      "listSlot": 19,
+      "displayText": "״אף אחד לא מחביא אותי, עזוב, זה בלוף שלהם״",
+      "quoteStatus": "exact",
+      "date": "2026-12-19",
+      "rarity": "Common",
+      "sources": [
+        "https://www.mako.co.il/news-politics/2026_q4/Article-7dd34fdf14092a1033.htm",
+        "https://www.tiktok.com/@lnk663/video/7721076731246808327"
+      ],
+      "sourceLabel": "N12, 19 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ליקוט TV בטיקטוק, 19 בדצמבר 2026"
+      ],
+      "notes": "בריאיון ל״פגוש את העיתונות״, על הטענות שהוסתר בקמפיין הליכוד.",
+      "art": {
+        "artKey": "hero-art-s12-01-amsalem-c4028ff0.jpg",
+        "status": "provided",
+        "sha256": "c4028ff07f896fc3c9209fca81ea0e3fa2d8f4d52c5cabaae1724d7a98e9568f",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "20",
+      "reviewEntryId": "12-19 #26"
+    },
+    {
+      "n": 2,
+      "nameHe": "דוד אמסלם",
+      "nameEn": "David Amsalem",
+      "partyId": "LIK",
+      "listSlot": 19,
+      "displayText": "״אנשים שאין להם טיפת ערך כבוד. חוץ מכסף אין להם שום דבר. הם מוכנים למכור הכול בשביל כסף.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-21",
+      "rarity": "Common",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_17219030.doc",
+        "https://www.tiktok.com/@knessettv/video/7722070694120475925",
+        "https://www.maariv.co.il/news/politics/article-1401420"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 21 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ערוץ כנסת בטיקטוק, 21 בדצמבר 2026",
+        "מעריב, 22 בדצמבר 2026"
+      ],
+      "notes": "בנאום במליאה, על ששת ח״כי ״ביחד״ שעזבו את בנט.",
+      "art": {
+        "artKey": "hero-art-s12-02-amsalem-0913301a.jpg",
+        "status": "provided",
+        "sha256": "0913301a08b7c560f89675302f5653f1ff03927e7c90701b4629475390bcae00",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "25",
+      "reviewEntryId": "12-21 #26"
+    },
+    {
+      "n": 3,
+      "nameHe": "דוד אמסלם",
+      "nameEn": "David Amsalem",
+      "partyId": "LIK",
+      "listSlot": 19,
+      "displayText": "״איזנקוט - אתה מתחרה רציני לנוכל הטינדר.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-20",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/dudiamsalem/status/2134544673909956702"
+      ],
+      "sourceLabel": "X @dudiamsalem, 20 בדצמבר 2026",
+      "notes": "ב-X, אחרי אישור מתווה הפטור מגיוס בממשלת איזנקוט.",
+      "art": {
+        "artKey": "hero-art-s12-03-amsalem-994aa928.jpg",
+        "status": "provided",
+        "sha256": "994aa92807f872c06fa3a1693354473dfdbd8ded969757632b189b510b1a7cff",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "21",
+      "reviewEntryId": "12-20 #2"
+    },
+    {
+      "n": 4,
+      "nameHe": "דוד אמסלם",
+      "nameEn": "David Amsalem",
+      "partyId": "LIK",
+      "listSlot": 19,
+      "displayText": "״בא בן אדם, לקח שישה קרטונים איתו - אף אחד לא יודע מי הם, אף אחד לא מכיר אותם - רץ לכנסת לבד.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-21",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_17219030.doc"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 21 בדצמבר 2026",
+      "notes": "בנאום במליאה, על נפתלי בנט ורשימתו.",
+      "art": {
+        "artKey": "hero-art-s12-04-amsalem-b0c0929b.jpg",
+        "status": "provided",
+        "sha256": "b0c0929be87832a9f59574596af2dd42bcd9dcc21dab57580a227355bb433fad",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "26",
+      "reviewEntryId": "12-22 #4"
+    },
+    {
+      "n": 5,
+      "nameHe": "דוד אמסלם",
+      "nameEn": "David Amsalem",
+      "partyId": "LIK",
+      "listSlot": 19,
+      "displayText": "״הגיעו הצפונבונים האליטיסטים לכיכר פריז. לקרוא את עמוס עוז, לצטט את ליבוביץ׳ על הפוך עם חלב שיבולת שועל״",
+      "quoteStatus": "exact",
+      "date": "2026-12-17",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/dudiamsalem/status/2133593810131173805"
+      ],
+      "sourceLabel": "X @dudiamsalem, 17 בדצמבר 2026",
+      "notes": "ב-X, בהשוואה בין מחאות בלפור ב-2020 להפגנות הימין.",
+      "art": {
+        "artKey": "hero-art-s12-05-amsalem-57be52c0.jpg",
+        "status": "provided",
+        "sha256": "57be52c01459a97e01882cc7575ca02d5bf9220f69c6683982c96f3fabe38125",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "17",
+      "reviewEntryId": "12-18 #10"
+    },
+    {
+      "n": 6,
+      "nameHe": "שלמה קרעי",
+      "nameEn": "Shlomo Karhi",
+      "partyId": "LIK",
+      "listSlot": 23,
+      "displayText": "״אפרת, בשוק התקשורת הישראלי יש פרפרים בכל מיני צבעים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-13",
+      "rarity": "Common",
+      "sources": [
+        "https://www.kan.org.il/content/kan-news/politic/1129494/"
+      ],
+      "sourceLabel": "כאן חדשות, 13 בדצמבר 2026",
+      "notes": "בהקדשה בכתב לשרת התקשורת הנכנסת, אפרת רייטן.",
+      "art": {
+        "artKey": "hero-art-s12-06-karhi-9b564b63.jpg",
+        "status": "provided",
+        "sha256": "9b564b638fa18f1d10924339bd96d8fbc8125fd19ab1cd4406917c32e3bfbc4e",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "06",
+      "reviewEntryId": "12-13 #11"
+    },
+    {
+      "n": 7,
+      "nameHe": "שלמה קרעי",
+      "nameEn": "Shlomo Karhi",
+      "partyId": "LIK",
+      "listSlot": 23,
+      "displayText": "״גם אם יבטלו את החוק, הסוסים ברחו להם מהאורווה. אי אפשר לעצור את גלגלי המהפכה״",
+      "quoteStatus": "exact",
+      "date": "2026-12-17",
+      "rarity": "Common",
+      "sources": [
+        "https://www.inn.co.il/news/713432"
+      ],
+      "sourceLabel": "ערוץ 7, 17 בדצמבר 2026",
+      "notes": "בריאיון לערוץ 7, אחרי שהכנסת ביטלה את חוק התקשורת שיזם.",
+      "art": {
+        "artKey": "hero-art-s12-07-karhi-895ad86f.jpg",
+        "status": "provided",
+        "sha256": "895ad86ff488df5594fe13c6cc6902676ab89e4306e25bb1380bb4de6ae47e89",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "14",
+      "reviewEntryId": "12-17 #9"
+    },
+    {
+      "n": 8,
+      "nameHe": "שלמה קרעי",
+      "nameEn": "Shlomo Karhi",
+      "partyId": "LIK",
+      "listSlot": 23,
+      "displayText": "״תאגיד שהתנתק מחללית האם שלו - מעם ישראל.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-13",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/shlomo_karhi/status/2132156588039586089",
+        "https://www.israelhayom.co.il/news/politics/article/22057321"
+      ],
+      "sourceLabel": "X @shlomo_karhi, 13 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ישראל היום, 13 בדצמבר 2026"
+      ],
+      "notes": "ב-X, על ההנחיות החדשות בחטיבת החדשות של כאן.",
+      "art": {
+        "artKey": "hero-art-s12-08-karhi-56abf933.jpg",
+        "status": "provided",
+        "sha256": "56abf9338b104da599e1b74b0e1767f690dd0080f5e5f45658e2521223ceecfe",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "05",
+      "reviewEntryId": "12-13 #10"
+    },
+    {
+      "n": 9,
+      "nameHe": "שלמה קרעי",
+      "nameEn": "Shlomo Karhi",
+      "partyId": "LIK",
+      "listSlot": 23,
+      "displayText": "״ואז, נמשול! בלי בג״צ ובלי מיארה!״",
+      "quoteStatus": "exact",
+      "date": "2026-12-12",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/shlomo_karhi/status/2131852744214614154"
+      ],
+      "sourceLabel": "X שלמה קרעי, 12 בדצמבר 2026",
+      "notes": "ב-X, בסיכום ההפגנה בקפלן נגד הממשלה.",
+      "art": {
+        "artKey": "hero-art-s12-09-karhi-983c7043.jpg",
+        "status": "provided",
+        "sha256": "983c70435a1f448935062b10596549f5ffee8f9e193ab696dc9be052e34addc1",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "02",
+      "reviewEntryId": "12-12 #10"
+    },
+    {
+      "n": 10,
+      "nameHe": "בני גנץ",
+      "nameEn": "Benny Gantz",
+      "listSlot": 1,
+      "displayText": "״יש לנו מספיק אויבים מבחוץ, אסור לנו לתת לאלימות לפרק אותנו מבפנים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-19",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/gantzbe/status/2134313488629547105"
+      ],
+      "sourceLabel": "X @gantzbe, 19 בדצמבר 2026",
+      "notes": "ב-X, בקריאה להרגעת הרוחות לקראת הפגנת הימין בתל אביב.",
+      "art": {
+        "artKey": "hero-art-s12-10-gantz-26d57578.jpg",
+        "status": "provided",
+        "sha256": "26d57578603cd82d8145c8482810c103faeeed54172e71d80909b950e923e357",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "19",
+      "reviewEntryId": "12-19 #12"
+    },
+    {
+      "n": 11,
+      "nameHe": "בני גנץ",
+      "nameEn": "Benny Gantz",
+      "listSlot": 1,
+      "displayText": "״אז צאו להפגין. קחו דגל, לא מקל. קחו כובע גרב, לא מסיכת פנים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-17",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.maariv.co.il/news/politics/article-1399828"
+      ],
+      "sourceLabel": "מעריב, 17 בדצמבר 2026",
+      "notes": "בקריאה לצאת להפגין ולהימנע מאלימות.",
+      "art": {
+        "artKey": "hero-art-s12-11-gantz-bbfc8277.jpg",
+        "status": "provided",
+        "sha256": "bbfc827783a6b79b2c873dd64abc96fcd64d49592d9bb1a551f16eeae92f1c70",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "15",
+      "reviewEntryId": "12-17 #21"
+    },
+    {
+      "n": 12,
+      "nameHe": "יעקב אשר",
+      "nameEn": "Yaakov Asher",
+      "listSlot": 1,
+      "displayText": "״לא מתאים לכם? תביאו מטוסים של 'פליי דובאי' ותיקחו אותנו מכאן. מה אתה מחנך אותי?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-16",
+      "rarity": "Common",
+      "sources": [
+        "https://www.srugim.co.il/101019089-חכ-יעקב-אשר-תוקף-את-מגיש-כאן-מה-אתה-מחנך"
+      ],
+      "sourceLabel": "סרוגים, 16 בדצמבר 2026",
+      "notes": "בעימות עם העיתונאי אבי עמית, בתחקיר ״זמן אמת״ בכאן 11.",
+      "art": {
+        "artKey": "hero-art-s12-12-asher-949f2a01.jpg",
+        "status": "provided",
+        "sha256": "949f2a01ab9e088b5329e7fb881f652942fd01cea9ca44f5fad0d1cd537d8da6",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "11",
+      "reviewEntryId": "12-16 #16"
+    },
+    {
+      "n": 13,
+      "nameHe": "יעקב אשר",
+      "nameEn": "Yaakov Asher",
+      "listSlot": 1,
+      "displayText": "״מה, אתה עובר ברחוב, רואה ניידת, אתה עושה סיבוב!״",
+      "quoteStatus": "exact",
+      "date": "2026-12-16",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.kikar.co.il/haredim-news/yaakov-asher-yeshiva-students-fear-police"
+      ],
+      "sourceLabel": "כיכר השבת, 16 בדצמבר 2026",
+      "notes": "בריאיון לכיכר השבת, על בחורי ישיבות שחוששים ממעצר.",
+      "art": {
+        "artKey": "hero-art-s12-13-asher-ac979518.jpg",
+        "status": "provided",
+        "sha256": "ac97951840bf2269b2ec96eaf1d960db68d2b28267fa92f6184149a600054ff4",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "12",
+      "reviewEntryId": "12-16 #17"
+    },
+    {
+      "n": 14,
+      "nameHe": "יצחק קרויזר",
+      "nameEn": "Yitzhak Kroizer",
+      "partyId": "OTZ",
+      "listSlot": 6,
+      "displayText": "״זה לא חוק פטור ללומדי התורה - זה חוק פטור לכל מי שיש לו שטריימל, כן?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-16",
+      "rarity": "Common",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_17084344.doc"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 16 בדצמבר 2026",
+      "notes": "במליאת הכנסת, על חוק הפטור מגיוס.",
+      "art": {
+        "artKey": "hero-art-s12-14-kroizer-3636ddde.jpg",
+        "status": "provided",
+        "sha256": "3636ddde9481f512b8bb664adcc375b2f0b89a197f276c0b69b6c7075c8eaddd",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "16",
+      "reviewEntryId": "12-17 #24"
+    },
+    {
+      "n": 15,
+      "nameHe": "יצחק קרויזר",
+      "nameEn": "Yitzhak Kroizer",
+      "partyId": "OTZ",
+      "listSlot": 6,
+      "displayText": "״גדי מי כתב לך את הפתק? טיבי, מנסור או מנליס?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-23",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/Yitzik_kroizer/status/2135641145715892573",
+        "https://www.c14.co.il/article/2002639"
+      ],
+      "sourceLabel": "X @Yitzik_kroizer, 23 בדצמבר 2026",
+      "extraSourceLabels": [
+        "ערוץ 14, 23 בדצמבר 2026"
+      ],
+      "notes": "ב-X, על הפתק ששלף איזנקוט בהצהרה המשותפת עם טראמפ.",
+      "art": {
+        "artKey": "hero-art-s12-15-kroizer-2cda7d1e.jpg",
+        "status": "provided",
+        "sha256": "2cda7d1e7c0cb1a2d84895f97c99d7c9748722c9363ca025d3fa54c30ecf51c8",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "29",
+      "reviewEntryId": "12-23 #22"
+    },
+    {
+      "n": 16,
+      "nameHe": "עמיחי שיקלי",
+      "nameEn": "Amichai Chikli",
+      "partyId": "LIK",
+      "listSlot": 14,
+      "displayText": "״ציונות איננה כתם רורשך. ציונות היא התנועה הלאומית של העם היהודי.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-24",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/AmichaiChikli/status/2136131135650357730"
+      ],
+      "sourceLabel": "X @AmichaiChikli, 24 בדצמבר 2026",
+      "notes": "ב-X, על הגדרת הציונות, עם ציטוט מנאום חיים הרצוג באו״ם ב-1975.",
+      "art": {
+        "artKey": "hero-art-s12-16-chikli-3faa1849.jpg",
+        "status": "provided",
+        "sha256": "3faa1849c18bab7691bf814ea807f20a8e11a0dce5c2d4f2371e8cde9d12ec95",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "31",
+      "reviewEntryId": "12-24 #1"
+    },
+    {
+      "n": 17,
+      "nameHe": "עמיחי שיקלי",
+      "nameEn": "Amichai Chikli",
+      "partyId": "LIK",
+      "listSlot": 14,
+      "displayText": "״היה מביך מאד לצפות בביקורו של אזנקוט, מקבלת הפנים ועד לקריאה מפתק וחוסר היכולת להשיב על שאלות עיתונאים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-23",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/AmichaiChikli/status/2135600023111192834",
+        "https://www.jdn.co.il/news/2792415/"
+      ],
+      "sourceLabel": "X @AmichaiChikli, 23 בדצמבר 2026",
+      "extraSourceLabels": [
+        "JDN, 23 בדצמבר 2026"
+      ],
+      "notes": "ב-X, על הופעתו של איזנקוט לצד טראמפ במאר-א-לאגו.",
+      "art": {
+        "artKey": "hero-art-s12-17-chikli-397de49c.jpg",
+        "status": "provided",
+        "sha256": "397de49c6e5b3d1f509e74d57fad1d006d141dfc2d81108e0efc25c35fc24ea5",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "30",
+      "reviewEntryId": "12-23 #23"
+    },
+    {
+      "n": 18,
+      "nameHe": "רם בן ברק",
+      "nameEn": "Ram Ben Barak",
+      "partyId": "BYD",
+      "listSlot": 12,
+      "displayText": "״כי בינינו, אם אף אחד לא שומע, אי אפשר להשוות יכולות של אישה ליכולות של גבר, וזה בא לידי ביטוי בכל דבר.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-23",
+      "rarity": "Common",
+      "sources": [
+        "https://fs.knesset.gov.il/26/Plenum/26_ptm_17273519.doc"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 23 בדצמבר 2026",
+      "notes": "במליאה, בברכה לנאום הבכורה של ח״כ טליה לנקרי.",
+      "art": {
+        "artKey": "hero-art-s12-18-benbarak-77c287fb.jpg",
+        "status": "provided",
+        "sha256": "77c287fbb9a989d61f005950b1fdd7aeec39cf3d72b9a8f7f580cbba82bf7ad2",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "28",
+      "reviewEntryId": "12-23 #3"
+    },
+    {
+      "n": 19,
+      "nameHe": "רם בן ברק",
+      "nameEn": "Ram Ben Barak",
+      "partyId": "BYD",
+      "listSlot": 12,
+      "displayText": "״כואב לך? תיקח אקמול״",
+      "quoteStatus": "exact",
+      "date": "2026-12-21",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.ynet.co.il/news/article/sk6sqjw117e",
+        "https://www.srugim.co.il/101019519-%D7%91%D7%A0%D7%98-%D7%A2%D7%9C-%D7%A8%D7%9D-%D7%91%D7%9F-%D7%91%D7%A8%D7%A7-%D7%90%D7%99%D7%96%D7%95-%D7%91%D7%95%D7%A9%D7%94"
+      ],
+      "sourceLabel": "ynet, 21 בדצמבר 2026",
+      "extraSourceLabels": [
+        "סרוגים, 21 בדצמבר 2026"
+      ],
+      "notes": "כיו״ר ועדת החוץ והביטחון, להלום הקרב עומר אמסלם; אחר כך התנצל.",
+      "art": {
+        "artKey": "hero-art-s12-19-benbarak-1727a36c.jpg",
+        "status": "provided",
+        "sha256": "1727a36c90c240605f3665bb9dde6180492c8e6b3122efa554465cced3ee9c0e",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "24",
+      "reviewEntryId": "12-21 #3"
+    },
+    {
+      "n": 20,
+      "nameHe": "אביגדור ליברמן",
+      "nameEn": "Avigdor Liberman",
+      "listSlot": 1,
+      "displayText": "״למשמרות המהפכה ולנתניהו אותה מטרה - להקריס את מדינת ישראל!״",
+      "quoteStatus": "exact",
+      "date": "2026-12-24",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/AvigdorLiberman/status/2136183717857284239"
+      ],
+      "sourceLabel": "X @AvigdorLiberman, 24 בדצמבר 2026",
+      "notes": "ב-X, על אזהרת השב״כ ממעורבות איראנית בהפגנות נגד הממשלה.",
+      "art": {
+        "artKey": "hero-art-s12-20-liberman-f4b80777.jpg",
+        "status": "provided",
+        "sha256": "f4b80777b16e38720d4c3072d69621decc8a6e08fe353129478a6ab4b9538798",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "32",
+      "reviewEntryId": "12-24 #15"
+    },
+    {
+      "n": 21,
+      "nameHe": "אופיר כץ",
+      "nameEn": "Ofir Katz",
+      "partyId": "LIK",
+      "listSlot": 8,
+      "displayText": "״איווט אתה לא רוטווילר, אתה בסך הכל הפודל של טיבי והצ׳יוואווה של גולדקנוף.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-21",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/OfirKatzMK/status/2135046000817647735"
+      ],
+      "sourceLabel": "X @OfirKatzMK, 21 בדצמבר 2026",
+      "notes": "ב-X, על שר הביטחון אביגדור ליברמן.",
+      "art": {
+        "artKey": "hero-art-s12-21-ofirkatz-f0883eb5.jpg",
+        "status": "provided",
+        "sha256": "f0883eb501b1695d4c7372adc1be73aba4056ef07127bc0f3cf139a2668f1936",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "27",
+      "reviewEntryId": "12-22 #9"
+    },
+    {
+      "n": 22,
+      "nameHe": "איתמר איתם",
+      "nameEn": "Itamar Eitam",
+      "partyId": "RZ",
+      "listSlot": 6,
+      "displayText": "״אני רואה את יאיר לפיד ואני תולש את השערות״",
+      "quoteStatus": "exact",
+      "date": "2026-12-16",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.inn.co.il/news/713388"
+      ],
+      "sourceLabel": "ערוץ 7, 16 בדצמבר 2026",
+      "notes": "בריאיון לערוץ 7.",
+      "art": {
+        "artKey": "hero-art-s12-22-eitam-f7872d4b.jpg",
+        "status": "provided",
+        "sha256": "f7872d4b21303e0eaa61f1d7067bcfbe137e2d9145c0c8b8d34c6ec2e0cf4dd6",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "10",
+      "reviewEntryId": "12-16 #5"
+    },
+    {
+      "n": 23,
+      "nameHe": "איתמר בן גביר",
+      "nameEn": "Itamar Ben Gvir",
+      "listSlot": 1,
+      "displayText": "״תקשיבו לי מעומק הלב, אתם כמו הילדים שלי״",
+      "quoteStatus": "exact",
+      "date": "2026-12-19",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.ynet.co.il/news/article/r1wpclv11xg",
+        "https://x.com/HezkeiB/status/2134375247742931448"
+      ],
+      "sourceLabel": "ynet מבזקים, 19 בדצמבר 2026",
+      "extraSourceLabels": [
+        "X @HezkeiB, וידאו מהנאום, 19 בדצמבר 2026"
+      ],
+      "notes": "לשוטרים, בנאום בהפגנת הימין בצומת בגין-קפלן.",
+      "art": {
+        "artKey": "hero-art-s12-23-bengvir-bfebbf0b.jpg",
+        "status": "provided",
+        "sha256": "bfebbf0b039cec900bbfe8227ab6ce108a1a6baea4c523ca473f99b20916ff31",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "18",
+      "reviewEntryId": "12-19 #1"
+    },
+    {
+      "n": 24,
+      "nameHe": "איתן גינזבורג",
+      "nameEn": "Eitan Ginzburg",
+      "listSlot": 8,
+      "displayText": "״זה לא פאוור ריינג'רס, כן? זה לא יוצא ויש פלאשים״",
+      "quoteStatus": "exact",
+      "date": "2026-12-12",
+      "rarity": "Common",
+      "sources": [
+        "https://www.mako.co.il/news-politics/2026_q4/Article-8344f08a9ba62a1026.htm"
+      ],
+      "sourceLabel": "mako/N12, 12 בדצמבר 2026",
+      "notes": "בריאיון ל-N12, על התיאום בין ששת ח״כי ״ביחד״ שהחליטו להיפרד מבנט.",
+      "art": {
+        "artKey": "hero-art-s12-24-ginzburg-7c69b83f.jpg",
+        "status": "provided",
+        "sha256": "7c69b83f7466e815cc8e788adee0a6759a13fc739300022696f8844ae70c45ed",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "04",
+      "reviewEntryId": "12-12 #23"
+    },
+    {
+      "n": 25,
+      "nameHe": "גלעד קריב",
+      "nameEn": "Gilad Kariv",
+      "listSlot": 3,
+      "displayText": "״נתניהו שחרר את השד הכהניסטי מהבקבוק. זאת מורשתו.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-24",
+      "rarity": "Rare",
+      "sources": [
+        "https://x.com/KarivGilad/status/2136180574364525042"
+      ],
+      "sourceLabel": "X @KarivGilad, 24 בדצמבר 2026",
+      "notes": "ב-X, על הנפת תמונות של מאיר כהנא במחאות הימין.",
+      "art": {
+        "artKey": "hero-art-s12-25-kariv-31ab4c6d.jpg",
+        "status": "provided",
+        "sha256": "31ab4c6d725bd420c5590a598733de381559abbf7ed91cfc409d98dd22e5b8ba",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "33",
+      "reviewEntryId": "12-24 #25"
+    },
+    {
+      "n": 26,
+      "nameHe": "דוד פטר",
+      "nameEn": "David Peter",
+      "partyId": "LIK",
+      "listSlot": 16,
+      "displayText": "״הקול קול בגין והידיים ידי קפלן״",
+      "quoteStatus": "exact",
+      "date": "2026-12-20",
+      "rarity": "Rare",
+      "sources": [
+        "https://www.kikar.co.il/news/segalovitz-bus-traffic-protests"
+      ],
+      "sourceLabel": "כיכר השבת, 20 בדצמבר 2026",
+      "notes": "בתגובה למחאת הימין בצומת בגין-קפלן.",
+      "art": {
+        "artKey": "hero-art-s12-26-peter-bbccdfb7.jpg",
+        "status": "provided",
+        "sha256": "bbccdfb7b08e51dd215118e90c53d42e2b6aba1b255f743cc298dc49c0cf44fa",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "22",
+      "reviewEntryId": "12-20 #3"
+    },
+    {
+      "n": 27,
+      "nameHe": "טל אוחנה",
+      "nameEn": "Tal Ohana",
+      "partyId": "YSR",
+      "listSlot": 19,
+      "displayText": "״שערכי הימין ישמרו. האם אני אצליח? אני לא יודעת להגיד, אבל אני כן יכולה להגיד שאני מאוד מנסה״",
+      "quoteStatus": "exact",
+      "date": "2026-12-15",
+      "rarity": "Common",
+      "sources": [
+        "https://www.maariv.co.il/news/politics/article-1399152",
+        "https://www.kikar.co.il/news/ohana-denies-raam-deal-hamas-remarks"
+      ],
+      "sourceLabel": "מעריב, 15 בדצמבר 2026",
+      "extraSourceLabels": [
+        "כיכר השבת, 15 בדצמבר 2026"
+      ],
+      "notes": "למפגינים מול ביתה, כשהסבירה למה הצביעה בעד הממשלה.",
+      "art": {
+        "artKey": "hero-art-s12-27-talohana-79abad8e.jpg",
+        "status": "provided",
+        "sha256": "79abad8e5c6c25cd64772f2717e3b46a8b457fa59a9c1222bea0c6ceb7cdb16e",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "f",
+      "reviewCardId": "09",
+      "reviewEntryId": "12-15 #28"
+    },
+    {
+      "n": 28,
+      "nameHe": "יאיר גולן",
+      "nameEn": "Yair Golan",
+      "listSlot": 1,
+      "displayText": "״בימים האחרונים אנחנו עדים לאינתיפאדת נתניהו: הוא הפסיד בבחירות ומסרב להכיר בתוצאותיהן״",
+      "quoteStatus": "exact",
+      "date": "2026-12-21",
+      "rarity": "Common",
+      "sources": [
+        "https://www.ynet.co.il/news/article/hj7xrhuzmg",
+        "https://www.maariv.co.il/news/politics/article-1401037"
+      ],
+      "sourceLabel": "ynet, 21 בדצמבר 2026",
+      "extraSourceLabels": [
+        "מעריב, 21 בדצמבר 2026"
+      ],
+      "notes": "בפתח ישיבת הסיעה, על האלימות בהפגנות נגד הממשלה.",
+      "art": {
+        "artKey": "hero-art-s12-28-golan-e5df4148.jpg",
+        "status": "provided",
+        "sha256": "e5df4148983b287ceb32c706b6c3eba847be486f7ab25fa1888225b8d5a37134",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "23",
+      "reviewEntryId": "12-21 #1"
+    },
+    {
+      "n": 29,
+      "nameHe": "יאיר פינק",
+      "nameEn": "Yaya Fink",
+      "listSlot": 5,
+      "displayText": "״בן גביר חזר לגודלו הטבעי, מפגין.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-12",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/yayafink/status/2131843421669060787"
+      ],
+      "sourceLabel": "X יאיר פינק, 12 בדצמבר 2026",
+      "notes": "ב-X, כשבן גביר חסם עם מפגינים את נתיבי איילון.",
+      "art": {
+        "artKey": "hero-art-s12-29-fink-c510412d.jpg",
+        "status": "provided",
+        "sha256": "c510412dcb281edbc7d217e4b186acbf953c662c74f443bbec9f40d7ad2343cc",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "03",
+      "reviewEntryId": "12-12 #20"
+    },
+    {
+      "n": 30,
+      "nameHe": "יועז הנדל",
+      "nameEn": "Yoaz Hendel",
+      "listSlot": 1,
+      "displayText": "״רובין הוד של המשתמטים - לוקח את כספי המשרתים לטובת המשתמטים.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-14",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/YoazHendel1/status/2132451509493223798"
+      ],
+      "sourceLabel": "X @YoazHendel1, 14 בדצמבר 2026",
+      "notes": "ב-X, על מינוי יצחק פינדרוס ליו״ר ועדת הכספים.",
+      "art": {
+        "artKey": "hero-art-s12-30-hendel-769386b2.jpg",
+        "status": "provided",
+        "sha256": "769386b286a6e75960bd7e5c44615dbc9c30d31ad821e3512dc1d38f09d21b6a",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "08",
+      "reviewEntryId": "12-14 #16"
+    },
+    {
+      "n": 31,
+      "nameHe": "לירן אבישר בן חורין",
+      "nameEn": "Liran Avishar Ben Horin",
+      "partyId": "BYD",
+      "listSlot": 5,
+      "displayText": "״ישראל נפרדת מחזון ספרטה.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-13",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://www.kan.org.il/content/kan-news/politic/1129494/"
+      ],
+      "sourceLabel": "כאן חדשות, 13 בדצמבר 2026",
+      "notes": "בנאום הכניסה לתפקיד שרת האוצר.",
+      "art": {
+        "artKey": "hero-art-s12-31-avishar-03f7cab3.jpg",
+        "status": "provided",
+        "sha256": "03f7cab35a4e27335dd25c1f8e8f8b62a552ec251e367b377d736ce45ec769b9",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "f",
+      "reviewCardId": "07",
+      "reviewEntryId": "12-13 #19"
+    },
+    {
+      "n": 32,
+      "nameHe": "מירי רגב",
+      "nameEn": "Miri Regev",
+      "listSlot": 5,
+      "displayText": "״מכתזית בכינון ישיר על חבר כנסת, השר לשעבר בן גביר.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-12",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://x.com/regev_miri/status/2131850416094691704"
+      ],
+      "sourceLabel": "X מירי רגב, 12 בדצמבר 2026",
+      "notes": "ב-X, בתגובה לתיעוד המכת״זית שהופעלה לעבר בן גביר בנתיבי איילון.",
+      "art": {
+        "artKey": "hero-art-s12-32-regev-e246a839.jpg",
+        "status": "provided",
+        "sha256": "e246a839954a6f71ebd93ca746ba5eee78f4b1392a96076792b3ae15b57df2bc",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "f",
+      "reviewCardId": "01",
+      "reviewEntryId": "12-12 #2"
+    },
+    {
+      "n": 33,
+      "nameHe": "ניר ברקת",
+      "nameEn": "Nir Barkat",
+      "partyId": "LIK",
+      "listSlot": 24,
+      "displayText": "״דוד פטר, שוריינת בלי פריימריז ועם קיצור פז\"ם, ואתה תמנה ותדיח נבחרים? מי שלח אותך?״",
+      "quoteStatus": "exact",
+      "date": "2026-12-17",
+      "rarity": "Common",
+      "sources": [
+        "https://x.com/NirBarkat/status/2133650054325928219",
+        "https://ch10.co.il/news/1121295",
+        "https://www.srugim.co.il/101019234-ברקת-עונה-לפטר-אתה-תמנה-ותדיח-נבחרים"
+      ],
+      "sourceLabel": "X @NirBarkat, 17 בדצמבר 2026",
+      "extraSourceLabels": [
+        "חרדים10, 17 בדצמבר 2026",
+        "סרוגים, 17 בדצמבר 2026"
+      ],
+      "notes": "ב-X, אחרי שפטר דרש לבטל את חברותו בליכוד.",
+      "art": {
+        "artKey": "hero-art-s12-33-barkat-877969d2.jpg",
+        "status": "provided",
+        "sha256": "877969d2afba532f9794b710fce16bf95fee75d9ee8deb3d744834ac03fe6c05",
+        "note": "648x988 JPEG q70 (full 3:4 frame at 648x864, bottom runs into black), full-colour comics handoff 2026-12-25."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "13",
+      "reviewEntryId": "12-17 #1"
+    }
+  ]
+}

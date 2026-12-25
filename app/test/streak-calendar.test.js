@@ -77,8 +77,9 @@ test("a long run keeps streak claims and does not open a second month", () => {
 });
 
 test("reward days stay on the ladder without a warehouse hold", () => {
-  assert.equal(Object.keys(DATE_PRIZES).length, 30);
-  assert.deepEqual(Object.keys(BONUS_DAYS).sort(), ["2026-10-11", "2026-10-18", "2026-10-27", "2026-12-05", "2026-12-12"]);
+  assert.equal(Object.keys(DATE_PRIZES).length, 31);
+  assert.deepEqual(Object.keys(BONUS_DAYS).sort(), ["2026-10-11", "2026-10-18", "2026-10-27", "2026-12-05", "2026-12-12", "2026-12-25"]);
+  assert.deepEqual(publicDateReward(DATE_PRIZES["2026-12-25"]), { kind: "pack", label: "סט חדש", sublabel: "סוף השנה", setId: "set-12" });
   assert.deepEqual(publicDateReward(DATE_PRIZES["2026-12-12"]), { kind: "pack", label: "סט חדש", sublabel: "השבעה", setId: "set-11" });
   assert.deepEqual(publicDateReward(DATE_PRIZES["2026-12-05"]), { kind: "pack", label: "סט חדש", sublabel: "דצמבר", setId: "set-10" });
   assert.deepEqual(DATE_PRIZES["2026-10-11"], { kind: "pack", label: "סט חדש", sublabel: "העצמה נשית", setId: "set-7" });
@@ -237,9 +238,9 @@ test("December 2026 has its own date prizes; January goes back to the monthly pa
     byKind[reward ? (reward.kind === "pack" ? "pack" : reward.stars) : "none"].push(day);
   }
   assert.deepEqual(byKind[1], [1, 3, 9, 14, 19]);
-  assert.deepEqual(byKind[2], [7, 11, 15, 20, 25]);
+  assert.deepEqual(byKind[2], [7, 11, 15, 20]);
   assert.deepEqual(byKind[3], [17, 22, 28, 31]);
-  assert.deepEqual(byKind.pack, [2, 4, 5, 8, 12, 18, 24, 26, 30], "the 5th is the December new-set pack, the 12th the השבעה one");
+  assert.deepEqual(byKind.pack, [2, 4, 5, 8, 12, 18, 24, 25, 26, 30], "the 5th, 12th and 25th are the December, השבעה and סוף השנה new-set packs");
   assert.deepEqual(byKind.none, [6, 10, 13, 16, 21, 23, 27, 29]);
   assert.equal(datePrizeFor("2027-01-03"), null, "January 3 is a no-gift day in the monthly pattern");
   assert.equal(datePrizeFor("2027-01-04").kind, "pack");
@@ -367,5 +368,23 @@ test("השבעה's new-set day 2026-12-12 is still open to players who already t
   assert.equal(cell.claimed, false);
   assert.equal(cell.opened, false);
   assert.equal(cell.checked, false, "the V waits until the השבעה pack is taken");
+  assert.equal(calendar.showPopup, true, "the popup shows once more for the bonus");
+});
+
+test("סוף השנה's new-set day 2026-12-25 is still open to players who already took that date's own prize", () => {
+  // Before the bonus was added, the 25th's own prize (one 2-star card) was granted and claimed as "2026-12-25".
+  const session = {
+    visitStreak: 4,
+    visitDay: "2026-12-25",
+    visitDates: ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"],
+    visitDateClaims: ["2026-12-25"],
+    instances: [{ instanceId: "old", cardId: "SET9-01", acquiredBy: "date-2026-12-25", seenAt: "2026-12-25T06:00:00.000Z" }],
+  };
+  const calendar = publicStreakCalendar(session);
+  const cell = calendar.days.find((day) => day.date === "2026-12-25");
+  assert.deepEqual(cell.reward, { kind: "pack", label: "סט חדש", sublabel: "סוף השנה", setId: "set-12" });
+  assert.equal(cell.claimed, false);
+  assert.equal(cell.opened, false);
+  assert.equal(cell.checked, false, "the V waits until the סוף השנה pack is taken");
   assert.equal(calendar.showPopup, true, "the popup shows once more for the bonus");
 });

@@ -48,6 +48,7 @@ export const BONUS_DAYS = Object.freeze({
   // gives the bonus its own claim key, so they still get the pack.
   "2026-12-05": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "דצמבר", setId: "set-10", ownClaim: true }),
   "2026-12-12": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "השבעה", setId: "set-11", ownClaim: true }),
+  "2026-12-25": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "סוף השנה", setId: "set-12", ownClaim: true }),
   "2026-10-27": Object.freeze({
     kind: "pack",
     label: "יום",
