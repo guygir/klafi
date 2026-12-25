@@ -66,6 +66,7 @@ export const EMPTY_STATE = {
   numberedIssued: {},
   cardHolderSnapshot: { holders: {}, numberedHolders: {}, computedAt: null },
   leagues: {},
+  pollVotes: {},
   pipeline: { candidates: [], weeklySets: [], scrapeRuns: [] },
 };
 
@@ -82,6 +83,7 @@ export function normalizeState(value = {}) {
   state.idempotency ??= {};
   state.numberedIssued ??= {};
   state.leagues ??= {};
+  state.pollVotes ??= {};
   state.pipeline = {
     candidates: Array.isArray(state.pipeline?.candidates) ? state.pipeline.candidates : [],
     weeklySets: Array.isArray(state.pipeline?.weeklySets) ? state.pipeline.weeklySets : [],
@@ -497,6 +499,24 @@ export class JsonStore {
       await this.persist();
       return factionId;
     });
+  }
+
+  async votePoll(token, pollId, choice) {
+    return this.exclusive(async () => {
+      (this.state.pollVotes[pollId] ??= {})[token] = choice;
+      await this.persist();
+    });
+  }
+
+  async pollResults(token) {
+    const mine = {};
+    const counts = {};
+    for (const [pollId, votes] of Object.entries(this.state.pollVotes)) {
+      counts[pollId] = {};
+      for (const choice of Object.values(votes)) counts[pollId][choice] = (counts[pollId][choice] || 0) + 1;
+      if (votes[token]) mine[pollId] = votes[token];
+    }
+    return { mine, counts };
   }
 
   async setDisplayName(token, displayName) {

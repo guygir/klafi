@@ -95,6 +95,7 @@ import { currentSeasonId, isPastSeasonSet, publicSeasons, seasonOfCard } from ".
 import { bestLevelEver, rollSessionSeason, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 import { acquiredAtByCard, lastAcquiredAtByCard } from "../public/binder-order.js";
 import { creditSeenInstances, grantedCopyCounts } from "./inventory-credit.js";
+import { publicPolls, validPollVote } from "./polls.js";
 import { normalizeInviteCode, referralMarker, referralStarGate } from "./referral.js";
 import { RECYCLE_COPIES, plainCopyCount, spendPlainCopies } from "./recycle.js";
 import {
@@ -2898,6 +2899,22 @@ export async function createKalpiApp({
           await store.expireTrades(new Date(now()).toISOString());
           await prepareDebugTradeBoardForViewer(token, debugRequest);
           json(response, 200, { trades: await store.listTrades(token, { tradeUnlockMinCards }), simulated: false });
+          return;
+        }
+
+        if (request.method === "GET" && url.pathname === "/api/polls") {
+          json(response, 200, { polls: publicPolls(await store.pollResults(token)) });
+          return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/polls/vote") {
+          const input = await readJson(request);
+          if (!validPollVote(input?.pollId, input?.choice)) {
+            json(response, 400, { error: "INVALID_POLL_VOTE" });
+            return;
+          }
+          await store.votePoll(token, input.pollId, input.choice);
+          json(response, 200, { polls: publicPolls(await store.pollResults(token)) });
           return;
         }
 

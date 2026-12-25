@@ -35,7 +35,7 @@ test("quiet copy hides a small launch crowd", () => {
   assert.equal(TODAY_PULSE_MIN_USERS, 5);
   assert.equal(TODAY_PULSE_MIN_PACKS, 8);
   assert.equal(TODAY_PULSE_REFRESH_MS, 15 * 60 * 1000);
-  assert.equal(TODAY_PULSE_QUIET_COPY, "המחסן ממשיך לאסוף חבילות גם עכשיו");
+  assert.equal(TODAY_PULSE_QUIET_COPY, "המאגר ממשיך לאסוף חבילות גם עכשיו");
   assert.equal(todayPulseCopy(), "");
   assert.equal(todayPulseCopy({ packs: 8, users: 1 }), "");
   assert.equal(todayPulseCopy({ packs: 7, users: 5 }), "");

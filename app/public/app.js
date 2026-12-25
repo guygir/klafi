@@ -52,6 +52,7 @@ import { createSfx, revealClipForStage, sfxRarityKey } from "./sfx.js";
 import { normalizeNumberedCopiesByRarity, numberedCopiesFor } from "./numbered-copies.js";
 import { isPastSeasonSet, seasonNameHe, seasonOfSet } from "./seasons.js";
 import { initStudioPipeline } from "./studio-pipeline.js";
+import { createPolls } from "./polls.js";
 const SESSION_KEY = "kalpi-alpha-session";
 const HIDDEN_TRADES_KEY = "klafi:hidden-trades";
 const STUDIO_KEY = "kalpi-studio-secret";
@@ -1011,6 +1012,13 @@ function setServerState(state, { merge = false } = {}) {
   return true;
 }
 
+const homePolls = createPolls({
+  root: document.querySelector("#home-polls"),
+  request,
+  onError: () => showToast("ההצבעה לא נשמרה. נסו שוב."),
+});
+let pollsToken = null;
+
 function applyHomePayload(home) {
   // The server marks home with studio: true only for allowlisted identities.
   if (home.studio) model.studioAccess = true;
@@ -1020,6 +1028,10 @@ function applyHomePayload(home) {
     localStorage.setItem(SESSION_KEY, home.token);
     mirrorSessionCookie(home.token);
     clearPendingInvite();
+    if (pollsToken !== home.token) {
+      pollsToken = home.token;
+      homePolls.load();
+    }
   }
   // An older response (e.g. a settle computed before the last open's seen ack) never overwrites newer
   // state. Its achievements list may still fill in (a settle can land before home on a cold load).
@@ -6404,7 +6416,7 @@ const ACHIEVEMENT_RULES = [
   ["profile", "שם או אווטאר משלי"],
   ["rare", "קלפים נדירים"],
   ["numbered", "קלפים ממוספרים"],
-  ["warehouseFull", "מחסן מלא עד הסוף"],
+  ["warehouseFull", "מאגר מלא עד הסוף"],
   ["binderOne", "קלף אחד בשורה"],
   ["streakPrizeSkipped", "דילוג על פרס בלוח הרצף"],
   ["recycle", "מיחזור קלף"],
@@ -6521,7 +6533,7 @@ async function saveStudioEvents() {
 }
 
 const BADGE_COPY = {
-  "first-rip": ["חשיפה ראשונה", "חשפו קלף שנאסף במחסן."],
+  "first-rip": ["חשיפה ראשונה", "חשפו קלף שנאסף במאגר."],
   "register-five": ["חמישה באוסף", "אספו חמישה קלפים שונים."],
   "source-check": ["בדקתי מקור", "פתחו את המקור של אחד מהקלפים."],
   "share-pull": ["העברתי הלאה", "שתפו קלף אחד."],
@@ -6534,7 +6546,7 @@ const BADGE_COPY = {
   "trade-three": ["שולחן החלפות", "השלימו שלוש החלפות."],
   "three-parties": ["רוחב המפה", "אספו מנהיגים משלוש מפלגות."],
   "twenty-stars": ["עשרים כוכבים", "הגיעו לעשרים כוכבי אוסף."],
-  "idle-eight": ["מחסן מלא", "אספו שמונה קלפים מהמחסן האוטומטי."],
+  "idle-eight": ["מאגר מלא", "אספו שמונה קלפים מהמאגר האוטומטי."],
   "first-double": ["עותק כפול", "קבלו עותק שני של אותו קלף."],
   "five-leaders": ["חמש סיעות", "אספו מנהיגים מחמש מפלגות."],
   "event-three": ["שלושה אירועים", "אספו שלושה קלפי אירוע."],
@@ -6550,7 +6562,7 @@ const BADGE_COPY = {
   "regevist": ["רגביסט", "אספו את שלושת קלפי מירי רגב בליכודיאדה."],
   "ten-copies": ["עשרה עותקים", "אספו עשרה עותקים של אותו קלף."],
   "numbered-first": ["ממוספר", "אספו קלף הולו ממוספר."],
-  "warehouse-full": ["עד אפס מקום", "המחסן הגיע לשמונה קלפים שמחכים."],
+  "warehouse-full": ["עד אפס מקום", "המאגר הגיע לשמונה קלפים שמחכים."],
   "see-nothing": ["לא רואה כלום", "הגדילו את האלבום עד שקלף אחד ממלא את השורה."],
   "shearit-haplata": ["שארית הפלטה", "אספו את כל הפוליטיקאים ללא מיקום בליכודיאדה."],
   "streak-prize-skip": ["אין מתנות חינם", "סגרתם את לוח הרצף בלי לפתוח את הפרס של היום."],
@@ -8273,18 +8285,18 @@ function pullCountCopy(count) {
 const EVENT_PULL_COPY = {
   success: (count) => ({
     outcome: "success",
-    title: "חבילה נוספת נכנסה למחסן",
+    title: "חבילה נוספת נכנסה למאגר",
     copy: `תודה שאתם כאן מההתחלה. החבילה כבר מחכה לכם, ויש לכם עכשיו ${pullCountCopy(count)} לפתיחה.`,
   }),
   cap: (cap) => ({
     outcome: "cap",
-    title: "המחסן מלא",
+    title: "המאגר מלא",
     copy: `יש לכם כבר ${cap} חבילות שמחכות, וזה המקסימום. פתחו חבילה אחת, והחבילה הנוספת תחכה לכם.`,
   }),
   claimed: () => ({
     outcome: "claimed",
     title: "החבילה כבר אצלכם",
-    copy: "כבר אספתם את החבילה הנוספת של האירוע. היא מחכה לכם במחסן.",
+    copy: "כבר אספתם את החבילה הנוספת של האירוע. היא מחכה לכם במאגר.",
   }),
   closed: () => ({
     outcome: "closed",
