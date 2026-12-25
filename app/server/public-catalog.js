@@ -260,6 +260,22 @@ const MOMENT_SETS = Object.freeze({
     why: "Selected for the השבעה set (Season 2) from the Dec 5–11 quotes review.",
     rationale: "Swearing-in week quote with doodle art.",
   },
+  "set-12": {
+    idPrefix: "SET12",
+    letters: "סוף",
+    nameHe: "סוף השנה",
+    nameEn: "Year End",
+    releaseSetId: "set-12",
+    fullArt: true,
+    releaseOrder: 18,
+    binderGroup: "set-12",
+    sourceIdPrefix: "set12",
+    indexField: "set12Index",
+    fallbackSet: "LIK",
+    unplacedLine: true,
+    why: "Selected for the סוף השנה set (Season 2) from the Dec 12–24 quotes review.",
+    rationale: "December 12–24 quote with full-colour comics art.",
+  },
 });
 
 export function runtimeMomentCard(candidate, extras = {}, setId = "set-5") {
@@ -321,7 +337,8 @@ export function runtimeMomentCard(candidate, extras = {}, setId = "set-5") {
     partyOverride: Boolean(candidate.partyId),
     artKey: candidate.art?.artKey || null,
     // Stamped on the card so a page opened before this set shipped still draws it right.
-    ...(meta.paperArt ? { frame: "fullart-v1", artStyle: "paper" } : {}),
+    ...(meta.paperArt || meta.fullArt ? { frame: "fullart-v1" } : {}),
+    ...(meta.paperArt ? { artStyle: "paper" } : {}),
     walkout: {
       kind: "quote",
       text: candidate.displayText,
@@ -380,7 +397,11 @@ export function runtimeSet11Card(candidate, extras = {}) {
   return runtimeMomentCard(candidate, extras, "set-11");
 }
 
-export function catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11) {
+export function runtimeSet12Card(candidate, extras = {}) {
+  return runtimeMomentCard(candidate, extras, "set-12");
+}
+
+export function catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11, set12) {
   return {
     set5: set5 || { candidates: [] },
     set6: set6 || { candidates: [] },
@@ -389,6 +410,7 @@ export function catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, se
     set9: set9 || { candidates: [] },
     set10: set10 || { candidates: [] },
     set11: set11 || { candidates: [] },
+    set12: set12 || { candidates: [] },
     parties: studio?.parties || [],
     members: studio?.members || [],
     criticalBloc: studio?.editorialPolicy?.criticalBloc || [],
@@ -507,6 +529,7 @@ export function expandPublicCatalog(cards, specials = { sets: [], cards: [] }, e
   const set9Cards = (extras.set9?.candidates || []).map((candidate) => runtimeSet9Card(candidate, extras));
   const set10Cards = (extras.set10?.candidates || []).map((candidate) => runtimeSet10Card(candidate, extras));
   const set11Cards = (extras.set11?.candidates || []).map((candidate) => runtimeSet11Card(candidate, extras));
+  const set12Cards = (extras.set12?.candidates || []).map((candidate) => runtimeSet12Card(candidate, extras));
   const expanded = [
     ...cards,
     ...(specials.cards || []).map((card) => runtimeSpecialCard(card, specials)),
@@ -517,6 +540,7 @@ export function expandPublicCatalog(cards, specials = { sets: [], cards: [] }, e
     ...set9Cards,
     ...set10Cards,
     ...set11Cards,
+    ...set12Cards,
   ];
   return attachMembershipNotes(expanded, extras.members || []);
 }

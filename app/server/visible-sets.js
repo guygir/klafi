@@ -12,6 +12,7 @@ export const LIVE_RELEASE_SET_IDS = Object.freeze([
   "set-9",
   "set-10",
   "set-11",
+  "set-12",
 ]);
 
 export function isLiveReleaseSet(id, extraLiveIds = []) {

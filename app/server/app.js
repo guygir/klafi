@@ -999,13 +999,16 @@ export async function createKalpiApp({
   const set11 = docsDir
     ? await readJsonFile(path.join(docsDir, "intake/research/set11-wip-pool.json"), { candidates: [] })
     : { candidates: [] };
+  const set12 = docsDir
+    ? await readJsonFile(path.join(docsDir, "intake/research/set12-wip-pool.json"), { candidates: [] })
+    : { candidates: [] };
   let presentationContent = presentationContentPath
     ? JSON.parse(await readFile(presentationContentPath, "utf8"))
     : { schemaVersion: 1, deckId: "poc-response", updatedAt: null, fields: {} };
   const events = eventsPath ? JSON.parse(await readFile(eventsPath, "utf8")) : { events: [] };
   let achievementCatalog = achievementsPath ? JSON.parse(await readFile(achievementsPath, "utf8")) : { achievements: [] };
   let avatarCatalog = avatarsPath ? JSON.parse(await readFile(avatarsPath, "utf8")) : { avatars: [] };
-  const catalogExtras = catalogExtrasFromStudio(studioContent, set5, set6, set7, set8, set9, set10, set11);
+  const catalogExtras = catalogExtrasFromStudio(studioContent, set5, set6, set7, set8, set9, set10, set11, set12);
   const baseAllCards = expandPublicCatalog(cards, specials, catalogExtras);
   const allCards = [...baseAllCards];
   const cardsById = new Map(allCards.map((card) => [card.id, card]));

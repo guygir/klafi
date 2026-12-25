@@ -2700,6 +2700,35 @@ test("new-set day 2026-12-12: a השבעה-only pack, in place of that date's ow
   assert.equal((state.body.instances || []).filter((item) => item.acquiredBy === "date-2026-12-12+bonus").length, 1);
 });
 
+test("new-set day 2026-12-25: a סוף השנה-only pack, in place of that date's own prize", async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-bonus-day-12-"));
+  const clock = { value: Date.parse("2026-12-24T07:00:00.000Z") };
+  const running = await start(dataDir, clock, { debugEnabled: false });
+  t.after(async () => {
+    await running.close();
+    await rm(dataDir, { recursive: true, force: true });
+  });
+  const catalog = await api(running.base, "/api/catalog");
+  const setOf = new Map(catalog.body.cards.map((card) => [card.id, card.releaseSetId]));
+  const token = (await api(running.base, "/api/home")).body.token;
+  clock.value = Date.parse("2026-12-25T07:00:00.000Z");
+  const home = await api(running.base, "/api/home", { token });
+  const cell = home.body.state.streakCalendar.days.find((day) => day.date === "2026-12-25");
+  assert.deepEqual(cell.reward, { kind: "pack", label: "סט חדש", sublabel: "סוף השנה", setId: "set-12" });
+  for (let round = 0; round < 6; round += 1) {
+    const opened = await api(running.base, "/api/streak/open", { token, method: "POST", body: { date: "2026-12-25" } });
+    if (round === 0) {
+      assert.equal(opened.body.cards.length, 1);
+      assert.equal(setOf.get(opened.body.cards[0].cardId), "set-12");
+      assert.equal(opened.body.state.streakCalendar.days.find((day) => day.date === "2026-12-25").opened, true);
+    } else {
+      assert.equal(opened.body.already, true, "one סוף השנה pack per player");
+    }
+  }
+  const state = await api(running.base, "/api/state", { token });
+  assert.equal((state.body.instances || []).filter((item) => item.acquiredBy === "date-2026-12-25+bonus").length, 1);
+});
+
 test("bonus day 2026-10-18: set-gift label, one popup re-show, hidden V until claimed, gone after midnight", async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-bonus-day-8-"));
   const clock = { value: Date.parse("2026-10-17T07:00:00.000Z") };

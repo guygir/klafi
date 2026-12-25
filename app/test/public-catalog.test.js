@@ -16,7 +16,7 @@ const publicDir = path.resolve(here, "../public");
 const projectRoot = path.resolve(here, "../..");
 
 async function loadCatalogSources() {
-  const [cards, specials, studio, set5, set6, set7, set8, set9, set10, set11] = await Promise.all([
+  const [cards, specials, studio, set5, set6, set7, set8, set9, set10, set11, set12] = await Promise.all([
     readFile(path.resolve(here, "../data/cards.json"), "utf8").then(JSON.parse),
     readFile(path.resolve(here, "../data/specials-content.json"), "utf8").then(JSON.parse),
     readFile(path.resolve(here, "../data/studio-content.json"), "utf8").then(JSON.parse),
@@ -27,8 +27,9 @@ async function loadCatalogSources() {
     readFile(path.join(projectRoot, "docs/intake/research/set9-wip-pool.json"), "utf8").then(JSON.parse),
     readFile(path.join(projectRoot, "docs/intake/research/set10-wip-pool.json"), "utf8").then(JSON.parse),
     readFile(path.join(projectRoot, "docs/intake/research/set11-wip-pool.json"), "utf8").then(JSON.parse),
+    readFile(path.join(projectRoot, "docs/intake/research/set12-wip-pool.json"), "utf8").then(JSON.parse),
   ]);
-  return { cards, specials, studio, set5, set6, set7, set8, set9, set10, set11, extras: catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11) };
+  return { cards, specials, studio, set5, set6, set7, set8, set9, set10, set11, set12, extras: catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11, set12) };
 }
 
 test("static catalog.json matches the public card expansion", async () => {
@@ -592,5 +593,30 @@ test("paper-art cards carry their own frame and paper stamp, so a page opened be
     } else {
       assert.notEqual(card.artStyle, "paper", `${card.id} is not paper art`);
     }
+  }
+});
+
+test("set 12 ships 33 full-colour cards, 15/11/7, on the full-art frame and not on paper", async () => {
+  const catalog = JSON.parse(await readFile(path.join(publicDir, "catalog.json"), "utf8"));
+  const cards = catalog.cards.filter((card) => card.releaseSetId === "set-12");
+  assert.equal(cards.length, 33);
+  const count = (rarity) => cards.filter((card) => card.rarity === rarity).length;
+  assert.deepEqual([count("Common"), count("Uncommon"), count("Rare")], [15, 11, 7]);
+  for (const card of cards) {
+    assert.equal(card.frame, "fullart-v1", `${card.id} asks for the full-art frame`);
+    assert.equal(card.artStyle, undefined, `${card.id} is not paper art`);
+    assert.ok(card.artKey && card.walkout.sourceUrl && card.walkout.context, `${card.id} has art, a source and a note`);
+  }
+});
+
+test("season 2 odds with set 12: C above UC above R, newest set first, 1.25x the next set", async () => {
+  const catalog = JSON.parse(await readFile(path.join(publicDir, "catalog.json"), "utf8"));
+  const studio = JSON.parse(await readFile(path.join(projectRoot, "app/data/studio-content.json"), "utf8"));
+  const odds = cardPullOdds({ pack: studio.gameConfig.pack, releaseSets: studio.gameConfig.releaseSets, cards: catalog.cards, now: Date.parse("2026-12-25T12:00:00+02:00") });
+  assert.equal(rarityOrderReport(odds).holds, true);
+  for (const rarity of ["Common", "Uncommon", "Rare"]) {
+    const [set12, set11, set10, set9] = ["set-12", "set-11", "set-10", "set-9"].map((id) => odds.find((row) => row.releaseSetId === id && row.rarity === rarity).probability);
+    assert.ok(set12 > set11 && set11 > set10 && set10 > set9, `${rarity}: newest set first`);
+    assert.ok(Math.abs(set12 / set11 - 1.25) < 0.03, `${rarity}: set 12 is about 1.25x`);
   }
 });

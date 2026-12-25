@@ -87,8 +87,8 @@ const PAPER_ART_SET_IDS = new Set(["set-9", "set-10", "set-11"]);
 function isPaperArtCard(card) {
   return card?.artStyle === "paper" || PAPER_ART_SET_IDS.has(card?.releaseSetId);
 }
-const STATIC_DATA_VERSION = "visible-sets-11-hashbaa-2";
-const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11"];
+const STATIC_DATA_VERSION = "visible-sets-12-year-end";
+const LIVE_RELEASE_SET_IDS = ["party-leaders", "party-slot-2", "decisions", "records", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11", "set-12"];
 const TRADE_BOARD_PAGE_SIZE = 3;
 const WALKOUT_STAGES = ["blank", "quote", "party", "identity", "portrait"];
 
@@ -1970,9 +1970,9 @@ function describeError(error) {
 
 /** Binder text uses the rarity mark's card-width unit, not a pixel floor. */
 function fitBinderTextLikeRarity(element, role, isFullart) {
-  const rarityCqw = isFullart ? 3.5 : 4.2;
+  const rarityCqw = isFullart ? 4.6 : 4.2;
   const design = isFullart
-    ? { name: 8, party: rarityCqw, rarity: rarityCqw, quote: 5.6 }
+    ? { name: 8.6, party: rarityCqw, rarity: rarityCqw, quote: 5.6 }
     : { name: 6.4, party: rarityCqw, rarity: rarityCqw, quote: 4.3 };
   const start = design[role] ?? rarityCqw;
   const slop = role === "quote" ? 0 : 1;
@@ -1992,10 +1992,31 @@ function fitBinderTextLikeRarity(element, role, isFullart) {
   element.style.fontSize = `${fits(low) ? low : 1.5}cqw`;
 }
 
+/** Full-art cards: party and rarity share one row, so both shrink by the same factor and stay one size. */
+function fitFullartMeta(frame) {
+  const party = frame.querySelector(".card-party-zone");
+  const rarity = frame.querySelector(".card-rarity-zone");
+  const row = frame.querySelector(".card-quote-zone")?.offsetWidth;
+  if (!party || !rarity || !row) return;
+  const stack = party.parentElement;
+  stack.style.removeProperty("--meta-fit");
+  const free = row - frame.clientWidth * 0.03;
+  const used = () => party.offsetWidth + rarity.offsetWidth;
+  let fit = 1;
+  for (let index = 0; index < 4 && used() > free; index += 1) {
+    fit *= (free / used()) * 0.995;
+    stack.style.setProperty("--meta-fit", fit.toFixed(4));
+  }
+}
+
 function fitCardText(element) {
   const frame = element.closest(".kalpi-card");
   const isFullart = frame?.dataset.cardFrame === "fullart-v1";
   const compact = ["binder", "peek", "trade"].includes(frame?.dataset.cardSurface);
+  if (isFullart && ["party", "rarity"].includes(element.dataset.fitCardText)) {
+    if (element.dataset.fitCardText === "party") fitFullartMeta(frame);
+    return;
+  }
   if (isFullart && element.dataset.fitCardText !== "quote" && !compact) return;
   const frameWidth = frame?.clientWidth ?? 0;
   if (!frameWidth || !element.clientWidth || !element.clientHeight) return;
@@ -2007,8 +2028,7 @@ function fitCardText(element) {
   let scale = (isFullart
     ? {
       quote: { low: 0.024, high: 0.058, floor: compact ? 6 : 7, ceiling: compact ? 13 : 20 },
-      party: { low: 0.03, high: 0.042, floor: compact ? 8 : 10, ceiling: 12 },
-      name: { low: 0.048, high: 0.08, floor: compact ? 9 : 13, ceiling: 24 },
+      name: { low: 0.048, high: 0.086, floor: compact ? 9 : 13, ceiling: 24 },
     }
     : {
       quote: { low: 0.04, high: 0.085, floor: compact ? 8 : 13, ceiling: 30 },
@@ -4475,6 +4495,7 @@ const FILTER_SET_SHORT = {
   "set-9": "נובמבר",
   "set-10": "דצמבר",
   "set-11": "השבעה",
+  "set-12": "סוף השנה",
   "decisions": "החלטות",
   "records": "הישגים",
 };
@@ -4742,7 +4763,7 @@ function stampForCard(card) {
 
 function catalogNumberedSets() {
   const configured = model.gameConfig?.progression?.numberedSets;
-  return Array.isArray(configured) && configured.length ? configured : ["set-5", "set-7", "set-8", "set-9", "set-10", "set-11"];
+  return Array.isArray(configured) && configured.length ? configured : ["set-5", "set-7", "set-8", "set-9", "set-10", "set-11", "set-12"];
 }
 
 function catalogNumberedCopies(card) {
@@ -10156,17 +10177,17 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
   const fade = context.createLinearGradient(0, y, 0, y + height);
   if (paper) {
     fade.addColorStop(0, "rgba(250, 247, 240, 0)");
-    fade.addColorStop(0.6, "rgba(250, 247, 240, 0)");
-    fade.addColorStop(0.68, "rgba(250, 247, 240, 0.4)");
-    fade.addColorStop(0.78, "rgba(250, 247, 240, 0.88)");
-    fade.addColorStop(0.85, SHARE_PAPER);
+    fade.addColorStop(0.58, "rgba(250, 247, 240, 0)");
+    fade.addColorStop(0.68, "rgba(250, 247, 240, 0.5)");
+    fade.addColorStop(0.78, "rgba(250, 247, 240, 0.92)");
+    fade.addColorStop(0.84, SHARE_PAPER);
     fade.addColorStop(1, SHARE_PAPER);
   } else {
     fade.addColorStop(0, "rgba(0, 0, 0, 0)");
-    fade.addColorStop(0.63, "rgba(0, 0, 0, 0)");
-    fade.addColorStop(0.71, "rgba(0, 0, 0, 0.22)");
-    fade.addColorStop(0.83, "rgba(0, 0, 0, 0.78)");
-    fade.addColorStop(0.91, "#000");
+    fade.addColorStop(0.56, "rgba(0, 0, 0, 0)");
+    fade.addColorStop(0.68, "rgba(0, 0, 0, 0.42)");
+    fade.addColorStop(0.79, "rgba(0, 0, 0, 0.84)");
+    fade.addColorStop(0.87, "#000");
     fade.addColorStop(1, "#000");
   }
   context.fillStyle = fade;
@@ -10191,13 +10212,14 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
 
   const textWidth = width * 0.87;
   const centerX = x + width / 2;
-  const nameSize = width * 0.08;
-  const metaSize = width * 0.035;
+  const textRight = centerX + textWidth / 2;
+  const textLeft = centerX - textWidth / 2;
+  const nameSize = width * 0.086;
   const partyLine = presentation.partyLabel || presentation.setName;
-  const nameBand = { top: y + height * 0.69, height: height * 0.06 };
-  const partyY = y + height * 0.775;
-  const rarityY = y + height * 0.825;
-  const quoteBox = { top: y + height * 0.86, height: height * 0.13 };
+  const rarityLine = `${presentation.rarityMark} ${presentation.rarityName}`;
+  const nameBand = { top: y + height * 0.725, height: height * 0.062 };
+  const metaY = y + height * 0.801;
+  const quoteBox = { top: y + height * 0.832, height: height * 0.155 };
   context.font = `600 ${nameSize}px 'Noto Serif Hebrew', Fraunces, serif`;
   const nameLines = measureWrappedLines(context, presentation.title, textWidth, 2);
   const quoteFit = fitShareQuote(
@@ -10225,20 +10247,27 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
   }
   drawWrappedLines(context, nameLines, centerX, nameStart, nameSize * 1.15);
 
-  context.fillStyle = paper ? "rgba(31, 36, 33, 0.8)" : "rgba(247, 242, 232, 0.72)";
-  context.font = `500 ${metaSize}px 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif`;
+  // Party on the right, rarity on the left, one row and one size.
+  const metaFont = (size) => `500 ${size}px 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif`;
+  const pip = Math.max(4, width * 0.012);
+  const pipSpace = pip * 3.4;
+  let metaSize = width * 0.046;
+  context.font = metaFont(metaSize);
+  const metaFree = textWidth - pipSpace - width * 0.03;
+  const metaUsed = context.measureText(partyLine).width + context.measureText(rarityLine).width;
+  if (metaUsed > metaFree) metaSize *= metaFree / metaUsed;
+  context.font = metaFont(metaSize);
   context.textBaseline = "middle";
-  context.fillText(partyLine, centerX, partyY);
-  const partyWidth = context.measureText(partyLine).width;
-  const pip = Math.max(4, width * 0.011);
+  context.textAlign = "right";
+  context.fillStyle = paper ? "rgba(31, 36, 33, 0.92)" : "rgba(247, 242, 232, 0.94)";
+  context.fillText(partyLine, textRight - pipSpace, metaY);
+  context.textAlign = "end"; // the canvas is rtl, so the end is the left edge
+  context.fillStyle = paper ? "#7a5a12" : "#dcb45c";
+  context.fillText(rarityLine, textLeft, metaY);
   context.fillStyle = presentation.pip || "#1f4f4a";
   context.beginPath();
-  context.arc(centerX + partyWidth / 2 + pip * 1.6, partyY, pip, 0, Math.PI * 2);
+  context.arc(textRight - pip, metaY, pip, 0, Math.PI * 2);
   context.fill();
-
-  context.fillStyle = paper ? "#8a6a1f" : "#c4a35a";
-  context.font = `500 ${metaSize}px 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif`;
-  context.fillText(`${presentation.rarityMark} ${presentation.rarityName}`, centerX, rarityY);
 
   if (paper) {
     context.fillStyle = "rgba(31, 36, 33, 0.16)";
@@ -10249,7 +10278,9 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
   context.textBaseline = "alphabetic";
   const quoteBlock = quoteFit.lines.length * quoteFit.lineHeight;
   const quoteStart = quoteBox.top + (quoteBox.height - quoteBlock) / 2 + quoteFit.size * 0.86;
-  drawWrappedLines(context, quoteFit.lines, centerX, quoteStart, quoteFit.lineHeight);
+  context.textAlign = "right";
+  drawWrappedLines(context, quoteFit.lines, textRight, quoteStart, quoteFit.lineHeight);
+  context.textAlign = "center";
   context.textBaseline = "alphabetic";
 }
 
