@@ -1759,10 +1759,9 @@ body:has(#app[data-theme="pack-v2"]) {
   padding: 0.4% 0 1.6%;
   overflow: hidden;
   display: grid;
-  place-items: center start;
-  justify-content: start;
-  text-align: start;
-  text-wrap: pretty; /* no single word alone on the last line */
+  place-items: center;
+  text-align: center;
+  text-wrap: wrap; /* not `pretty`: Safari evens out every line with it, so they all come out short */
   color: #f7f2e8;
   font-family: "Noto Serif Hebrew", serif;
   font-size: max(8px, 5.6cqw);

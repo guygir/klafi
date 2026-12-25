@@ -5031,7 +5031,7 @@ function cardMarkup(card, instance = {}, { reveal = false, progressiveStage = nu
           <h2 class="card-name-zone" data-fit-card-text="name" dir="rtl" lang="he">${escapeHtml(presentation.title)}</h2>
           <p class="card-party-zone" data-fit-card-text="party" dir="rtl" lang="he" style="--pip:${presentation.pip}">${escapeHtml(presentation.partyLabel)}</p>
           <p class="card-rarity-zone" dir="rtl" lang="he"><span class="card-rarity-run" data-fit-card-text="rarity"><strong aria-hidden="true">${presentation.rarityMark}</strong> ${escapeHtml(presentation.rarityName)}</span></p>
-          <blockquote class="card-quote-zone${presentation.quote ? "" : " is-blank"}" data-fit-card-text="quote" dir="rtl" lang="he">${escapeHtml(presentation.quote)}</blockquote>
+          <blockquote class="card-quote-zone${presentation.quote ? "" : " is-blank"}" data-fit-card-text="quote" dir="rtl" lang="he">${escapeHtml(keepLastWordsTogether(presentation.quote))}</blockquote>
         </div>
       </section>
     </article>`;
@@ -10107,6 +10107,11 @@ function roundedRectPath(context, x, y, width, height, radius) {
   context.closePath();
 }
 
+// A no-break space before the last word, so it never sits alone on the last line.
+function keepLastWordsTogether(quote) {
+  return String(quote || "").replace(/^(.*\S\s+\S+)\s+(\S+)$/s, "$1\u00a0$2");
+}
+
 function measureWrappedLines(context, text, maxWidth, maxLines = 4) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
@@ -10278,9 +10283,8 @@ function paintFullartShareIdentity(context, card, presentation, { x, y, width, h
   context.textBaseline = "alphabetic";
   const quoteBlock = quoteFit.lines.length * quoteFit.lineHeight;
   const quoteStart = quoteBox.top + (quoteBox.height - quoteBlock) / 2 + quoteFit.size * 0.86;
-  context.textAlign = "right";
-  drawWrappedLines(context, quoteFit.lines, textRight, quoteStart, quoteFit.lineHeight);
   context.textAlign = "center";
+  drawWrappedLines(context, quoteFit.lines, centerX, quoteStart, quoteFit.lineHeight);
   context.textBaseline = "alphabetic";
 }
 
