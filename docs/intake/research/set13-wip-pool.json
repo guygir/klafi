@@ -2,7 +2,7 @@
   "id": "set13-wip-pool",
   "status": "local-draft",
   "asOfDate": "2026-12-31",
-  "note": "Set 13 (שנה חדשה): 48 quote cards from Guy's Dec 25–30 keep list and the approved Codex comics artwork (2026-12-30, two more on 2026-12-31), display codes 2027-01–48 with each politician's cards together; reviewCardId is the drawing's number.",
+  "note": "Set 13 (שנה חדשה): 49 quote cards from Guy's Dec 21–30 keep list and the approved Codex comics artwork (2026-12-30, three more on 2026-12-31), display codes 2027-01–49 with each politician's cards together; reviewCardId is the drawing's number.",
   "sourceDocument": "Set13-Approved/manifest.json + kept-46-cards.json",
   "candidates": [
     {
@@ -941,6 +941,32 @@
       "nameEn": "Naor Shiri",
       "partyId": "BYD",
       "listSlot": 14,
+      "displayText": "״באמת אתם פינוקיו מעלי אקספרס. סבא ג'פטו מתבייש בכם.״",
+      "quoteStatus": "exact",
+      "date": "2026-12-21",
+      "rarity": "Uncommon",
+      "sources": [
+        "https://goinfo.co.il/knesset/protocols/knesset/plenum-2248201.html"
+      ],
+      "sourceLabel": "פרוטוקול הכנסת, 21 בדצמבר 2026",
+      "notes": "בדיון במליאה, על הבטחות בחירות, מול אופיר כץ וטלי גוטליב.",
+      "art": {
+        "artKey": "hero-art-s13-36-shiri-e67776df.jpg",
+        "status": "provided",
+        "sha256": "e67776dfff92dee5d409b4b3447369cc64246934e476867f9cddeab1535054ea",
+        "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-31."
+      },
+      "existingStudioRef": null,
+      "gender": "m",
+      "reviewCardId": "49",
+      "reviewEntryId": "12-21 #29"
+    },
+    {
+      "n": 37,
+      "nameHe": "נאור שירי",
+      "nameEn": "Naor Shiri",
+      "partyId": "BYD",
+      "listSlot": 14,
       "displayText": "״השוליים כבר נהיו מיינסטרים - לא יעזור עוד שעה אחת של ערכים״",
       "quoteStatus": "shortened",
       "date": "2026-12-28",
@@ -955,7 +981,7 @@
       ],
       "notes": "בוועדת החינוך, על אלימות וגזענות בקרב בני נוער. הציטוט מקוצר.",
       "art": {
-        "artKey": "hero-art-s13-36-shiri-feb101a0.jpg",
+        "artKey": "hero-art-s13-37-shiri-feb101a0.jpg",
         "status": "provided",
         "sha256": "feb101a01220702f744bb314f972f0e44f6d00fe5b8baf72b03953c99e8f8145",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -966,7 +992,7 @@
       "reviewEntryId": "12-28 #31"
     },
     {
-      "n": 37,
+      "n": 38,
       "nameHe": "נאור שירי",
       "nameEn": "Naor Shiri",
       "partyId": "BYD",
@@ -981,7 +1007,7 @@
       "sourceLabel": "X @naorshiri, 29 בדצמבר 2026",
       "notes": "ב-X, על אלמוג כהן.",
       "art": {
-        "artKey": "hero-art-s13-37-shiri-502339df.jpg",
+        "artKey": "hero-art-s13-38-shiri-502339df.jpg",
         "status": "provided",
         "sha256": "502339df078e44c08992029f4f50286cf1040a489b6ce63fe7511ed1ba6fb190",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-31."
@@ -992,7 +1018,7 @@
       "reviewEntryId": "12-30 #9"
     },
     {
-      "n": 38,
+      "n": 39,
       "nameHe": "איתמר בן גביר",
       "nameEn": "Itamar Ben Gvir",
       "listSlot": 1,
@@ -1010,7 +1036,7 @@
       ],
       "notes": "בריאיון ל״כאן בשש״, על הקריאות נגד אחמד טיבי בהפגנות.",
       "art": {
-        "artKey": "hero-art-s13-38-bengvir-f18575cb.jpg",
+        "artKey": "hero-art-s13-39-bengvir-f18575cb.jpg",
         "status": "provided",
         "sha256": "f18575cb6ad94cca8dce15bef633a7cb47ca58726f9e8ec3b1214e1a64b349e7",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1021,7 +1047,7 @@
       "reviewEntryId": "12-28 #32"
     },
     {
-      "n": 39,
+      "n": 40,
       "nameHe": "איתמר בן גביר",
       "nameEn": "Itamar Ben Gvir",
       "listSlot": 1,
@@ -1035,7 +1061,7 @@
       "sourceLabel": "X @itamarbengvir, 29 בדצמבר 2026",
       "notes": "ב-X, לקראת המשחק של בית״ר ירושלים מול בני סכנין.",
       "art": {
-        "artKey": "hero-art-s13-39-bengvir-49f9805f.jpg",
+        "artKey": "hero-art-s13-40-bengvir-49f9805f.jpg",
         "status": "provided",
         "sha256": "49f9805f796251c165a758e8d8f0ed48e5982b7381d51f02ee9df7783394669b",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1046,7 +1072,7 @@
       "reviewEntryId": "12-29 #16"
     },
     {
-      "n": 40,
+      "n": 41,
       "nameHe": "איתמר בן גביר",
       "nameEn": "Itamar Ben Gvir",
       "listSlot": 1,
@@ -1060,7 +1086,7 @@
       "sourceLabel": "פרוטוקול הכנסת, 30 בדצמבר 2026",
       "notes": "על טלי גוטליב, במליאת הכנסת.",
       "art": {
-        "artKey": "hero-art-s13-40-bengvir-590d30b6.jpg",
+        "artKey": "hero-art-s13-41-bengvir-590d30b6.jpg",
         "status": "provided",
         "sha256": "590d30b62a20be2b447ddecaa3835bec2fb642e6a822c6083114abcad4f864c2",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1071,7 +1097,7 @@
       "reviewEntryId": "12-30 #4"
     },
     {
-      "n": 41,
+      "n": 42,
       "nameHe": "עמרי רונן",
       "nameEn": "Omri Ronen",
       "partyId": "DEM",
@@ -1086,7 +1112,7 @@
       "sourceLabel": "פרוטוקול הכנסת, 28 בדצמבר 2026",
       "notes": "בנאום במליאה, על נפתלי בנט.",
       "art": {
-        "artKey": "hero-art-s13-41-ronen-f000ba3b.jpg",
+        "artKey": "hero-art-s13-42-ronen-f000ba3b.jpg",
         "status": "provided",
         "sha256": "f000ba3b007e6b256e1ee142d3e603d0edc0ad0dfc859f55f2f8b5e068140e88",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1097,7 +1123,7 @@
       "reviewEntryId": "12-28 #33"
     },
     {
-      "n": 42,
+      "n": 43,
       "nameHe": "לירן אבישר בן חורין",
       "nameEn": "Liran Avishar Ben Horin",
       "partyId": "BYD",
@@ -1118,7 +1144,7 @@
       ],
       "notes": "כשרת האוצר, במרתון הדיונים על התקציב.",
       "art": {
-        "artKey": "hero-art-s13-42-avishar-17e82834.jpg",
+        "artKey": "hero-art-s13-43-avishar-17e82834.jpg",
         "status": "provided",
         "sha256": "17e8283486d235828fb2f41f7af5d3643b40eaf83a06fc23d4a7c2f291ccfdf5",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1129,7 +1155,7 @@
       "reviewEntryId": "12-29 #1"
     },
     {
-      "n": 43,
+      "n": 44,
       "nameHe": "איתמר איתם",
       "nameEn": "Itamar Eitam",
       "partyId": "RZ",
@@ -1144,7 +1170,7 @@
       "sourceLabel": "X @EitamItamar, 29 בדצמבר 2026",
       "notes": "ב-X.",
       "art": {
-        "artKey": "hero-art-s13-43-eitam-b6daa280.jpg",
+        "artKey": "hero-art-s13-44-eitam-b6daa280.jpg",
         "status": "provided",
         "sha256": "b6daa280fb91efd4717f17c4c97111d3a132807f74c66db96c91051cf817106f",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1155,7 +1181,7 @@
       "reviewEntryId": "12-29 #9"
     },
     {
-      "n": 44,
+      "n": 45,
       "nameHe": "יאיר פינק",
       "nameEn": "Yaya Fink",
       "listSlot": 5,
@@ -1169,7 +1195,7 @@
       "sourceLabel": "X @yayafink, 29 בדצמבר 2026",
       "notes": "ב-X, על גדי איזנקוט לעומת בנימין נתניהו.",
       "art": {
-        "artKey": "hero-art-s13-44-fink-2c2d1a1c.jpg",
+        "artKey": "hero-art-s13-45-fink-2c2d1a1c.jpg",
         "status": "provided",
         "sha256": "2c2d1a1cad186e505eed6d98125167e6c90746c539d08f279de31b1edef45099",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1180,7 +1206,7 @@
       "reviewEntryId": "12-29 #12"
     },
     {
-      "n": 45,
+      "n": 46,
       "nameHe": "יאיר גולן",
       "nameEn": "Yair Golan",
       "listSlot": 1,
@@ -1194,7 +1220,7 @@
       "sourceLabel": "ynet, 29 בדצמבר 2026",
       "notes": "כשר לביטחון הפנים, בביקור בשכונת מונטיפיורי בתל אביב.",
       "art": {
-        "artKey": "hero-art-s13-45-golan-2949e650.jpg",
+        "artKey": "hero-art-s13-46-golan-2949e650.jpg",
         "status": "provided",
         "sha256": "2949e650859d6a75c6e23f66da441ec3685914be985a94d764b583d5863d3131",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1205,7 +1231,7 @@
       "reviewEntryId": "12-29 #18"
     },
     {
-      "n": 46,
+      "n": 47,
       "nameHe": "מירי רגב",
       "nameEn": "Miri Regev",
       "listSlot": 5,
@@ -1219,7 +1245,7 @@
       "sourceLabel": "פרוטוקול הכנסת, 28 בדצמבר 2026",
       "notes": "לשר גלעד קריב, במליאת הכנסת.",
       "art": {
-        "artKey": "hero-art-s13-46-regev-51d64bc0.jpg",
+        "artKey": "hero-art-s13-47-regev-51d64bc0.jpg",
         "status": "provided",
         "sha256": "51d64bc0eafa76b6aaf9fd5633fc8dac1372883a62374722ace2df7fbced9b1a",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1230,7 +1256,7 @@
       "reviewEntryId": "12-29 #22"
     },
     {
-      "n": 47,
+      "n": 48,
       "nameHe": "דבורה בכר",
       "nameEn": "Dvora Bachar",
       "partyId": "YSR",
@@ -1245,7 +1271,7 @@
       "sourceLabel": "פרוטוקול הכנסת, 30 בדצמבר 2026",
       "notes": "במליאת הכנסת.",
       "art": {
-        "artKey": "hero-art-s13-47-bachar-383839c2.jpg",
+        "artKey": "hero-art-s13-48-bachar-383839c2.jpg",
         "status": "provided",
         "sha256": "383839c24daa5fb956c06a5a119aa1e36b04d4d463905bc6bd9cf901c891e361",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-30."
@@ -1256,7 +1282,7 @@
       "reviewEntryId": "12-30 #2"
     },
     {
-      "n": 48,
+      "n": 49,
       "nameHe": "יצחק פינדרוס",
       "nameEn": "Yitzhak Pindrus",
       "listSlot": 3,
@@ -1270,7 +1296,7 @@
       "sourceLabel": "פרוטוקול הכנסת, 30 בדצמבר 2026",
       "notes": "לאלמוג כהן, במליאת הכנסת.",
       "art": {
-        "artKey": "hero-art-s13-48-pindrus-c765fb29.jpg",
+        "artKey": "hero-art-s13-49-pindrus-c765fb29.jpg",
         "status": "provided",
         "sha256": "c765fb296909b1b2b5d6bae91173c27158def8986743b7ee0f1797b272aae176",
         "note": "648x988 JPEG q70 (full 3:4 drawing at 648x864, no baked fade; plain black below), approved set 13 handoff 2026-12-31."

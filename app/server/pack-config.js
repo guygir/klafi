@@ -41,7 +41,7 @@ export const DEFAULT_PACK_SETS = Object.freeze([
   { id: "set-10", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 15, Uncommon: 11, Rare: 7 }, SEASON_2_CARD_ODDS) },
   { id: "set-11", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 26, Uncommon: 19, Rare: 12 }, SEASON_2_CARD_ODDS) },
   { id: "set-12", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 15, Uncommon: 11, Rare: 7 }, SEASON_2_CARD_ODDS) },
-  { id: "set-13", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 21, Uncommon: 15, Rare: 10 }, SEASON_2_CARD_ODDS) },
+  { id: "set-13", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 22, Uncommon: 17, Rare: 10 }, SEASON_2_CARD_ODDS) },
 ]);
 
 const RARITY_TIERS = Object.freeze(["Common", "Uncommon", "Rare"]);

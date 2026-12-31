@@ -173,7 +173,7 @@
         },
         {
           "id": "set-10",
-          "weight": 175,
+          "weight": 174,
           "includeEventCards": false,
           "rarities": {
             "Common": 67,
@@ -183,7 +183,7 @@
         },
         {
           "id": "set-11",
-          "weight": 323,
+          "weight": 321,
           "includeEventCards": false,
           "rarities": {
             "Common": 68,
@@ -193,7 +193,7 @@
         },
         {
           "id": "set-12",
-          "weight": 198,
+          "weight": 197,
           "includeEventCards": false,
           "rarities": {
             "Common": 67,
@@ -203,7 +203,7 @@
         },
         {
           "id": "set-13",
-          "weight": 304,
+          "weight": 308,
           "includeEventCards": false,
           "rarities": {
             "Common": 67,

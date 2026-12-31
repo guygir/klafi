@@ -91,7 +91,7 @@ test("progression: season 2 counts November, December, השבעה and סוף ה�
   const studio = await readJson("data/studio-content.json");
   const s1 = shell.seasonIdleCardIds[1];
   const s2 = shell.seasonIdleCardIds[2];
-  assert.equal(s2.length, 37 + 33 + 57 + 33 + 48);
+  assert.equal(s2.length, 37 + 33 + 57 + 33 + 49);
   assert.ok(s2.every((id) => id.startsWith("SET9-") || id.startsWith("SET10-") || id.startsWith("SET11-") || id.startsWith("SET12-") || id.startsWith("SET13-")));
   const cards = [
     ...s1.map((id) => ({ id, releaseSetId: "set-5", idleEligible: true, rarity: "Common" })),

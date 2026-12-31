@@ -289,8 +289,8 @@ const MOMENT_SETS = Object.freeze({
     indexField: "set13Index",
     fallbackSet: "LIK",
     unplacedLine: true,
-    why: "Selected for the שנה חדשה set from the Dec 25–30 quotes review.",
-    rationale: "December 25–30 quote with full-colour comics art.",
+    why: "Selected for the שנה חדשה set from the Dec 21–30 quotes review.",
+    rationale: "December 21–30 quote with full-colour comics art.",
   },
 });
 
