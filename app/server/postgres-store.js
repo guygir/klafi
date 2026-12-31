@@ -1,9 +1,10 @@
 import { currentSeasonId } from "../public/seasons.js";
-import { seasonRankLevel } from "./session-season.js";
+import { bestLevelEver, seasonRankLevel } from "./session-season.js";
 import pg from "pg";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { keepRecentInstances } from "./inventory-credit.js";
 import { cardHolderSnapshotFresh, normalizeState } from "./store.js";
 import { factionStandingsFromCollectors } from "./faction-standings.js";
 import { guardPool, postgresPoolOptions } from "./postgres-pool.js";
@@ -20,7 +21,7 @@ import {
   takePlainInstanceForCard,
 } from "./numbered.js";
 import { DAILY_ACTIVE_DEFINITION, emptyTodayPulse, jerusalemDayRange } from "../public/today-pulse.js";
-import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
+import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard, takePrestigeBoard } from "./collector-board.js";
 import { raceTargetForSavedFaction, visibleDailyRaceLeaders } from "./daily-race.js";
 import {
   LEAGUE_MAX,
@@ -132,6 +133,7 @@ function extrasFromSession(session) {
     claimedRankRewards: session.claimedRankRewards || [],
     pendingRankRewards: session.pendingRankRewards || [],
     pendingTradeNotices: session.pendingTradeNotices || [],
+    ...(session.prestige ? { prestige: session.prestige } : {}),
     ...(session.season ? { season: session.season } : {}),
     ...(Array.isArray(session.seasonHistory) && session.seasonHistory.length ? { seasonHistory: session.seasonHistory } : {}),
     currentQuiz: session.currentQuiz || null,
@@ -200,8 +202,8 @@ export function sessionDeltas(previous, session) {
     .map(([cardId, copies]) => ({ cardId, copies }));
   const inventoryDeletes = Object.keys(beforeInventory)
     .filter((cardId) => !nextInventory[cardId]);
-  const beforeInstances = (previous.instances || []).slice(-500);
-  const nextInstances = (session.instances || []).slice(-500);
+  const beforeInstances = keepRecentInstances(previous.instances);
+  const nextInstances = keepRecentInstances(session.instances);
   const beforePacks = (previous.packs || []).slice(-100);
   const nextPacks = (session.packs || []).slice(-100);
   return {
@@ -579,6 +581,7 @@ export class PostgresStore {
       claimedRankRewards: extras.claimedRankRewards || [],
       pendingRankRewards: extras.pendingRankRewards || [],
       pendingTradeNotices: extras.pendingTradeNotices || [],
+      ...(extras.prestige ? { prestige: extras.prestige } : {}),
       ...(extras.season ? { season: extras.season } : {}),
       ...(Array.isArray(extras.seasonHistory) ? { seasonHistory: extras.seasonHistory } : {}),
       quizWonDay: row.quiz_won_day,
@@ -810,7 +813,8 @@ export class PostgresStore {
     if (!inviterToken) return [];
     const [found, numbered] = await Promise.all([
       this.executor().query(
-        `SELECT s.token, s.display_name,
+        `SELECT s.token, s.display_name, s.highest_rank,
+                s.extras->'season' AS season, s.extras->'seasonHistory' AS season_history, s.extras->'prestige' AS prestige,
                 s.extras->>'referralCode' AS referral_code,
                 s.extras->>'referralRewardedAt' AS referral_rewarded_at,
                 COALESCE(json_object_agg(i.card_id, i.copies) FILTER (WHERE i.card_id IS NOT NULL), '{}') AS inventory
@@ -845,6 +849,10 @@ export class PostgresStore {
       referralRewardedAt: row.referral_rewarded_at || null,
       inventory: row.inventory || {},
       numberedByCard: numberedByToken.get(row.token) || {},
+      highestRank: row.highest_rank || 1,
+      season: row.season,
+      seasonHistory: row.season_history,
+      prestige: row.prestige,
     }));
   }
 
@@ -1441,12 +1449,11 @@ export class PostgresStore {
     return reservedOfferCopies(result.rows.map((row) => this.tradeFromRow(row)), sessionToken, cardId, at);
   }
 
-  async listTrades(token, { tradeUnlockMinCards = 0 } = {}) {
+  async listTrades(token, { tradeUnlockLevel = 0 } = {}) {
     const current = token ? await this.hydrateSession(token) : null;
     const hidden = new Set(current?.hiddenTradeIds || []);
-    const currentUnlocked = tradeUnlockMinCards <= 0
-      || Boolean(current?.tradeUnlocked)
-      || Object.keys(current?.inventory || {}).length >= tradeUnlockMinCards;
+    const currentUnlocked = Boolean(current?.tradeUnlocked)
+      || bestLevelEver(current || {}) >= tradeUnlockLevel;
     const result = await this.pool.query(
       `SELECT t.*, owner.display_name AS owner_label
        FROM kalpi_trades t
@@ -1486,6 +1493,7 @@ export class PostgresStore {
       this.pool.query(
         `SELECT s.token, s.display_name, s.idle_pull_count, s.pack_count,
                 s.avatar_id, s.faction_id, s.highest_rank, COALESCE((s.extras->>'season')::integer, 1) AS season,
+                COALESCE((s.extras->'prestige'->>'count')::integer, 0) AS prestige,
                 COALESCE((s.extras->>'loginStreak')::integer, 0) AS login_streak,
                 COALESCE((s.extras->>'visitStreak')::integer, 0) AS visit_streak,
                 s.extras->>'publicBinderSlug' AS binder_slug,
@@ -1522,6 +1530,7 @@ export class PostgresStore {
           loginStreak: row.login_streak || 0,
           visitStreak: row.visit_streak || 0,
           rankLevel: seasonRankLevel(row.highest_rank, row.season, currentSeasonId()),
+        prestige: row.prestige || 0,
           binderSlug: row.binder_slug || null,
         };
       });
@@ -1534,6 +1543,7 @@ export class PostgresStore {
       inventory: row.inventory || {},
       numbered: numberedByToken.get(row.token) || {},
     })), cardsById, now);
+    collectorsBySeason.prestige = takePrestigeBoard(allCollectors);
     const numberedBoard = takeNumberedBoard(allCollectors);
     const factions = factionStandingsFromCollectors(allCollectors);
 
@@ -1550,6 +1560,7 @@ export class PostgresStore {
     const packRows = targetPartyId ? await this.pool.query(
       `SELECT i.session_token, s.display_name, i.card_id, i.acquired_by,
               s.avatar_id, s.faction_id, s.highest_rank, COALESCE((s.extras->>'season')::integer, 1) AS season,
+                COALESCE((s.extras->'prestige'->>'count')::integer, 0) AS prestige,
               COALESCE((s.extras->>'loginStreak')::integer, 0) AS login_streak,
               COALESCE((s.extras->>'visitStreak')::integer, 0) AS visit_streak,
               s.extras->>'publicBinderSlug' AS binder_slug
@@ -1570,6 +1581,7 @@ export class PostgresStore {
         loginStreak: row.login_streak || 0,
         visitStreak: row.visit_streak || 0,
         rankLevel: seasonRankLevel(row.highest_rank, row.season, currentSeasonId()),
+        prestige: row.prestige || 0,
         binderSlug: row.binder_slug || null,
         cards: 0,
       };
@@ -1589,6 +1601,7 @@ export class PostgresStore {
         loginStreak: current?.login_streak || 0,
         visitStreak: current?.visit_streak || 0,
         rankLevel: seasonRankLevel(current?.highest_rank, current?.season, currentSeasonId()),
+        prestige: current?.prestige || 0,
         binderSlug: current?.binder_slug || null,
         cards: 0,
       });
@@ -1811,6 +1824,7 @@ export class PostgresStore {
     const [result, numbered] = await Promise.all([
       this.pool.query(
         `SELECT s.token, s.display_name, s.avatar_id, s.faction_id, s.highest_rank, COALESCE((s.extras->>'season')::integer, 1) AS season,
+                COALESCE((s.extras->'prestige'->>'count')::integer, 0) AS prestige,
                 COALESCE((s.extras->>'loginStreak')::integer, 0) AS login_streak,
                 COALESCE((s.extras->>'visitStreak')::integer, 0) AS visit_streak,
                 s.extras->>'publicBinderSlug' AS binder_slug,
@@ -1850,6 +1864,7 @@ export class PostgresStore {
         loginStreak: row?.login_streak || 0,
         visitStreak: row?.visit_streak || 0,
         rankLevel: seasonRankLevel(row?.highest_rank, row?.season, currentSeasonId()),
+        prestige: row?.prestige || 0,
         binderSlug: row?.binder_slug || null,
         ...leagueMemberScore(session, cardsById),
       };

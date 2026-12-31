@@ -71,12 +71,19 @@ function releaseRank(card, releaseIndex) {
   return 1000;
 }
 
-/** List slot within the card's release set. Release sets stay in catalog order. */
+/** The number printed on the card ("2027-15" is 15). Cards without one use their place on the party list. */
+export function seriesNumber(card) {
+  const printed = String(card?.displayCode || "").match(/-(\d+)$/);
+  return printed ? Number(printed[1]) : listSlotNumber(card);
+}
+
+/** Printed number within the card's release set. Release sets stay in catalog order. */
 export function compareSeriesNumber(left, right, ctx) {
   const release = releaseRank(left, ctx.releaseIndex) - releaseRank(right, ctx.releaseIndex);
   if (release) return release;
-  const slot = listSlotNumber(left) - listSlotNumber(right);
-  if (slot) return slot;
+  const leftNumber = seriesNumber(left);
+  const rightNumber = seriesNumber(right);
+  if (leftNumber !== rightNumber) return leftNumber - rightNumber;
   return (ctx.catalogIndex.get(left.id) ?? 0) - (ctx.catalogIndex.get(right.id) ?? 0);
 }
 

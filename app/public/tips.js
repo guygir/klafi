@@ -21,6 +21,7 @@ export const CARD_CALLOUTS = Object.freeze([
   { n: 5, sel: ".card-code-tag", label: "סדרה", side: "end" },
 ]);
 
+/** Short on purpose: only what a player cannot see for themselves. Tabs, achievements and leaderboards explain themselves. */
 export const PAGE_GUIDES = Object.freeze({
   home: Object.freeze([
     {
@@ -28,21 +29,7 @@ export const PAGE_GUIDES = Object.freeze({
       pad: 8,
       radius: 16,
       title: "המטרה",
-      body: "מטרת המשחק היא לאסוף כמה שיותר קלפים של הפוליטיקאים המועמדים לבחירות 2026. כל קלף של פוליטיקאי מכיל ציטוט שלו. פותחים, קוראים, לומדים להכיר את כולם!\n\nיש קלפים יותר נפוצים, ויש כאלו יותר נדירים. יש גם קלפים עם עותק אחד בלבד בארץ… חושבים שתוכלו להשיג אותם?",
-    },
-    {
-      ring: "#today-open-cue, .today-open-copy, #home-title, #cooldown-copy",
-      ringUnion: true,
-      pad: 8,
-      radius: 14,
-      title: "היום",
-      body: "זה מסך היום. כל שלוש שעות, גם בלי שתבואו לבקר, נצברת לכם חבילה לפתיחה, עד מקסימום 8 חבילות. השעון שמתחת לכותרת מראה מתי תקבלו את החבילה הבאה.",
-    },
-    {
-      ring: "#open-pack",
-      arrowTo: "#cooldown-copy",
-      title: "פתיחה",
-      body: "יש חבילות שמחכות? לחצו על «פתיחת קלף» כדי לראות מה קיבלתם!",
+      body: "מטרת המשחק היא לאסוף כמה שיותר קלפים של הפוליטיקאים שהתמודדו בבחירות 2026. בכל קלף יש ציטוט אמיתי שלהם.\n\nיש קלפים נפוצים, יש נדירים, ויש גם כאלה עם עותק אחד בלבד בארץ…",
     },
     {
       ring: "#level-avatar-button, #level-streak, #player-name",
@@ -51,35 +38,14 @@ export const PAGE_GUIDES = Object.freeze({
       padX: 16,
       clipPad: 2,
       radius: 14,
-      title: "האווטאר",
-      body: "כאן התמונה שלכם שתופיע בטבלאות הניקוד, ביחד עם המפלגה בה אתם תומכים (אם תרצו לסמן), ורצף הכניסות שלכם מופיעים. לחיצה פותחת את הפרופיל לעריכה. זה השם (הזמני) שלך שיופיע בליגות, תחרויות וטבלאות - לחץ עליו כדי לשנות.",
-    },
-    {
-      ring: "#profile-panel-invite",
-      pad: 10,
-      radius: 12,
-      place: "above",
-      profilePanel: "invite",
-      title: "הזמנת חברים",
-      body: "רוצים להזמין חבר? לחצו על «הזמנת חברים». העתיקו את הקישור ושלחו לחברים. משתמש חדש שנכנס למשחק לראשונה מהקישור, ומגיע ל-**15★**, מזכה אתכם בחבילה מתנה!",
-    },
-    {
-      ring: ".today-docket",
-      title: "המרוץ",
-      body: "כאן מופיעים מירוץ המפלגות וטבלת האספנים.\n\nחושבים שתוכלו להיות בטופ?",
-    },
-    {
-      ring: ".bottom-nav",
-      pad: 4,
-      radius: 14,
-      place: "above",
-      title: "הניווט",
-      body: "למטה, תפריט הניווט: היום, אוסף, הישגים וקהילה.\n\nבקרו בכל אחת מהאופציות כדי לגלות כל מה שיש למשחק להציע!\n\nבנוסף, תוכלו לדווח על באגים ולבקש פיצ׳רים.",
+      title: "הפרופיל",
+      body: "לחצו על התמונה כדי לבחור שם, אווטאר ומפלגה, ולהזמין חברים. חבר חדש שמגיע ל**רמה 4** מזכה אתכם בחבילה מתנה!",
     },
     {
       ring: "#open-pack",
-      title: "יאללה, בואו נפתח!",
-      body: "יאללה, בואו נפתח!",
+      arrowTo: "#cooldown-copy",
+      title: "החבילות",
+      body: "כל שש שעות מגיעה חבילה של שלושה קלפים, גם כשאתם לא כאן. עד 4 חבילות מחכות לכם.\n\nיאללה, בואו נפתח!",
     },
   ]),
   pack: Object.freeze([]),
@@ -92,63 +58,18 @@ export const PAGE_GUIDES = Object.freeze({
       hideLegend: true,
       callouts: CARD_CALLOUTS,
     },
-    {
-      ring: "#pack-action",
-      emptyRing: 'button[data-nav="binder"]',
-      title: "הוספה לאוסף",
-      body: "ברכותיי על הקלף החדש! לחצו לאוסף כדי להכניס אותו לאלבום שלכם.",
-    },
   ]),
   binder: Object.freeze([
     {
-      ring: ".binder-stats-row, .binder-head",
-      ringUnion: true,
+      ring: "#binder-filters",
+      emptyRing: "#binder-grid, #binder-empty",
       pad: 6,
       radius: 14,
       title: "האלבום",
-      body: "כאן ניתן לראות את כל הקלפים במשחק.\n\nניתן למיין על פי מפלגות, סטים של קלפים, והאם הם כבר באוסף או לא.\n\nרוצים להשוויץ לחברים? «שיתוף האלבום» למעלה מאפשר לכם לשלוח את האוסף שלכם לחברים, אבל אל תדאגו - הקלפים עצמם נשארים אצלכם.",
-    },
-    {
-      ring: "#earned-badge-list, .collection-star-count, .binder-badge-medals",
-      emptyRing: "#earned-badge-rail",
-      ringUnion: true,
-      pad: 6,
-      radius: 14,
-      title: "תגים וכוכבים",
-      body: "למעלה נמצאים התגים שהשגתם - סימני היכר לעבודתכם הקשה, ואחריהם כוכבי האוסף, המסמלים את שווי האוסף - קלפים יותר נדירים מביאים יותר כוכבים.",
-    },
-    {
-      ring: "#binder-filters",
-      emptyRing: "#binder-grid, #binder-empty",
-      arrowTo: "#binder-grid .binder-shared-card, #binder-grid button",
-      title: "הסדרות",
-      body: "אפשר לסנן לפי סדרה או מפלגה. תנסו ללחוץ על קלף שהשגתם! לחיצה פותחת את הקלף ומראה מקור לציטוט ואופציות לשיתוף.",
-    },
-    {
-      ring: "#binder-grid",
-      emptyRing: "#binder-empty",
-      title: "גודל השורה",
-      body: "אפשר לצבוט את האלבום כדי לשנות כמה קלפים בשורה. צביטה פנימה מוסיפה קלפים, צביטה החוצה מגדילה אותם. כל קלף נשאר שלם, כולל השם.",
+      body: "כאן כל הקלפים במשחק. אפשר לסנן לפי סדרה, מפלגה או מה שחסר לכם, ולשלוח את האלבום לחברים עם «שיתוף».\n\nלחיצה על קלף שלכם פותחת אותו עם המקור לציטוט, וצביטה משנה כמה קלפים בשורה.",
     },
   ]),
-  achievements: Object.freeze([
-    {
-      ring: "#achievement-tiers",
-      pad: 8,
-      radius: 12,
-      title: "הישגים",
-      body: "ישנם שלושה עמודים של הישגים אפשריים: הקלים, הבינוניים והקשים. לחצו כדי לעבור ביניהם ולראות מה המשימות על הפרק.",
-    },
-    {
-      ring: "#achievement-grid, #achievements-empty",
-      ringUnion: true,
-      place: "above",
-      pad: 6,
-      radius: 12,
-      title: "התגים",
-      body: "לכל תג יש מד התקדמות שמראה לכם כמה אתם קרובים להשיג את התג. התגים הנדירים ביותר שלכם יופיעו גם מעל האלבום.",
-    },
-  ]),
+  achievements: Object.freeze([]),
   growth: Object.freeze([
     {
       ring: "#community-sections, #community-tabs",
@@ -156,48 +77,10 @@ export const PAGE_GUIDES = Object.freeze({
       pad: 3,
       radius: 8,
       title: "קהילה",
-      body: "בקהילה ניתן להחליף קלפים עם חבריכם - הציעו טרייד או בדקו הצעות פתוחות. למעלה שלושה אזורים: החלפות, המירוץ, והמפלגה שלי.",
-    },
-    {
-      ring: "#community-panel-trade, #community-tab-trade",
-      title: "החלפות",
-      body: "כאן מפרסמים הצעה להחלפה. אפשר עד שלושה קלפים בכל צד. «כולם (וגם)» דורש את כל הקלפים, «אחד (או)» נותן למקבל לבחור קלף אחד. רק אחרי שאישרו את ההצעה ההחלפה מתבצעת.",
-    },
-    {
-      ring: "#community-tab-open-trades",
-      title: "הצעות פתוחות",
-      body: "לוח של הצעות שאחרים פרסמו. בוחרים הצעה ומאשרים. אם כתוב «או», בוחרים איזה קלף נותנים ומקבלים. ניתן לפלטר לפי איזה קלפים אתם רוצים לתת או לקבל כדי לצמצם את האופציות לרלוונטיות בלבד.",
-    },
-    {
-      ring: "#community-section-race",
-      pad: 6,
-      radius: 10,
-      title: "המירוץ",
-      body: "«המירוץ» פותח ליגות - התחרו עם חבריכם, מי האספן הכי טוב - ואספנים, טבלת המובילים של כל השחקנים.",
-    },
-    {
-      ring: "#community-section-party",
-      pad: 6,
-      radius: 10,
-      title: "המפלגה שלי",
-      body: "«המפלגה שלי» פותחת את האתגר - מי הביא הכי הרבה כוכבים למפלגה שבחרתם - ומפלגות, סכום הכוכבים של כל מי שבחר במפלגה. אולי אלו אתם?",
+      body: "«החלפות»: מציעים עד שלושה קלפים בכל צד. «כולם (וגם)» דורש את כל הקלפים, «אחד (או)» נותן לבחור אחד.\n\n«המירוץ»: ליגות עם חברים וטבלת האספנים.\n\n«המפלגה שלי»: כמה כוכבים אספתם יחד.",
     },
   ]),
-  dialog: Object.freeze([
-    {
-      ring: "#dialog-card",
-      title: "הקלף",
-      body: "הקלף, הציטוט, והמקור מופיעים כאן. מי לא אוהב להתרפק על הקלף הנדיר שהוא קיבל? תמיד כיף להסתכל…\n\nניתן כאן גם לראות לכמה עוד אנשים במשחק יש את הקלף הזה.",
-    },
-    {
-      ring: "#dialog-whatsapp, #dialog-instagram, .dialog-actions",
-      ringUnion: true,
-      pad: 8,
-      radius: 14,
-      title: "שיתוף",
-      body: "רוצים להשוויץ לחברים במה ששלפתם?\n\nשלחו להם תמונה של הקלף. לא לדאוג, זה רק לראות - לא לגעת.",
-    },
-  ]),
+  dialog: Object.freeze([]),
 });
 
 const PULL_PAGES = Object.freeze(["pull", "pack", "card"]);
@@ -886,6 +769,7 @@ export function attachKlafiTips(env = globalThis) {
       if (forceOff || mute?.checked) persistOff();
       else persistOn();
     }
+    const finishedHome = state.mode === "page" && state.page === "home";
     closeOpenedProfile();
     state.mode = null;
     state.started = false;
@@ -893,6 +777,8 @@ export function attachKlafiTips(env = globalThis) {
     state.page = null;
     state.scrolledStep = null;
     hideOverlay();
+    // The steps scrolled the page to their targets: give it back from the top, with the pack in view.
+    if (finishedHome) doc.querySelector("#home-view")?.scrollTo?.({ top: 0 });
   }
 
   // The home page can be taller than the screen: bring each step's target up once, then leave scrolling to the player.
@@ -969,7 +855,7 @@ export function attachKlafiTips(env = globalThis) {
     const united = step.ringUnion ? unionBoxes(unionNodes, clipNode) : null;
     const ringNode = united
       ? unionNodes[0]
-      : firstPaintTarget(step.ring) || firstPaintTarget(step.emptyRing) || firstVisible(step.ring, doc) || firstVisible(step.emptyRing, doc);
+      : firstPaintTarget(step.ring) || firstPaintTarget(step.emptyRing); // never a hidden node: its ring lands in the corner
     if (!ringNode && !united) {
       park();
       if (state.mode === "page" && state.paintTries < 10) {
@@ -1125,6 +1011,8 @@ export function attachKlafiTips(env = globalThis) {
       startPage(page);
       return;
     }
+    // A page with no guide of its own starts the tour where it begins.
+    doc.querySelector('button[data-nav="home"]')?.click();
     startPage("home");
   }
 
@@ -1163,6 +1051,20 @@ export function attachKlafiTips(env = globalThis) {
   dim?.addEventListener("click", () => {
     if (state.mode === "page") goNext();
   });
+  doc.addEventListener("keydown", (event) => {
+    if (!state.started || overlay.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      finish({ forceOff: true });
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const stops = [skipBtn, backBtn, nextBtn].filter((button) => button && !button.hidden);
+    const at = stops.indexOf(doc.activeElement);
+    event.preventDefault();
+    stops[(at + (event.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus({ preventScroll: true });
+  }, true);
   replay?.addEventListener("click", replayTour);
   pageReplays.forEach((button) => button.addEventListener("click", replayCurrentPage));
   window.addEventListener("resize", () => { if (state.started && !state.parked) schedulePaint(); });

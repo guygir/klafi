@@ -115,8 +115,12 @@ export function generateIdlePull({
   releaseSets,
   now = Date.now(),
   rng = randomInt,
+  rarities = null,
 }) {
-  const ordinary = (cards || []).filter(isOrdinaryPullCard);
+  const pullable = (cards || []).filter(isOrdinaryPullCard);
+  // A pack slot has its own rarity odds. Narrowing the pool first keeps the new-card guarantee inside them.
+  const inSlot = rarities ? pullable.filter((card) => rarities[rarityTier(card)] > 0) : pullable;
+  const ordinary = inSlot.length ? inSlot : pullable;
   if (!ordinary.length) throw new Error("No idle-eligible cards available");
   const config = pack ? normalizePackConfig(pack) : null;
   const threshold = config?.pityAfter ?? pityAfter;
@@ -126,7 +130,7 @@ export function generateIdlePull({
     if (unowned.length) pool = unowned;
   }
   const card = config
-    ? chooseFromPackTable(pool, config, releaseSets, now, rng)
+    ? chooseFromPackTable(pool, config, releaseSets, now, rng, inSlot.length ? rarities : null)
     : choose(pool, rng);
   if (!card) throw new Error("No idle-eligible cards available");
   return {
@@ -135,7 +139,7 @@ export function generateIdlePull({
   };
 }
 
-function chooseFromPackTable(cards, pack, releaseSets, now, rng) {
+function chooseFromPackTable(cards, pack, releaseSets, now, rng, slotRarities = null) {
   const releases = new Map((releaseSets || []).map((set) => [set.id, set]));
   const openSets = pack.sets.filter((set) =>
     isPackSetOpen(set, releases.get(set.id), now)
@@ -151,7 +155,7 @@ function chooseFromPackTable(cards, pack, releaseSets, now, rng) {
   };
   const rarities = ["Common", "Uncommon", "Rare"].filter((tier) => byTier[tier].length);
   const rarityPick = setPick
-    ? chooseWeighted(rarities, (tier) => setPick.rarities[tier], rng)
+    ? chooseWeighted(rarities, (tier) => (slotRarities || setPick.rarities)[tier], rng)
     : rarities[0];
   return choose((rarityPick && byTier[rarityPick]) || inSet, rng);
 }

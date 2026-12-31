@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { isFinishedSet } from "../public/seasons.js";
 import { fileURLToPath } from "node:url";
 import { createKalpiApp } from "../server/app.js";
 import {
@@ -22,7 +23,6 @@ import {
   stampAchievements,
 } from "../server/achievements.js";
 import { applyLoginStreak } from "../server/numbered.js";
-import { binderBadgeOrder } from "../public/badge-order.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, "..");
@@ -63,9 +63,9 @@ test("achievements.json: pages 11 / 11 / 8 rows (hard expands to one badge per p
   assert.deepEqual(shearit.cardIds, ["SET6-01", "SET6-03", "SET6-09", "SET6-14", "SET6-18"]);
   assert.equal(byTier.simple.length, 11);
   assert.equal(byTier.medium.length, 11);
-  assert.equal(byTier.hard.length, 8);
+  assert.equal(byTier.hard.length, 9);
   assert.deepEqual(byTier.medium, ["collector-ten", "three-parties", "twenty-stars", "trade-match", "rank-three", "streak-seven", "league-member", "rare-three", "regevist", "streak-prize-skip", "recycle-card"]);
-  assert.deepEqual(byTier.hard, ["set-complete", "commons-complete", "five-leaders", "fifty-stars", "trade-three", "numbered-first", "streak-thirty", "ten-copies"]);
+  assert.deepEqual(byTier.hard, ["set-complete", "commons-complete", "five-leaders", "fifty-stars", "trade-three", "numbered-first", "streak-thirty", "ten-copies", "prestige-first"]);
   assert.equal(catalog.find(({ id }) => id === "rare-three").target, 3);
   assert.equal(catalog.find(({ id }) => id === "streak-seven").nameHe, "שבוע רצוף");
   assert.equal(catalog.find(({ id }) => id === "streak-seven").descriptionHe, "בקרו שבעה ימים ברצף.");
@@ -97,7 +97,7 @@ test("achievements.json: pages 11 / 11 / 8 rows (hard expands to one badge per p
   assert.equal(secret.description, "שחקו עוד כדי לגלות...");
   const revealed = achievementProgress(catalog.find(({ id }) => id === "warehouse-full"), { warehouseFull: 1 });
   assert.equal(revealed.name, "עד אפס מקום");
-  assert.equal(achievementMeasures(session({ unseenPulls: Array(8).fill("x") }), allCards).warehouseFull, 1);
+  assert.equal(achievementMeasures(session({ unseenPulls: Array(12).fill("x") }), allCards).warehouseFull, 1);
 });
 
 test("set badges: one per pullable release set, named from the release sets, in release order", () => {
@@ -189,7 +189,17 @@ test("easy tab fraction is unlocked badges on that row over easy badges that exi
   const counter = javascript.slice(javascript.indexOf("function achievementPageList("), javascript.indexOf("function visibleEarnedBadges("));
   assert.doesNotMatch(counter, /achievementPages/, "the fraction counts the row, not the stored page summary");
   assert.match(javascript, /<small>\$\{item\.earned\}\/\$\{item\.total\}<\/small>/);
-  const achievementPageList = new Function(`${helpers}\n${counter}\nreturn achievementPageList;`)();
+  const archive = javascript.slice(javascript.indexOf("function isArchivedAchievement("), javascript.indexOf("/** Unlocked badges on that tier's row"));
+  const { achievementPageList, achievementTab } = new Function(
+    "isFinishedSet", "serverNowMs", "seasonInfo",
+    `${helpers}\n${archive}\n${counter}\nreturn { achievementPageList, achievementTab };`,
+  )(isFinishedSet, () => Date.parse("2027-01-01T10:00:00+02:00"), () => ({ current: 2 }));
+  assert.equal(achievementTab({ id: "shearit-haplata", tier: "simple", season: 1 }), "archive");
+  assert.equal(achievementTab({ id: "set-complete:set-9", tier: "hard", season: 2, setId: "set-9" }), "archive", "November left the packs");
+  assert.equal(achievementTab({ id: "set-complete:set-10", tier: "hard", season: 2, setId: "set-10" }), "hard");
+  assert.equal(achievementTab({ id: "first-rip", tier: "simple" }), "simple");
+  assert.equal(achievementTab({ id: "regevist", tier: "medium", season: 1, earned: true, reward: {}, rewardClaimed: false }), "medium", "a waiting prize stays in view");
+  assert.equal(achievementTab({ id: "regevist", tier: "medium", season: 1, earned: true, reward: {}, rewardClaimed: true }), "archive");
   const row = [
     ...Array.from({ length: 8 }, (_, index) => ({ id: `easy-${index}`, tier: "simple", earned: true })),
     { id: "easy-hidden", tier: "simple", earned: false, hidden: true },
@@ -283,7 +293,7 @@ test("server: state carries tiers + pages; a write stamps earnedAt and it surviv
   assert.deepEqual(fresh.body.achievementPages, [
     { tier: "simple", total: 11, earned: 0 },
     { tier: "medium", total: 11, earned: 0 },
-    { tier: "hard", total: 13, earned: 0 },
+    { tier: "hard", total: 14, earned: 0 },
   ]);
   const setBadges = fresh.body.achievements.filter(({ setId }) => setId);
   assert.deepEqual(setBadges.map(({ id }) => id), ["set-complete:party-leaders", "set-complete:party-slot-2", "set-complete:set-5", "set-complete:set-6", "set-complete:set-7", "set-complete:set-8"], "sets 1, 2, 5, 6, 7 and 8 are the pullable ones");
@@ -357,6 +367,8 @@ test("client: three open tabs, tier art, no unlock toast, copy + icon for every 
   assert.match(html, /<div id="achievement-tiers" class="achievement-tiers" role="tablist" aria-label="עמודי ההישגים"><\/div>/);
   assert.doesNotMatch(html, /id="achievement-pager"|id="achievement-lock-note"/, "tabs replace the pager; no page locking");
   assert.match(javascript, /const ACHIEVEMENT_TIER_LABELS = Object\.freeze\(\{ simple: "הקלים", medium: "הבינוניים", hard: "הקשים" \}\)/);
+  assert.match(html, /<p id="achievement-archive-note"[^>]*hidden>/);
+  assert.match(javascript, /function isArchivedAchievement\(badge\) \{\s+if \(badge\.earned && badge\.reward && !badge\.rewardClaimed\) return false;\s+if \(badge\.setId && isFinishedSet\(badge\.setId, serverNowMs\(\)\)\) return true;/, "finished sets go to the archive, waiting prizes stay in view");
   assert.match(javascript, /data-achievement-tier="\$\{item\.tier\}" aria-selected="\$\{active\}"/);
   assert.match(javascript, /badgeArtwork\(badge\.id, \{ tier, earned: badge\.earned && !secret, sheen: tier === "hard" && badge\.earned && takeBadgeSheen\(badge\.id\), secret, count: badgeCountOf\(badge\) \}\)/);
   assert.match(javascript, /Number\(Boolean\(left\.hidden\)\) - Number\(Boolean\(right\.hidden\)\)/);
@@ -381,9 +393,8 @@ test("client: three open tabs, tier art, no unlock toast, copy + icon for every 
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.badge-artwork \.badge-sheen \{ animation: none; opacity: 0; \}/);
   assert.match(css, /\.badge-artwork \.badge-sheen \{[^}]*animation: badge-sheen 1\.3s ease-out 0\.35s 1 both/, "the sheen runs once");
   assert.match(css, /\.badge-tier-unearned \.badge-field \{ fill: none; stroke: #8f918b/);
-  assert.match(tips, /ring: "#achievement-tiers"/);
-  assert.match(tips, /ring: "#achievement-grid, #achievements-empty"/);
-  assert.match(tips, /שלושה עמודים של הישגים אפשריים: הקלים, הבינוניים והקשים/);
+  assert.match(tips, /achievements: Object\.freeze\(\[\]\)/, "the page explains itself: no tour there");
+  assert.match(javascript, /scrollAchievementsToTop\(\);/, "a new tab starts at its first badge");
   assert.match(javascript, /"streak-seven": \["שבוע רצוף", "בקרו שבעה ימים ברצף\."\]/);
   assert.match(javascript, /"streak-thirty": \["חודש רצוף", "בקרו שלושים ימים ברצף\."\]/);
   assert.doesNotMatch(javascript, /פתחו קלפים שבעה/);
@@ -398,21 +409,6 @@ test("client: three open tabs, tier art, no unlock toast, copy + icon for every 
     assert.ok(art.includes(`"${id}": '`), `${id} has an icon`);
     assert.ok(copy.includes(`"${id}": ["`), `${id} has Hebrew copy`);
   }
-});
-
-test("binder strip: earned only, hard > medium > simple, newest first within a tier", () => {
-  const badges = [
-    { id: "s-old", tier: "simple", earned: true, earnedAt: "2026-09-01T10:00:00Z" },
-    { id: "m-none", tier: "medium", earned: false },
-    { id: "h-old", tier: "hard", earned: true, earnedAt: "2026-09-02T10:00:00Z" },
-    { id: "s-new", tier: "simple", earned: true, earnedAt: "2026-09-20T10:00:00Z" },
-    { id: "m-new", tier: "medium", earned: true, earnedAt: "2026-09-25T10:00:00Z" },
-    { id: "h-new", tier: "hard", earned: true, earnedAt: "2026-09-24T10:00:00Z" },
-    { id: "s-live", tier: "simple", earned: true, earnedAt: null },
-    { id: "untiered", earned: true, earnedAt: "2026-09-26T10:00:00Z" },
-  ];
-  assert.deepEqual(binderBadgeOrder(badges).map(({ id }) => id), ["h-new", "h-old", "m-new", "untiered", "s-new", "s-old", "s-live"]);
-  assert.deepEqual(binderBadgeOrder([]), []);
 });
 
 test("רגביסט unlocks only when all three Miri Regev set-6 cards are owned", () => {

@@ -1,6 +1,7 @@
 /**
  * Automatic player-facing version label, derived at build time. No manual bump.
- * Season 1 was v1.<PR number>; from the Season 2 launch PR on it is v2.<PRs since that launch> (v2.0 at launch).
+ * Season 1 was v1.<PR number>; from the Season 2 launch PR on it was v2.<PRs since that launch>;
+ * from the January 2027 launch PR on it is v3.0.<PRs since that launch> (v3.0.0 at launch).
  * Order: the PR number in VERCEL_GIT_COMMIT_MESSAGE (squash or merge commit on main), the preview's
  * VERCEL_GIT_PULL_REQUEST_ID, the highest "(#NNN)" in the local git log, else null
  * (the client then keeps its baked HEARD_YOU_VERSION).
@@ -11,8 +12,11 @@ import { execFileSync } from "node:child_process";
 const PR_REF = /\(#(\d{1,6})\)|^Merge pull request #(\d{1,6})\b/gm;
 /** The Season 2 launch PR: the label there reads v2.0. */
 export const SEASON_2_FIRST_PR = 192;
+/** The January 2027 launch PR (set 13, packs of three, prestige): the label there reads v3.0.0. */
+export const V3_FIRST_PR = 209;
 
 export function versionLabel(pr) {
+  if (pr >= V3_FIRST_PR) return `v3.0.${pr - V3_FIRST_PR}`;
   return pr >= SEASON_2_FIRST_PR ? `v2.${pr - SEASON_2_FIRST_PR}` : `v1.${pr}`;
 }
 

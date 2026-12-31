@@ -32,8 +32,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
 
   assert.doesNotMatch(html, /skip remaining backs/i);
   assert.doesNotMatch(html, /\benergy\b/i);
-  assert.doesNotMatch(html, /פתחו חבילה כדי להתחיל|חבילת בונוס/);
-  assert.match(javascript, /קלף בונוס/);
+  assert.doesNotMatch(html, /פתחו חבילה כדי להתחיל|קלף בונוס/);
+  assert.match(javascript, /חבילת בונוס/);
   assert.match(javascript, /כוכבי האוסף נספרים למפלגה/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /--pip/);
@@ -69,9 +69,11 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(html, /id="dialog-trust"/);
   assert.match(html, /aria-labelledby="card-dialog-title"/);
   assert.match(html, /aria-labelledby="report-dialog-title"/);
-  assert.match(html, /זה נפתח כפנייה בגיטהאב, כמו דיווח באג/);
+  // Reports open publicly: players are told, without naming the tool behind it.
+  assert.match(html, /הדיווח מתפרסם בפומבי, אז בלי פרטים אישיים/);
+  assert.doesNotMatch(html + javascript, /בגיטהאב/);
   assert.match(javascript, /function submitCorrectionReport[\s\S]*?request\("\/api\/bugs"[\s\S]*?kind: report\.category/);
-  assert.match(javascript, /תודה\. הדיווח נפתח בגיטהאב/);
+  assert.match(javascript, /תודה, הדיווח נשלח/);
   assert.match(html, /aria-labelledby="level-dialog-title"/);
   assert.match(html, /aria-labelledby="profile-dialog-title"/);
   assert.match(html, /aria-labelledby="advocacy-trust-title"/);
@@ -203,7 +205,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.doesNotMatch(html, /home-pack-rip/);
   assert.doesNotMatch(css, /\.pack-rip-lip/);
   assert.doesNotMatch(css, /\.home-pack-rip\.is-tearing/);
-  assert.match(html, /id="open-pack"[^>]*>פתיחת קלף/);
+  assert.match(html, /id="open-pack"[^>]*>פתיחת חבילה/);
   assert.match(html, /id="replay-tips"[^>]*>איך משחקים/);
   assert.match(html, /id="klafi-tips"/);
   assert.match(html, /id="klafi-tips-dim"/);
@@ -223,7 +225,6 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(tipsJs, /klafi:tips/);
   assert.match(tipsJs, /klafi:page-tips/);
   assert.match(tipsJs, /PAGE_GUIDES/);
-  assert.match(tipsJs, /title: "הוספה לאוסף"/);
   assert.match(tipsJs, /ברכותיי על הקלף החדש!/);
   assert.match(tipsJs, /לחצו לאוסף כדי להכניס אותו לאלבום שלכם/);
   assert.doesNotMatch(tipsJs, /המאגר אוסף לבד כל שלוש שעות/);
@@ -231,7 +232,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(html, /id="klafi-tips-title">המטרה</);
   assert.match(html, /id="klafi-tips-body">מטרת המשחק היא לאסוף כמה שיותר קלפים/);
   assert.doesNotMatch(html, /id="klafi-tips-body">זה מסך היום\. המאגר ממשיך לאסוף קלף/);
-  assert.match(html, /id="klafi-tips-step"[^>]*>1\/7</);
+  assert.match(html, /id="klafi-tips-step"[^>]*>1\/3</);
   assert.match(tipsJs, /getAnimations/);
   assert.match(tipsJs, /viewHasEnterOffset/);
   assert.match(tipsJs, /doc\.body/);
@@ -394,7 +395,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(html, /id="streak-ladder-redeem"[^>]*>אין היום פרס</);
   assert.doesNotMatch(html, /id="streak-calendar-reward"|id="streak-dialog-reward"|בעוד יום/);
   assert.match(javascript, /function paintRedeemButton/);
-  assert.match(javascript, /openable \? "לחץ לקבלת הפרס!" : \(taken \? "נלקח" : "אין היום פרס"\)/);
+  assert.match(javascript, /openable \? "לחצו לקבלת הפרס!" : \(taken \? "נלקח" : "אין היום פרס"\)/);
   assert.doesNotMatch(javascript, /בעוד יום|היום מחכה|חבילה מחכה/);
   assert.match(javascript, /streakCalendarRedeem/);
   assert.match(javascript, /streakLadderRedeem/);
@@ -449,7 +450,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /function openBinderReleaseIds/);
   assert.match(javascript, /hidden = new Set\(\["decisions", "records"\]\)/);
   assert.match(javascript, /function openPackReleaseIds/);
-  assert.match(javascript, /pack\?\.current\?\.sets/);
+  assert.match(javascript, /!isSetInRotation\(set\.id, now\)/);
   assert.match(javascript, /runtimeState === "held"/);
   assert.match(javascript, /function tradeCatalog/);
   assert.match(javascript, /function tradeWantLabel\(card\) \{\s*\/\/[^\n]*\n\s*return `\$\{cardTitle\(card\)\} · \$\{cardCode\(card\)\} · \$\{rarityMark\(card\.rarity\)\} \$\{rarityNameHe\(card\.rarity\)\} · \$\{plainOwnedCount\(card\)\}x`/);
@@ -480,10 +481,11 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(css, /\.trade-mode-btn\.is-active \{[^}]*background:\s*var\(--civic\)/);
   assert.match(css, /\.trade-mode-btn\.is-active::before \{[^}]*content:\s*"✓ "/);
   assert.match(javascript, /orderTradeComposeSlotCards\(cards, sideKey/);
-  assert.match(javascript, /tradeComposeCardsInSet\(seasonPool, setKey\)/);
-  // Each trade slot can switch to an earlier season's sets (season-1 cards stay tradeable).
-  assert.match(javascript, /select data-trade-slot-season="\$\{sideKey\}"/);
-  assert.match(javascript, /open\.has\(card\.releaseSetId\) \|\| isPastSeasonSet\(card\.releaseSetId\)/);
+  assert.match(javascript, /tradeComposeCardsInSet\(pool, setKey\)/);
+  // Finished sets stay tradeable and are marked in the set picker.
+  assert.match(javascript, /isFinishedSet\(candidate\.releaseSetId, serverNowMs\(\)\) \? " \(הסתיים\)" : ""/);
+  assert.match(javascript, /open\.has\(card\.releaseSetId\) \|\| isFinishedSet\(card\.releaseSetId, serverNowMs\(\)\)/);
+  assert.match(javascript, /isFinishedSet\(id, now\) && seasonOfSet\(id\) === currentSeasonId\(now\)/, "the gallery shows live-version sets only, no beta sets");
   assert.match(javascript, /tradeOrChipTapOpensDialog\(alreadyPicked\)/);
   assert.match(javascript, /if \(!tradeOrChipTapOpensDialog\(alreadyPicked\)\) \{[\s\S]*?renderTradeBoard\(\);[\s\S]*?return;/);
   assert.doesNotMatch(javascript, /tradeFormationSummary/);
@@ -519,7 +521,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /function tradeCardUnowned/);
   assert.match(javascript, /concealRenderedTradeThumbs\(elements\.tradeBoard\)/);
   assert.match(javascript, /class="trade-thumb trade-stack-chip\$\{conceal \? " is-concealed" : ""\}\$\{selected \? " is-picked" : ""\}/);
-  assert.match(javascript, /const earned = binderBadgeOrder\(visibleEarnedBadges\(\)\);/, "the binder rail shows earned badges from open pages");
+  assert.match(javascript, /visibleEarnedBadges\(\)\.find\(\(badge\) => badge\.id === "numbered-first"\)/, "the album header shows the prestige emblem and the numbered badge only");
   assert.match(javascript, /"party-slot-2": "משנה"/);
   assert.match(html, /id="wait-dialog"/);
   assert.match(javascript, /showWait\("מפרסמים את ההחלפה/);
@@ -595,7 +597,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /shouldShowRecycleTip/);
   assert.match(html, /id="recycle-tip"/);
   assert.match(html, /id="recycle-tip-dismiss"/);
-  assert.match(html, /יש לך 3 עותקים של אותו קלף!<br>לחץ על כפתור המחזור כדי להחליף את שלושתם בקלף כלשהוא מאותה נדירות\./);
+  assert.match(html, /יש לך 3 עותקים של אותו קלף!<br>לחץ על כפתור המיחזור כדי להחליף את שלושתם בקלף חדש מאותה נדירות\. הוא נפתח מיד\./);
   assert.match(javascript, /function maybeShowRecycleTip/);
   assert.match(javascript, /function hideRecycleTip/);
   assert.match(javascript, /markPageSeen\("recycle"\)/);
@@ -736,8 +738,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(html, /id="today-leader-hook"/);
   assert.match(html, /id="collector-rank"/);
   assert.match(javascript, /אתם במקום \$\{yourRank\}/);
-  // With more than one season, the home row shows the all-time rank and the current season's rank.
-  assert.match(javascript, /`כל הזמנים: אתם מקום \$\{yourRank\}\.\\nהעונה \(\$\{seasonNameHe\(currentSeason\)\}\): אתם מקום \$\{seasonRank\}\.`/);
+  // The home row shows the all-sets rank and the rank from November's sets on.
+  assert.match(javascript, /`כל הסטים: אתם מקום \$\{yourRank\}\.\\n\$\{seasonNameHe\(currentSeason\)\}: אתם מקום \$\{seasonRank\}\.`/);
   assert.match(javascript, /אתם מקום \$\{yourRank\} מתוך \$\{collectorTotal\}/);
   assert.doesNotMatch(javascript, /אתם \$\{yourRank\}\/\$\{collectorTotal\}/);
   assert.match(css, /#collector-rank\.work-note \{[^}]*font-size: 14px !important/);
@@ -791,7 +793,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /dataset\.outcome === "retry"/);
   assert.match(css, /@media \(any-pointer: coarse\) \{\s*input:not/);
   assert.match(javascript, /model\.specialWindow/);
-  assert.match(javascript, /הקלף מוכן לאיסוף/);
+  assert.match(javascript, /החבילה מוכנה לפתיחה/);
   assert.match(javascript, /serviceWorker\.register\("\/sw\.js"\)/);
   assert.match(javascript, /function scheduleIdleNotification/);
   assert.match(javascript, /\/api\/leagues/);
@@ -925,7 +927,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.doesNotMatch(javascript, /openTrustLegend|trustDialog/);
   assert.match(html, /<dialog id="advocacy-dialog"[\s\S]*?<section id="advocacy-trust"[\s\S]*?<h3 id="advocacy-trust-title">מה מסמנת הכוכבית\?<\/h3>[\s\S]*?כוכבית על ציטוט אומרת שהנוסח קוצר[\s\S]*?בלי כוכבית = נוסח מדויק[\s\S]*?האיורים של הפוליטיקאים נוצרו דיגיטלית ואינם תיעוד מקורי\.[\s\S]*?<\/dialog>/);
   assert.match(html, />Reimagine Israel</);
-  assert.match(html, /למען הסר ספק, המשחק כן בעל אג׳נדה פוליטית, אבל — כל ציטוט עם מקור, ואפשר לבדוק אותו בקישור\. זו המציאות העגומה שלנו… אני רק השליח\./);
+  assert.match(html, /למען הסר ספק, אין למשחק אג׳נדה פוליטית: לכל ציטוט יש מקור, ואפשר לבדוק אותו בקישור\. זו המציאות העגומה שלנו… אני רק השליח\./);
   assert.doesNotMatch(html, /כל הציטוטים עם מקור, שום דבר לא מומצא/);
   assert.match(javascript, /function displayedCardQuote/);
   assert.match(javascript, /needsMarker && !bare\.endsWith\("\*"\)/);
@@ -950,8 +952,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /setLabels\.ALL = "כל הקלפים"/);
   assert.match(javascript, /מתוך כל הקלפים/);
   assert.match(javascript, /function binderProgressCopy/);
-  assert.match(javascript, /קלפים רגילים במשחק/);
-  assert.match(html, /id="binder-count">קלפים רגילים במשחק/);
+  assert.match(javascript, /קלפים רגילים/);
+  assert.match(html, /id="binder-count">קלפים רגילים/);
   assert.doesNotMatch(html, /0 מתוך 14/);
 
   assert.doesNotMatch(javascript, /בסדרה הפעילה/);
@@ -1001,9 +1003,9 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.doesNotMatch(javascript, /שחקנים נוספים מחזיקים/);
   assert.match(javascript, /תצוגת שיתוף בלבד/);
   assert.match(javascript, /הקלף לא נכנס לאוסף שלכם/);
-  assert.match(javascript, /חסר לכם עוד קלף חדש אחד כדי לעלות רמה/);
-  assert.match(javascript, /חסרים לכם עוד \$\{progression\.remaining\} קלפים חדשים כדי לעלות רמה/);
-  assert.match(javascript, /\$\{unique\}\/\$\{target\}/);
+  assert.match(javascript, /חסר לכם עוד קלף \$\{again \? "שונה" : "חדש"\} אחד כדי לעלות רמה/);
+  assert.match(javascript, /חסרים לכם עוד \$\{progression\.remaining\} קלפים \$\{again \? "שונים" : "חדשים"\} כדי לעלות רמה/);
+  assert.match(javascript, /\$\{climbed\}\/\$\{target\}/);
   assert.match(javascript, /function nextCollectionRemaining/);
   assert.doesNotMatch(javascript, /todayPulseCopy/);
   assert.doesNotMatch(javascript, /אין אירוע כרגע/);
@@ -1063,10 +1065,10 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(warmup, /\/api\/card-holders/);
   assert.match(javascript, /hydrateCardHolders\(\)\.catch/);
   assert.match(javascript, /const due = Boolean\(model\.serverState\?\.nextIdleAt\) && !timeUntil\(model\.serverState\.nextIdleAt\)/);
-  assert.match(javascript, /homeIdleReadyCopy\(\{ unseenCount: unseen, available, awaitingSettle: clock\.needsSettle \}\)/);
+  assert.match(javascript, /homeIdleReadyCopy\(\{\s*unseenCount: unseen,\s*available,\s*awaitingSettle: clock\.needsSettle,/);
   assert.match(javascript, /idleStarterReady/);
   assert.match(javascript, /gameConfig\?\.idle\?\.capacity/);
-  assert.match(javascript, /יש לכם \$\{unseenCount\} קלפים שמחכים/);
+  assert.match(idleCountdownJs, /חבילות שמחכות/);
   assert.match(javascript, /HOME_SETTLE_HINT/);
   assert.match(javascript, /function renderHomeSettleHint/);
   assert.match(html, /id="home-settle-hint"/);
@@ -1077,7 +1079,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /home\.hidden = false/);
   assert.doesNotMatch(javascript, /home\.hidden = granted/);
   assert.doesNotMatch(javascript, /home\.hidden = unsupported \|\| granted \|\| denied/);
-  assert.match(javascript, /קלף הבונוס כבר נכנס לאוסף/);
+  assert.match(javascript, /חבילת הבונוס מחכה לכם בעמוד הבית/);
   assert.match(javascript, /התקדמת <span class="level-rank-name">מ\$\{escapeHtml\(fromRank\)\}<\/span> <span class="level-rank-name">ל\$\{escapeHtml\(toRank\)\}<\/span>/);
   assert.doesNotMatch(javascript, /rankNameAtLevel\(toLevel\) \|\| progression\.nextRank/);
   assert.match(javascript, /if \(!fillLevelDialog\(progression, Math\.min\(\.\.\.pending\) - 1\)\) return;/);
@@ -1105,9 +1107,9 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /const playerCards = playerCatalog\(\)/);
   assert.doesNotMatch(javascript, /playerCatalog\(\)\.filter\(\(card\) =>\s*card\.idleEligible/);
   assert.match(javascript, /function localStarCount/);
-  assert.match(javascript, /visible-sets-12/);
-  assert.match(warmup, /visible-sets-12/);
-  assert.match(warmup, /const PLAYABLE_ART_SET_IDS = \["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11", "set-12"\]/);
+  assert.match(javascript, /visible-sets-13/);
+  assert.match(warmup, /visible-sets-13/);
+  assert.match(warmup, /const PLAYABLE_ART_SET_IDS = \["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11", "set-12", "set-13"\]/);
   assert.doesNotMatch(warmup, /\.slice\(0, 12\)/);
   assert.doesNotMatch(javascript, /\["state", \(\) => request\("\/api\/state"\)\]/);
   assert.doesNotMatch(javascript, /\["trades", \(\) => request\("\/api\/trades"\)\]/);
@@ -1224,7 +1226,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(html, /id="level-unlocks"/);
   assert.doesNotMatch(html, /id="open-pending-level"/);
   assert.match(html, />הבנתי</);
-  assert.match(html, /id="share-my-binder"/);
+  assert.match(javascript, /id="share-my-binder"[^>]*data-binder-share/);
   assert.match(html, /id="guest-binder-banner"/);
   assert.match(html, /id="binder-share-url"/);
   assert.match(javascript, /pending.length && !elements.levelDialog.open/);
@@ -1236,7 +1238,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.doesNotMatch(css, /\.binder-card-open\.is-concealed \.card-name-zone/);
 
   assert.match(javascript, /function dismissLevelDialog/);
-  assert.match(javascript, /קלף הבונוס כבר נכנס לאוסף/);
+  assert.match(javascript, /חבילת הבונוס מחכה לכם בעמוד הבית/);
   assert.match(javascript, /markLevelSeen\(Math\.min\(\.\.\.pending\)\)/);
   assert.doesNotMatch(javascript, /elements\.playerAvatar/);
   assert.doesNotMatch(javascript, /pendingRewards\?\.length \|\|/);
@@ -1320,13 +1322,15 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.doesNotMatch(css, /#app\[data-density="airy-v2"\] \.level-identity span \{/);
   assert.match(javascript, /function queueBallotLetterFit/);
   assert.match(html, /id="earned-badge-list"[^>]*binder-badge-row/);
-  assert.match(html, /id="earned-badge-rail"[\s\S]*binder-stats-row[\s\S]*<\/div>\s*<\/div>\s*<div id="earned-badge-list"/);
+  assert.match(html, /id="earned-badge-rail"[\s\S]*binder-stats-row[\s\S]*class="binder-side">\s*<div id="earned-badge-list"[^>]*><\/div>\s*<\/div>/);
+  assert.match(html, /id="pack-sets"/, "the sets inside packs are named on the main page");
+  assert.match(javascript, /name="binder-owned" data-binder-all/);
   assert.match(html, /id="earned-badge-list"[\s\S]*id="binder-filters"/);
   assert.match(css, /#binder-view \.earned-badge-list/);
   assert.match(css, /#binder-view \.binder-badge-row/);
   assert.match(css, /#binder-view \.binder-badge-medals/);
   assert.match(css, /#binder-view \.earned-badge-list,\s*#binder-view \.binder-badge-row \{[^}]*direction:\s*ltr/);
-  assert.match(javascript, /function packBinderBadges/);
+  assert.match(javascript, /function binderHonoursMarkup/);
   assert.match(javascript, /binder-badge-medals/);
   assert.doesNotMatch(javascript, /const visibleBadges = earned\.slice\(0, 3\)/);
   assert.match(css, /#binder-view \.filter-party,\s*#binder-view \.filter-owned/);
@@ -1477,7 +1481,7 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(debugPull, /UNKNOWN_CARD" \? "הקלף לא נמצא\."/);
 
   // Changelog version is stamped at build time (meta klafi-version), with a baked fallback.
-  assert.match(javascript, /const HEARD_YOU_VERSION = "v\d+\.\d+"/);
+  assert.match(javascript, /const HEARD_YOU_VERSION = "v3\.0\.0"/);
   const showCalendar = javascript.slice(javascript.indexOf("function maybeShowStreakCalendar"), javascript.indexOf("function maybeShowDeferredPopups"));
   assert.match(showCalendar, /if \(!force && calendarStreakDay\(calendar\) <= 1\) return false;/, "day 1 never auto-opens the calendar");
   assert.ok(showCalendar.indexOf("calendarStreakDay(calendar) <= 1") < showCalendar.indexOf("openStreakCalendar("), "suppression runs before opening");
@@ -1525,13 +1529,18 @@ test("leagues: one room with a confirmed leave, cached first paint, never a pend
   assert.match(javascript, /kind: reportKind,/, "the form tells the server which kind of issue to open");
   assert.match(javascript, /title: "דיווח באג",/);
   assert.match(javascript, /title: "בקשת פיצ׳ר",/);
-  assert.match(tips, /ring: "\.bottom-nav"/);
   assert.doesNotMatch(tips, /ring: "\.bottom-nav, #open-advocacy/);
-  assert.match(tips, /לדווח על באגים ולבקש פיצ׳רים/);
 });
 
 test("paper layout follows the card's own stamp before the hard-coded set list", async () => {
   const appJs = await readFile(path.join(publicDir, "app.js"), "utf8");
   assert.match(appJs, /function isPaperArtCard\(card\) \{\s*return card\?\.artStyle === "paper" \|\| PAPER_ART_SET_IDS\.has\(card\?\.releaseSetId\);/);
   assert.equal((appJs.match(/PAPER_ART_SET_IDS\.has/g) || []).length, 1, "every paper check goes through isPaperArtCard");
+});
+
+test("an empty filter offers a way out, and new cards are shown in the album", async () => {
+  const appJs = await readFile(path.join(publicDir, "app.js"), "utf8");
+  assert.match(appJs, /אין לכם עדיין קלפים של \$\{party\}\./);
+  assert.match(appJs, /"ניקוי סינון"/);
+  assert.match(appJs, /revealFreshCards\(model\.currentPack\.cards\)/);
 });

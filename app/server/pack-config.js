@@ -1,4 +1,4 @@
-import { currentSeasonId, seasonOfSet } from "../public/seasons.js";
+import { isSetInRotation } from "../public/seasons.js";
 
 export const SPECIFIC_CARD_ODDS = Object.freeze({
   Rare: 1,
@@ -41,6 +41,7 @@ export const DEFAULT_PACK_SETS = Object.freeze([
   { id: "set-10", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 15, Uncommon: 11, Rare: 7 }, SEASON_2_CARD_ODDS) },
   { id: "set-11", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 26, Uncommon: 19, Rare: 12 }, SEASON_2_CARD_ODDS) },
   { id: "set-12", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 15, Uncommon: 11, Rare: 7 }, SEASON_2_CARD_ODDS) },
+  { id: "set-13", weight: 0, includeEventCards: false, rarities: rarityWeightsForCounts({ Common: 22, Uncommon: 16, Rare: 11 }, SEASON_2_CARD_ODDS) },
 ]);
 
 const RARITY_TIERS = Object.freeze(["Common", "Uncommon", "Rare"]);
@@ -143,8 +144,8 @@ export function setUnlockAt(release) {
 
 export function isPackSetOpen(packSet, release, currentMs) {
   if (!packSet || packSet.weight <= 0) return false;
-  // Packs only pull the current season. Older seasons stay collectible in the binder.
-  if (seasonOfSet(packSet.id) !== currentSeasonId(currentMs)) return false;
+  // Packs only pull the sets in rotation. A finished set never drops again.
+  if (!isSetInRotation(packSet.id, currentMs)) return false;
   if (release?.runtimeState === "held") return false;
   const unlock = setUnlockAt(release);
   if (unlock && Date.parse(unlock) > currentMs) return false;

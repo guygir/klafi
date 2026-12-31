@@ -56,7 +56,7 @@ import {
   ackStreakCalendar,
   noteSkippedStreakPrize,
   calendarDay,
-  currentRunStreakInstance,
+  currentRunStreakCards,
   dateAcquiredBy,
   dateClaimKey,
   bonusDayFor,
@@ -71,7 +71,8 @@ import { LEAGUE_NAME_MAX, currentLeagueOf, publicLeague } from "./leagues.js";
 import { qrSvg } from "./qr-svg.js";
 import { eventClaimKey, eventClaimMode, eventReward, isEventClaimed, openSpecialWindow } from "./special-window.js";
 import { requestOrigin, serveBinderShareLanding, servePlayerBinderShareLanding, serveShareLanding } from "./share-landing.js";
-import { levelThresholds, normalizeThresholdOverrides } from "./progression.js";
+import { cardsForLevel, levelThresholds, normalizeThresholdOverrides, UNLOCK_LEVEL } from "./progression.js";
+import { climbProgress, prestigeOf, rankNameAt, trackPrestigeCards } from "../public/ranks.js";
 import { numberedHeldByCard } from "./stars.js";
 import { createGithubBugFromBody } from "./github-bugs.js";
 import {
@@ -91,16 +92,18 @@ import { ackTradeNotices, publicTradeNotices } from "./trade-notices.js";
 import { acceptDialogCards } from "../public/trade-result.js";
 import { PARTY_BALLOTS } from "../public/avatar-ballot.js";
 import { normalizeNumberedCopiesByRarity } from "../public/numbered-copies.js";
-import { currentSeasonId, isPastSeasonSet, publicSeasons, seasonOfCard } from "../public/seasons.js";
-import { bestLevelEver, rollSessionSeason, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
+import { currentSeasonId, isFinishedSet, isSetInRotation, publicSeasons, seasonOfCard } from "../public/seasons.js";
+import { bestLevelEver, rollSessionSeason, startPrestige, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 import { acquiredAtByCard, lastAcquiredAtByCard } from "../public/binder-order.js";
-import { creditSeenInstances, grantedCopyCounts } from "./inventory-credit.js";
+import { creditSeenInstances, grantedCopyCounts, keepRecentInstances } from "./inventory-credit.js";
 import { publicPolls, validPollVote } from "./polls.js";
-import { normalizeInviteCode, referralMarker, referralStarGate } from "./referral.js";
+import { normalizeInviteCode, referralMarker, referralLevelGate } from "./referral.js";
 import { RECYCLE_COPIES, plainCopyCount, spendPlainCopies } from "./recycle.js";
 import {
   IDLE_BACKLOG_CAP,
   IDLE_INTERVAL_MS,
+  IDLE_PACK_SIZE,
+  IDLE_PACK_SLOTS,
   IDLE_STARTER_READY,
   applyIdleStarterReady,
   isIdleColdStart,
@@ -556,14 +559,19 @@ function publicAvatars(session, catalog = [], level = 1) {
   }));
 }
 
-/** Cards that drop and count toward level right now: the current season only. */
-function activeIdleCards(cards, current = Date.now()) {
+/** Cards that count toward level right now: every released set of the current group, finished sets included. */
+function levelCards(cards, current = Date.now()) {
   const season = currentSeasonId(current);
   return cards.filter((card) =>
     !card.eventOnly
     && card.idleEligible === true
     && seasonOfCard(card) === season
     && (!card.availableFrom || Date.parse(card.availableFrom) <= current));
+}
+
+/** Cards that can drop right now: the sets in rotation. A finished set never drops, anywhere. */
+function droppableCards(cards, current = Date.now()) {
+  return levelCards(cards, current).filter((card) => isSetInRotation(card.releaseSetId, current));
 }
 
 /** Player-facing pull instance, shared by real grants and the Studio debug pull. Pure. */
@@ -611,7 +619,7 @@ function progressionConfig(config = {}, activeReleaseIds = null) {
     releaseLevelIncrements: increments,
     thresholdExponent: exponent,
     thresholdOverrides: normalizeThresholdOverrides(config.thresholdOverrides),
-    reward: config.reward || "קלף בונוס מיידי",
+    reward: config.reward || "חבילת בונוס מיידית",
     rankNames: ranks,
     grantLevelReward: config.grantLevelReward !== false,
     numberedSets: normalizeNumberedSets(config.numberedSets),
@@ -621,45 +629,50 @@ function progressionConfig(config = {}, activeReleaseIds = null) {
 }
 
 export function progressionState(session, cards, config = {}, current = Date.now()) {
-  const eligible = activeIdleCards(cards, current);
+  const eligible = levelCards(cards, current);
   const eligibleIds = new Set(eligible.map(({ id }) => id));
   const unique = progressionUnique(session.inventory, numberedHeldByCard(session), (id) => eligibleIds.has(id));
   const activeReleaseIds = [...new Set(eligible.map(({ releaseSetId }) => releaseSetId).filter(Boolean))];
   const { ranks, totalLevels, campaignLevels, reward, thresholdOverrides } = progressionConfig(config, activeReleaseIds);
+  const earned = Math.min(totalLevels, seasonHighestRank(session, currentSeasonId(current)));
   const thresholds = levelThresholds(eligible.length, totalLevels, thresholdOverrides);
+  const prestige = prestigeOf(session);
+  const climbed = climbProgress(session, unique, (id) => eligibleIds.has(id));
   const computedLevel = eligible.length
-    ? thresholds.reduce((result, threshold, index) => unique >= threshold ? index + 1 : result, 1)
+    ? thresholds.reduce((result, threshold, index) => climbed >= threshold ? index + 1 : result, 1)
     : 1;
-  const earned = seasonHighestRank(session, currentSeasonId(current));
-  const level = Math.max(computedLevel, Math.min(campaignLevels, earned));
-  const openLevels = Math.max(totalLevels, level);
-  const capped = Math.min(level, totalLevels);
-  const start = thresholds[capped - 1] ?? 0;
+  const level = Math.max(computedLevel, earned);
+  const start = thresholds[level - 1] ?? 0;
   const target = level < totalLevels ? thresholds[level] : thresholds[totalLevels - 1];
   return {
     level,
-    totalLevels: openLevels,
+    totalLevels,
     campaignLevels,
-    rank: ranks[level - 1],
-    nextRank: level < openLevels ? ranks[level] : null,
-    nextReleaseRank: level === openLevels && openLevels < campaignLevels ? ranks[level] : null,
+    rank: rankNameAt(level, ranks),
+    nextRank: level < totalLevels ? rankNameAt(level + 1, ranks) : null,
     unique,
+    climbed,
+    prestige: prestige.count,
+    canPrestige: level >= totalLevels && !(session.pendingRankRewards || []).length,
     start,
     target,
-    remaining: Math.max(0, target - unique),
-      percent: target ? Math.max(0, Math.min(100, Math.round((unique / target) * 100))) : 100,
+    remaining: Math.max(0, target - climbed),
+    percent: target ? Math.max(0, Math.min(100, Math.round((climbed / target) * 100))) : 100,
     reward,
     teaser: config.teaser || "האם תגיעו לדרגת ראש הממשלה?",
     pendingRewards: [...(session.pendingRankRewards || [])],
   };
 }
 
+/** Open for good from the unlock level. Reached levels count from any season, and from before a prestige. */
+function tradeOpenFor(session, cards, config, current) {
+  return Boolean(session.tradeUnlocked)
+    || bestLevelEver(session, progressionState(session, cards, config, current).level) >= (config?.tradeUnlockLevel ?? UNLOCK_LEVEL);
+}
+
 function syncProgression(session, cards, config, current) {
-  const minTradeCards = config?.tradeUnlockMinCards ?? 15;
-  if (!session.tradeUnlocked && Object.keys(session.inventory || {}).length >= minTradeCards) {
-    session.tradeUnlocked = true;
-  }
   const progression = progressionState({ ...session, highestRank: 1 }, cards, config, current);
+  if (bestLevelEver(session, progression.level) >= (config?.tradeUnlockLevel ?? UNLOCK_LEVEL)) session.tradeUnlocked = true;
   const previous = Math.max(1, session.highestRank || 1);
   if (progression.level > previous) {
     session.pendingRankRewards ??= [];
@@ -678,7 +691,7 @@ function syncProgression(session, cards, config, current) {
 
 function publicState(session, now, cards, config = {}) {
   const next = session.nextDailyAt ? Date.parse(session.nextDailyAt) : 0;
-  const eligibleCards = activeIdleCards(cards, now);
+  const eligibleCards = levelCards(cards, now);
   return {
     displayName: session.displayName,
     createdAt: session.createdAt,
@@ -700,6 +713,7 @@ function publicState(session, now, cards, config = {}) {
     idleIntervalMs: IDLE_INTERVAL_MS,
     idleCapacity: IDLE_BACKLOG_CAP,
     idleStarterReady: IDLE_STARTER_READY,
+    idlePackSize: IDLE_PACK_SIZE,
     unseenCount: session.unseenPulls?.length ?? 0,
     revision: Number(session.stateRevision) || 0,
     preparedPulls: session.preparedPulls ?? [],
@@ -707,7 +721,7 @@ function publicState(session, now, cards, config = {}) {
     factionId: session.factionId,
     binderSlug: session.publicBinderSlug || null,
     referralCode: session.referralCode || null,
-    referralStars: Number(config.referralStars) || referralStarGate({}),
+    referralLevel: Number(config.referralLevel) || referralLevelGate({}),
     tradeCount: session.tradeCount,
     eventCounts: {
       source_opened: Number(session.eventCounts?.source_opened) || 0,
@@ -726,8 +740,9 @@ function publicState(session, now, cards, config = {}) {
       && Boolean(Object.keys(session.inventory || {}).length)
       && session.quizWonDay !== jerusalemDay(now),
     quizWonToday: Boolean(config.quizEnabled) && session.quizWonDay === jerusalemDay(now),
-    tradeUnlocked: Boolean(session.tradeUnlocked) || Object.keys(session.inventory || {}).length >= (config.tradeUnlockMinCards ?? 15),
-    tradeUnlockTarget: config.tradeUnlockMinCards ?? 15,
+    tradeUnlocked: tradeOpenFor(session, cards, config, now),
+    tradeUnlockLevel: config.tradeUnlockLevel ?? UNLOCK_LEVEL,
+    tradeUnlockTarget: cardsForLevel(config.tradeUnlockLevel ?? UNLOCK_LEVEL, config.thresholdOverrides),
     maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
     pendingTradeNotices: publicTradeNotices(session),
     season: publicSeasonState(session, now),
@@ -756,7 +771,7 @@ function filterPoolByExactRarity(pool, rarity) {
 }
 
 function publicIdleState(session, now, cards, config = {}) {
-  const eligibleCards = activeIdleCards(cards, now);
+  const eligibleCards = levelCards(cards, now);
   const eligibleIds = new Set(eligibleCards.map(({ id }) => id));
   const progression = progressionState(session, cards, config, now);
   return {
@@ -770,6 +785,7 @@ function publicIdleState(session, now, cards, config = {}) {
     idleIntervalMs: IDLE_INTERVAL_MS,
     idleCapacity: IDLE_BACKLOG_CAP,
     idleStarterReady: IDLE_STARTER_READY,
+    idlePackSize: IDLE_PACK_SIZE,
     unseenCount: session.unseenPulls?.length ?? 0,
     revision: Number(session.stateRevision) || 0,
     preparedPulls: session.preparedPulls ?? [],
@@ -786,6 +802,9 @@ function publicIdleState(session, now, cards, config = {}) {
     acquiredAt: acquiredAtByCard(session.instances, session.inventory),
     lastAcquiredAt: lastAcquiredAtByCard(session.instances, session.inventory, session.unseenPulls || []),
     pendingTradeNotices: publicTradeNotices(session),
+    // This state replaces the client's. Without the flag the client goes by today's level, which locks
+    // the market after a prestige and for players who opened it on the older, shorter ladder.
+    tradeUnlocked: tradeOpenFor(session, cards, config, now),
     season: publicSeasonState(session, now),
     now,
   };
@@ -925,7 +944,7 @@ export async function createKalpiApp({
   debugEnabled = false,
   electionPreview = false,
   quizEnabled = false,
-  tradeUnlockMinCards = 15,
+  tradeUnlockLevel = UNLOCK_LEVEL,
   maxActiveTrades = Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
   studioSecret = process.env.STUDIO_SECRET || null,
   studioSecretEnabled = studioSecretPathEnabled(),
@@ -1003,13 +1022,16 @@ export async function createKalpiApp({
   const set12 = docsDir
     ? await readJsonFile(path.join(docsDir, "intake/research/set12-wip-pool.json"), { candidates: [] })
     : { candidates: [] };
+  const set13 = docsDir
+    ? await readJsonFile(path.join(docsDir, "intake/research/set13-wip-pool.json"), { candidates: [] })
+    : { candidates: [] };
   let presentationContent = presentationContentPath
     ? JSON.parse(await readFile(presentationContentPath, "utf8"))
     : { schemaVersion: 1, deckId: "poc-response", updatedAt: null, fields: {} };
   const events = eventsPath ? JSON.parse(await readFile(eventsPath, "utf8")) : { events: [] };
   let achievementCatalog = achievementsPath ? JSON.parse(await readFile(achievementsPath, "utf8")) : { achievements: [] };
   let avatarCatalog = avatarsPath ? JSON.parse(await readFile(avatarsPath, "utf8")) : { avatars: [] };
-  const catalogExtras = catalogExtrasFromStudio(studioContent, set5, set6, set7, set8, set9, set10, set11, set12);
+  const catalogExtras = catalogExtrasFromStudio(studioContent, set5, set6, set7, set8, set9, set10, set11, set12, set13);
   const baseAllCards = expandPublicCatalog(cards, specials, catalogExtras);
   const allCards = [...baseAllCards];
   const cardsById = new Map(allCards.map((card) => [card.id, card]));
@@ -1082,6 +1104,8 @@ export async function createKalpiApp({
       progression: {
         ...studioContent.gameConfig.progression,
         ...studioOverlay.gameConfig.progression,
+        // Not editable in the Studio: a saved copy is only an older ladder.
+        thresholdOverrides: studioContent.gameConfig.progression?.thresholdOverrides,
       },
       // A saved overlay predates sets shipped after it: keep the shipped list, apply the saved state.
       releaseSets: mergeReleaseSets(studioContent.gameConfig.releaseSets || [], studioOverlay.gameConfig.releaseSets),
@@ -1184,8 +1208,8 @@ export async function createKalpiApp({
     achievements: playerAchievements(),
     avatars: avatarCatalog.avatars || [],
     quizEnabled,
-    referralStars: referralStarGate(studioContent?.gameConfig),
-    tradeUnlockMinCards,
+    referralLevel: referralLevelGate(studioContent?.gameConfig),
+    tradeUnlockLevel,
   });
   const stateFor = (session) => publicState(session, now(), allCards, { ...runtimeProgression(), electionPreview });
   /**
@@ -1223,29 +1247,33 @@ export async function createKalpiApp({
 
   /**
    * One inviter, many invitees. Each invitee stores invitedBy.
-   * The pack is claimed from the referrals list, once, after the star gate.
+   * The pack is claimed from the referrals list, once, after the invitee reaches the gate level.
    * Nothing is dropped into the waiting queue.
    */
+  function referralProgress(invitee) {
+    const { level, climbed } = progressionState(invitee, allCards, studioContent?.gameConfig?.progression, now());
+    return { level: bestLevelEver(invitee, level), cards: climbed };
+  }
+
   async function listReferralRows(inviterToken) {
-    const gate = referralStarGate(studioContent?.gameConfig);
+    const gate = referralLevelGate(studioContent?.gameConfig);
     const invited = store.listInvitedSummaries
       ? await store.listInvitedSummaries(inviterToken)
       : await store.listInvited(inviterToken);
-    const cardsById = new Map(allCards.map((card) => [card.id, card]));
     return invited
       .filter((session) => session?.referralCode && session.invitedBy === inviterToken)
       .map((session) => {
-        const stars = collectionStarCount(session, cardsById);
+        const progress = referralProgress(session);
         const claimed = Boolean(session.referralRewardedAt);
         return {
           code: session.referralCode,
           name: session.displayName || "שחקן",
-          stars,
-          ready: stars >= gate && !claimed,
+          ...progress,
+          ready: progress.level >= gate && !claimed,
           claimed,
         };
       })
-      .sort((left, right) => Number(right.ready) - Number(left.ready) || right.stars - left.stars || left.name.localeCompare(right.name, "he"));
+      .sort((left, right) => Number(right.ready) - Number(left.ready) || right.cards - left.cards || left.name.localeCompare(right.name, "he"));
   }
 
   async function claimReferral(inviterToken, code, { failAfterGrant = false } = {}) {
@@ -1257,47 +1285,40 @@ export async function createKalpiApp({
     }
     await store.hydrateSession(inviteeToken);
     await store.hydrateSession(inviterToken);
-    const gate = referralStarGate(studioContent?.gameConfig);
+    const gate = referralLevelGate(studioContent?.gameConfig);
     const marker = referralMarker(normalized);
     if (!marker) return { status: 400, body: { error: "INVALID_INVITE" } };
     // Pack + claimed flag commit together. A retry after a failed persist grants once;
     // a retry after a successful grant returns the same copy instead of 409.
-    let rewardInstance = null;
+    let rewardCards = [];
     let responseBody = null;
     const outcome = await store.withSession(inviteeToken, async (invitee) => {
       if (invitee.invitedBy !== inviterToken) return "missing";
-      const stars = collectionStarCount(invitee, allCards);
+      const { level } = referralProgress(invitee);
       const granted = await store.withSession(inviterToken, async (inviter) => {
-        const existing = (inviter.instances || []).find((item) => item?.acquiredBy === marker);
-        let instance = existing;
-        if (!instance) {
-          if (!invitee.referralRewardedAt && stars < gate) return "early";
-          const pool = activeIdleCards(allCards, now());
+        const existing = (inviter.instances || []).filter((item) => item?.acquiredBy === marker);
+        let cards = existing;
+        if (!cards.length) {
+          if (!invitee.referralRewardedAt && level < gate) return "early";
+          const pool = droppableCards(allCards, now());
           if (!pool.length) return "empty";
           const pulledAt = new Date(now()).toISOString();
-          const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(inviter), inviter.idleDuplicateStreak || 0));
-          // Same as grantRewardInstance: unseen, not warehoused. Credit happens on this
+          // Same as grantReward: unseen, not warehoused. Credit happens on this
           // open, the way /api/streak/open credits a calendar pack.
-          instance = await grantCard(inviter, pull, {
-            acquiredBy: marker,
-            pulledAt,
-            warehouse: false,
-          });
+          cards = await grantPrizePack(inviter, pool, { acquiredBy: marker, pulledAt, warehouse: false });
         }
-        ensureReferralPack(inviter, instance);
-        if (!instance.seenAt) {
-          if (creditStreakInstance(inviter, instance, new Date(now()).toISOString())) {
-            syncProgression(inviter, allCards, studioContent?.gameConfig?.progression, now());
-          }
+        ensureReferralPack(inviter, cards);
+        if (creditPrize(inviter, cards)) {
+          syncProgression(inviter, allCards, studioContent?.gameConfig?.progression, now());
         }
-        rewardInstance = instance;
-        if (!existing) {
+        rewardCards = cards;
+        if (!existing.length) {
           if (failAfterGrant) throw new Error("DEBUG_REFERRAL_GRANT_FAIL");
           if (typeof testHooks.beforeReferralCommit === "function") {
-            await testHooks.beforeReferralCommit({ inviter, invitee, instance });
+            await testHooks.beforeReferralCommit({ inviter, invitee, instance: cards[0] });
           }
         }
-        return existing ? "exists" : "granted";
+        return existing.length ? "exists" : "granted";
       });
       if (granted !== "granted" && granted !== "exists") return granted;
       if (!invitee.referralRewardedAt) {
@@ -1308,12 +1329,12 @@ export async function createKalpiApp({
       responseBody = {
         claimed: true,
         mode: "referral",
-        packId: rewardInstance ? `referral-${rewardInstance.instanceId}` : `referral-${normalized}`,
-        cards: rewardInstance ? [rewardInstance] : [],
+        packId: rewardCards.length ? `referral-${rewardCards[0].instanceId}` : `referral-${normalized}`,
+        cards: rewardCards,
         referrals: [{
           code: normalized,
           name: invitee.displayName || "שחקן",
-          stars: collectionStarCount(invitee, allCards),
+          ...referralProgress(invitee),
           ready: false,
           claimed: true,
         }],
@@ -1326,7 +1347,8 @@ export async function createKalpiApp({
     return { status: 200, body: responseBody };
   }
 
-  function ensureReferralPack(session, instance) {
+  function ensureReferralPack(session, cards) {
+    const [instance] = cards;
     if (!instance) return;
     const packId = `referral-${instance.instanceId}`;
     session.packs ??= [];
@@ -1336,7 +1358,7 @@ export async function createKalpiApp({
       mode: "referral",
       pulledAt: instance.pulledAt || new Date(now()).toISOString(),
       nextDailyAt: null,
-      cards: [instance],
+      cards,
     });
     session.packs = session.packs.slice(-100);
   }
@@ -1369,21 +1391,22 @@ export async function createKalpiApp({
         },
       },
       parties: publicPartyRegister(studioContent, cards),
-      referral: { stars: referralStarGate(studioContent?.gameConfig) },
+      referral: { level: referralLevelGate(studioContent?.gameConfig) },
       achievements: achievementCatalog.achievements || [],
       avatars: avatarCatalog.avatars || [],
     };
   }
 
-  function idlePullOptions(pool, inventory, duplicateStreak) {
+  function idlePullOptions(pool, inventory, duplicateStreak, { at = now(), rarities = null } = {}) {
     return {
       cards: pool,
       inventory,
       duplicateStreak,
       pack: studioContent?.gameConfig?.pack,
       releaseSets: studioContent?.gameConfig?.releaseSets,
-      now: now(),
+      now: at,
       rng,
+      rarities,
     };
   }
 
@@ -1411,14 +1434,14 @@ export async function createKalpiApp({
   }
 
   /**
-   * Pull-reward event (e.g. launch week): one ready pull added to the player's warehouse queue.
+   * Pull-reward event (e.g. launch week): one ready pack added to the player's warehouse queue.
    * Server-authoritative: window checked by the caller; here the claim, the ready-pull cap and the
    * grant happen inside one withSession (row-locked on Postgres). Settles idle first so the cap sees
    * every pull that is already due. At the cap nothing is granted and nothing is marked claimed.
    */
   async function claimEventPull(token, event) {
     const currentMs = now();
-    const pool = activeIdleCards(allCards, currentMs);
+    const pool = droppableCards(allCards, currentMs);
     if (!pool.length) return { status: 409, body: { error: "NO_ACTIVE_RELEASE" } };
     // One transaction (one row lock) for settle + claim: on Postgres each withSession is its own
     // BEGIN / SELECT … FOR UPDATE / UPDATE / COMMIT, and the DB round trips dominate this route.
@@ -1433,16 +1456,16 @@ export async function createKalpiApp({
         // Settle first so the cap sees every pull that is already due.
         await settleIdleSession(current, currentMs, pool);
         if (current.unseenPulls.length >= IDLE_BACKLOG_CAP) return { status: 409, error: "PULL_CAP_REACHED" };
-        const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(current), current.idleDuplicateStreak || 0));
         const pulledAt = new Date(currentMs).toISOString();
-        const instance = await grantCard(current, pull, { acquiredBy: "event-pull", pulledAt });
+        const cards = await grantPrizePack(current, pool, { acquiredBy: "event-pull", pulledAt });
+        const [instance] = cards;
         current.packs ??= [];
         current.packs.push({
           packId: `event-${event.id}-${instance.instanceId}`,
           mode: "event-pull",
           pulledAt,
           nextDailyAt: null,
-          cards: [instance],
+          cards,
         });
         current.packs = current.packs.slice(-100);
         current.eventClaims[event.id] ??= {};
@@ -1481,9 +1504,14 @@ export async function createKalpiApp({
   }
 
   /**
-   * The idle warehouse settle, as a session mutator: due prepared pulls become ready (unseen) pulls,
-   * up to the cap, and the prepared queue is refilled. Shared by /api/idle/settle and the event pull
-   * so the pull can settle and claim inside ONE transaction.
+   * The idle warehouse settle, as a session mutator: due prepared packs become ready (unseen) cards
+   * while the warehouse is below the cap, and the prepared queue is refilled. A pack lands whole, so
+   * with loose gift cards waiting the last pack may pass the cap by a card or two. Shared by
+   * /api/idle/settle and the event pull so the pull can settle and claim inside ONE transaction.
+   *
+   * Each prepared entry is one card: { packId, slot, availableAt, … }; the cards of a pack share
+   * packId and availableAt. Entries without packId are the old one-card-every-three-hours queue:
+   * those already due are paid out, and the first pack comes when the next old card was due.
    */
   async function settleIdleSession(current, currentMs, pool) {
     current.unseenPulls ??= [];
@@ -1500,9 +1528,31 @@ export async function createKalpiApp({
     const coldStart = isIdleColdStart(current);
     const fallbackAnchor = Date.parse(current.nextIdleAt || current.idleAnchorAt || current.createdAt);
     const anchorAt = Number.isFinite(fallbackAnchor) ? fallbackAnchor : currentMs;
-    let scheduleAt = current.preparedPulls.length
-      ? Date.parse(current.preparedPulls.at(-1).availableAt) + IDLE_INTERVAL_MS
-      : anchorAt;
+    const dueAt = (pull) => Date.parse(pull.availableAt);
+    const oldCards = current.preparedPulls.filter((pull) => !pull.packId);
+    const oldNext = oldCards.find((pull) => dueAt(pull) > currentMs);
+    current.preparedPulls = current.preparedPulls.filter((pull) => pull.packId || dueAt(pull) <= currentMs);
+    let scheduleAt = oldNext
+      ? dueAt(oldNext)
+      : current.preparedPulls.length ? dueAt(current.preparedPulls.at(-1)) + IDLE_INTERVAL_MS : anchorAt;
+
+    // A pack is drawn from the sets in rotation when it lands, so a pack prepared today for after a
+    // launch already holds the new set, and a finished set never slips through.
+    const pools = new Map();
+    const poolAt = (at) => {
+      if (at <= currentMs) return pool;
+      if (!pools.has(at)) pools.set(at, droppableCards(allCards, at));
+      return pools.get(at).length ? pools.get(at) : pool;
+    };
+    const drawSlot = (slot, at, inventory, duplicateStreak) => generateIdlePull(idlePullOptions(
+      poolAt(at), inventory, duplicateStreak, { at: Math.max(at, currentMs), rarities: IDLE_PACK_SLOTS[slot] },
+    ));
+    for (const prepared of current.preparedPulls) {
+      if (!prepared.packId || poolAt(dueAt(prepared)).some(({ id }) => id === prepared.cardId)) continue;
+      const counts = grantedCopyCounts(current);
+      Object.assign(prepared, drawSlot(prepared.slot, dueAt(prepared), counts, 0));
+      prepared.isNew = !counts[prepared.cardId];
+    }
 
     const fillPreparedQueue = () => {
       const simulatedInventory = grantedCopyCounts(current);
@@ -1514,19 +1564,24 @@ export async function createKalpiApp({
       }
       const preparedCapacity = Math.max(0, IDLE_BACKLOG_CAP - current.unseenPulls.length);
       while (current.preparedPulls.length < preparedCapacity) {
-        const pull = generateIdlePull(idlePullOptions(pool, simulatedInventory, simulatedDuplicateStreak));
-        const isNew = !simulatedInventory[pull.cardId];
-        current.preparedPulls.push({
-          instanceId: randomUUID(),
-          cardId: pull.cardId,
-          finish: pull.finish,
-          isNew,
-          acquiredBy: "idle",
-          availableAt: new Date(scheduleAt).toISOString(),
-          preparedAt: new Date(currentMs).toISOString(),
-        });
-        simulatedInventory[pull.cardId] = (simulatedInventory[pull.cardId] ?? 0) + 1;
-        simulatedDuplicateStreak = isNew ? 0 : simulatedDuplicateStreak + 1;
+        const packId = randomUUID();
+        for (let slot = 0; slot < IDLE_PACK_SIZE; slot += 1) {
+          const pull = drawSlot(slot, scheduleAt, simulatedInventory, simulatedDuplicateStreak);
+          const isNew = !simulatedInventory[pull.cardId];
+          current.preparedPulls.push({
+            instanceId: randomUUID(),
+            packId,
+            slot,
+            cardId: pull.cardId,
+            finish: pull.finish,
+            isNew,
+            acquiredBy: "idle",
+            availableAt: new Date(scheduleAt).toISOString(),
+            preparedAt: new Date(currentMs).toISOString(),
+          });
+          simulatedInventory[pull.cardId] = (simulatedInventory[pull.cardId] ?? 0) + 1;
+          simulatedDuplicateStreak = isNew ? 0 : simulatedDuplicateStreak + 1;
+        }
         scheduleAt += IDLE_INTERVAL_MS;
       }
     };
@@ -1540,22 +1595,28 @@ export async function createKalpiApp({
       current.unseenPulls.length < IDLE_BACKLOG_CAP
       && Date.parse(current.preparedPulls[0]?.availableAt) <= currentMs
     ) {
-      const prepared = current.preparedPulls.shift();
-      const instance = await grantCard(current, prepared, {
-        acquiredBy: "idle",
-        pulledAt: prepared.availableAt,
-        instanceId: prepared.instanceId,
-      });
-      current.idleDuplicateStreak = instance.isNew ? 0 : current.idleDuplicateStreak + 1;
-      current.idlePullCount += 1;
+      const { packId, availableAt, instanceId: firstId } = current.preparedPulls[0];
+      const size = packId ? current.preparedPulls.filter((pull) => pull.packId === packId).length : 1;
+      const cardsInPack = [];
+      for (const prepared of current.preparedPulls.splice(0, size)) {
+        const instance = await grantCard(current, prepared, {
+          acquiredBy: "idle",
+          // The shared time is how the client knows which waiting cards came in one pack.
+          pulledAt: availableAt,
+          instanceId: prepared.instanceId,
+        });
+        current.idleDuplicateStreak = instance.isNew ? 0 : current.idleDuplicateStreak + 1;
+        current.idlePullCount += 1;
+        cardsInPack.push(instance);
+      }
       current.packs.push({
-        packId: `idle-${instance.instanceId}`,
+        packId: `idle-${packId || firstId}`,
         mode: "idle",
-        pulledAt: prepared.availableAt,
+        pulledAt: availableAt,
         nextDailyAt: null,
-        cards: [instance],
+        cards: cardsInPack,
       });
-      granted.push(instance);
+      granted.push(...cardsInPack);
     }
     if (current.unseenPulls.length >= IDLE_BACKLOG_CAP && scheduleAt <= currentMs) {
       scheduleAt = currentMs + IDLE_INTERVAL_MS;
@@ -1564,7 +1625,7 @@ export async function createKalpiApp({
     current.nextIdleAt = current.preparedPulls[0]?.availableAt ?? new Date(scheduleAt).toISOString();
     current.idleAnchorAt ??= new Date(anchorAt).toISOString();
     current.packs = current.packs.slice(-100);
-    current.instances = current.instances.slice(-500);
+    current.instances = keepRecentInstances(current.instances);
     const instancesById = new Map(current.instances.map((instance) => [instance.instanceId, instance]));
     return {
       granted,
@@ -1574,7 +1635,7 @@ export async function createKalpiApp({
 
   async function settleIdle(token) {
     const currentMs = now();
-    const pool = activeIdleCards(allCards, currentMs);
+    const pool = droppableCards(allCards, currentMs);
     if (!pool.length) return { error: "NO_ACTIVE_RELEASE" };
     const result = await store.withSession(token, (current) => settleIdleSession(current, currentMs, pool));
     if (!result) return { error: "INVALID_SESSION", status: 401 };
@@ -1604,7 +1665,7 @@ export async function createKalpiApp({
   function studioDebugPull(rarity) {
     const currentMs = now();
     const sets = numberedSetIds();
-    const active = activeIdleCards(allCards, currentMs);
+    const active = droppableCards(allCards, currentMs);
     const eligible = allCards.filter((card) => !card.eventOnly && card.idleEligible === true);
     const matches = (card) => (rarity === 4
       ? stampEligible(card, sets, numberedCopiesTable())
@@ -1705,6 +1766,7 @@ export async function createKalpiApp({
     const current = session.inventory[instance.cardId] ?? 0;
     if (current >= total) return false;
     session.inventory[instance.cardId] = current + 1;
+    trackPrestigeCards(session, [instance]);
     return true;
   }
 
@@ -1742,40 +1804,62 @@ export async function createKalpiApp({
     return credited;
   }
 
-  async function grantRewardInstance(session, reward, { acquiredBy, packPrefix }) {
+  /**
+   * A prize pack: the same three cards and rarity odds as a timed pack. Its cards share acquiredBy
+   * and pulledAt, which is how the client opens them together.
+   */
+  async function grantPrizePack(session, pool, { acquiredBy, pulledAt, warehouse = true }) {
+    const cards = [];
+    for (const rarities of IDLE_PACK_SLOTS) {
+      const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(session), session.idleDuplicateStreak || 0, { rarities }));
+      const instance = await grantCard(session, pull, { acquiredBy, pulledAt, warehouse });
+      session.idleDuplicateStreak = instance.isNew ? 0 : (session.idleDuplicateStreak || 0) + 1;
+      cards.push(instance);
+    }
+    return cards;
+  }
+
+  /** Credits every card of an opened prize. Returns how many were still unopened. */
+  function creditPrize(session, cards) {
+    const seenAt = new Date(now()).toISOString();
+    return cards.filter((instance) => creditStreakInstance(session, instance, seenAt)).length;
+  }
+
+  /** A calendar prize: a full pack, one card of a star tier, or the fixed promo card. Returns its cards. */
+  async function grantReward(session, reward, { acquiredBy, packPrefix }) {
     const currentMs = now();
     const pulledAt = new Date(currentMs).toISOString();
-    let instance = null;
+    let cards = [];
     if (reward?.cardId) {
       const card = cardsById.get(reward.cardId);
       if (!card) return null;
-      instance = await grantCard(session, { cardId: card.id, finish: "Promotion" }, {
+      cards = [await grantCard(session, { cardId: card.id, finish: "Promotion" }, {
         acquiredBy,
         pulledAt,
         warehouse: false,
         forcedStamp: reward.stamp || null,
-      });
+      })];
     } else {
-      const pool = streakRewardPool(rewardSetPool(activeIdleCards(allCards, currentMs), reward), reward);
+      const pool = streakRewardPool(rewardSetPool(droppableCards(allCards, currentMs), reward), reward);
       if (!pool.length) return null;
-      const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(session), session.idleDuplicateStreak || 0));
-      instance = await grantCard(session, pull, {
-        acquiredBy,
-        pulledAt,
-        warehouse: false,
-      });
+      if (reward?.kind === "pack") {
+        cards = await grantPrizePack(session, pool, { acquiredBy, pulledAt, warehouse: false });
+      } else {
+        const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(session), session.idleDuplicateStreak || 0));
+        cards = [await grantCard(session, pull, { acquiredBy, pulledAt, warehouse: false })];
+      }
     }
-    if (!instance) return null;
+    if (!cards.length) return null;
     session.packs ??= [];
     session.packs.push({
-      packId: `${packPrefix}-${instance.instanceId}`,
+      packId: `${packPrefix}-${cards[0].instanceId}`,
       mode: reward.kind === "pack" ? "streak-pack" : "streak-card",
       pulledAt,
       nextDailyAt: null,
-      cards: [instance],
+      cards,
     });
     session.packs = session.packs.slice(-100);
-    return instance;
+    return cards;
   }
 
   async function grantPendingStreakReward(session) {
@@ -1786,14 +1870,14 @@ export async function createKalpiApp({
     session.visitStreakClaims ??= [];
     if (session.visitStreakClaims.includes(rewardDay)) return null;
     const acquiredBy = streakAcquiredBy(session.visitStreak, rewardDay);
-    const instance = await grantRewardInstance(session, reward, {
+    const cards = await grantReward(session, reward, {
       acquiredBy,
       packPrefix: `streak-${session.visitStreak}`,
     });
-    if (!instance) return null;
+    if (!cards) return null;
     session.visitStreakClaims = [...new Set([...session.visitStreakClaims, rewardDay])];
     // Leave the prize unseen until the player opens it, so a pack can still play the rip.
-    return instance;
+    return cards;
   }
 
   async function grantPendingDatePrize(session) {
@@ -1804,13 +1888,13 @@ export async function createKalpiApp({
     const claimKey = dateClaimKey(today);
     if (session.visitDateClaims.includes(claimKey)) return null;
     const acquiredBy = dateAcquiredBy(today);
-    const instance = await grantRewardInstance(session, reward, {
+    const cards = await grantReward(session, reward, {
       acquiredBy,
       packPrefix: `date-${claimKey}`,
     });
-    if (!instance) return null;
+    if (!cards) return null;
     session.visitDateClaims = [...new Set([...session.visitDateClaims, claimKey])];
-    return instance;
+    return cards;
   }
 
   async function stampVisitAndGrant(token) {
@@ -1827,7 +1911,7 @@ export async function createKalpiApp({
       const seenAt = new Date(now()).toISOString();
       if (stamped.reset) {
         const credited = creditAbandonedStreakRewards(current, seenAt);
-        if (credited) syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, now());
+        if (credited) syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, now());
       }
       const sealed = sealPastPrizes(current, seenAt);
       if (sealed) syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
@@ -1880,7 +1964,7 @@ export async function createKalpiApp({
       leaderboards: await store.leaderboardSummary(allCards, now(), token),
       specials,
       idleReturn,
-      trades: await store.listTrades(token, { tradeUnlockMinCards }),
+      trades: await store.listTrades(token, { tradeUnlockLevel }),
       events: publicEvents(store.getSession(token)),
     };
   }
@@ -2489,7 +2573,7 @@ export async function createKalpiApp({
         await store.expireTrades(new Date(now()).toISOString());
         await prepareDebugTradeBoardForViewer(token, debugRequest);
         json(response, 200, {
-          trades: { trades: await store.listTrades(token, { tradeUnlockMinCards }), simulated: false },
+          trades: { trades: await store.listTrades(token, { tradeUnlockLevel }), simulated: false },
           leaderboards: await store.leaderboardSummary(allCards, now(), token),
           activity: await store.activitySummary(),
           specialWindow: openSpecialWindow(events.events, now(), store.getSession(token)),
@@ -2535,7 +2619,7 @@ export async function createKalpiApp({
 
         if (request.method === "GET" && url.pathname === "/api/referrals") {
           json(response, 200, {
-            stars: referralStarGate(studioContent?.gameConfig),
+            level: referralLevelGate(studioContent?.gameConfig),
             referrals: await listReferralRows(token),
           });
           return;
@@ -2594,7 +2678,8 @@ export async function createKalpiApp({
           }
           await store.setDisplayName(token, displayName);
           const requestedAvatar = String(input.avatarId || session.avatarId || "kid-boy");
-          const level = progressionState(store.getSession(token), allCards, runtimeProgression(), now()).level;
+          const saved = store.getSession(token);
+          const level = bestLevelEver(saved, progressionState(saved, allCards, runtimeProgression(), now()).level);
           const avatar = (avatarCatalog.avatars || []).find((item) => item.id === requestedAvatar);
           if (avatar && level >= (avatar.unlockLevel || 1)) {
             await store.setAvatar(token, avatar.id);
@@ -2641,7 +2726,7 @@ export async function createKalpiApp({
             if (wasFull && current.unseenPulls.length < IDLE_BACKLOG_CAP) resumeIdleClockAfterCap(current, seenMs);
             if (result.accepted.size) applyLoginStreak(current, seenMs);
             if (result.credited) {
-              syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, seenMs);
+              syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, seenMs);
             }
             return result;
           });
@@ -2683,7 +2768,7 @@ export async function createKalpiApp({
           const input = await readJson(request);
           const currentMs = now();
           const day = jerusalemDay(currentMs);
-          const pool = activeIdleCards(allCards, currentMs);
+          const pool = droppableCards(allCards, currentMs);
           const result = await store.withSession(token, async (current) => {
             const quiz = current.currentQuiz;
             if (!quiz || quiz.quizId !== input.quizId) {
@@ -2702,17 +2787,15 @@ export async function createKalpiApp({
             if (!correct) {
               return { status: 200, body: { correct: false, wonToday: false, cardId: quiz.cardId } };
             }
-            const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(current), current.idleDuplicateStreak));
             const pulledAt = new Date(currentMs).toISOString();
-            const instance = await grantCard(current, pull, { acquiredBy: "quiz", pulledAt });
+            const cards = await grantPrizePack(current, pool, { acquiredBy: "quiz", pulledAt });
             current.quizWonDay = day;
-            current.idleDuplicateStreak = instance.isNew ? 0 : current.idleDuplicateStreak + 1;
             current.packs.push({
-              packId: `quiz-${instance.instanceId}`,
+              packId: `quiz-${cards[0].instanceId}`,
               mode: "quiz",
               pulledAt,
               nextDailyAt: null,
-              cards: [instance],
+              cards,
             });
             current.packs = current.packs.slice(-100);
             return {
@@ -2721,7 +2804,7 @@ export async function createKalpiApp({
                 correct: true,
                 wonToday: true,
                 cardId: quiz.cardId,
-                cards: [instance],
+                cards,
                 state: null,
               },
             };
@@ -2740,18 +2823,16 @@ export async function createKalpiApp({
             url.pathname,
             async () => {
               const currentMs = now();
-              const pool = activeIdleCards(allCards, currentMs);
+              const pool = droppableCards(allCards, currentMs);
               const reward = await store.withSession(token, async (current) => {
-                syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, currentMs);
+                syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, currentMs);
                 const rank = current.pendingRankRewards?.shift();
                 if (!rank) return null;
-                const pull = generateIdlePull(idlePullOptions(pool, grantedCopyCounts(current), current.idleDuplicateStreak));
                 const pulledAt = new Date(currentMs).toISOString();
-                const instance = await grantCard(current, pull, { acquiredBy: `rank-${rank}`, pulledAt });
+                const cards = await grantPrizePack(current, pool, { acquiredBy: `rank-${rank}`, pulledAt });
                 current.claimedRankRewards ??= [];
                 current.claimedRankRewards.push(rank);
-                current.idleDuplicateStreak = instance.isNew ? 0 : current.idleDuplicateStreak + 1;
-                return { rank, instance };
+                return { rank, cards };
               });
               if (!reward) return { status: 409, body: { error: "NO_LEVEL_REWARD" } };
               return {
@@ -2759,10 +2840,32 @@ export async function createKalpiApp({
                 body: {
                   mode: "level-reward",
                   rank: reward.rank,
-                  cards: [reward.instance],
+                  cards: reward.cards,
                   state: stateFor(store.getSession(token)),
                 },
               };
+            },
+          );
+          if (result.replayed) response.setHeader("idempotency-replayed", "true");
+          json(response, result.status, result.body);
+          return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/prestige") {
+          const result = await store.idempotent(
+            token,
+            idempotencyKey(request),
+            url.pathname,
+            async () => {
+              const currentMs = now();
+              const started = await store.withSession(token, async (current) => {
+                const progression = syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, currentMs);
+                if (!progression.canPrestige) return null;
+                startPrestige(current, currentMs);
+                return prestigeOf(current);
+              });
+              if (!started) return { status: 409, body: { error: "PRESTIGE_NOT_READY" } };
+              return { status: 201, body: { prestige: started.count, state: stateFor(store.getSession(token)) } };
             },
           );
           if (result.replayed) response.setHeader("idempotency-replayed", "true");
@@ -2783,7 +2886,7 @@ export async function createKalpiApp({
             url.pathname,
             async () => {
               const currentMs = now();
-              const fullPool = activeIdleCards(allCards, currentMs);
+              const fullPool = droppableCards(allCards, currentMs);
               const definitions = playerAchievements();
               const definition = definitions.find(({ id }) => id === achievementId);
               if (!definition) return { status: 404, body: { error: "ACHIEVEMENT_NOT_FOUND" } };
@@ -2811,8 +2914,9 @@ export async function createKalpiApp({
                   warehouse: false,
                 });
                 current.claimedAchievementRewards.push(achievementId);
+                trackPrestigeCards(current, [instance]);
                 current.idleDuplicateStreak = instance.isNew ? 0 : current.idleDuplicateStreak + 1;
-                syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, currentMs);
+                syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, currentMs);
                 return { instance };
               });
               if (claimed?.error) return { status: 409, body: { error: claimed.error } };
@@ -2898,7 +3002,7 @@ export async function createKalpiApp({
         if (request.method === "GET" && url.pathname === "/api/trades") {
           await store.expireTrades(new Date(now()).toISOString());
           await prepareDebugTradeBoardForViewer(token, debugRequest);
-          json(response, 200, { trades: await store.listTrades(token, { tradeUnlockMinCards }), simulated: false });
+          json(response, 200, { trades: await store.listTrades(token, { tradeUnlockLevel }), simulated: false });
           return;
         }
 
@@ -2932,13 +3036,18 @@ export async function createKalpiApp({
 
         async function verifyTradeUnlocked(sessionToken) {
           const current = store.getSession(sessionToken);
-          const uniqueOwned = Object.keys(current?.inventory || {}).length;
-          if (current?.tradeUnlocked) return { unlocked: true, owned: uniqueOwned };
-          if (uniqueOwned >= tradeUnlockMinCards) {
+          const config = { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel };
+          if (current?.tradeUnlocked) return { unlocked: true };
+          if (current && tradeOpenFor(current, allCards, config, now())) {
             await store.withSession(sessionToken, (s) => { s.tradeUnlocked = true; });
-            return { unlocked: true, owned: uniqueOwned };
+            return { unlocked: true };
           }
-          return { unlocked: false, owned: uniqueOwned, required: tradeUnlockMinCards };
+          return {
+            unlocked: false,
+            owned: current ? progressionState(current, allCards, config, now()).climbed : 0,
+            required: cardsForLevel(tradeUnlockLevel, config.thresholdOverrides),
+            requiredLevel: tradeUnlockLevel,
+          };
         }
 
         if (request.method === "POST" && url.pathname === "/api/trades") {
@@ -2953,7 +3062,7 @@ export async function createKalpiApp({
           }
           for (const cardId of parsed.wanted.cardIds) {
             const wanted = cardsById.get(cardId);
-            if (!cardIsPackPullable(wanted) && !isPastSeasonSet(wanted?.releaseSetId, now())) {
+            if (!cardIsPackPullable(wanted) && !isFinishedSet(wanted?.releaseSetId, now())) {
               json(response, 400, { error: "WANTED_NOT_PULLABLE" });
               return;
             }
@@ -2978,7 +3087,7 @@ export async function createKalpiApp({
                 expiresAt: new Date(now() + TRADE_TTL_MS).toISOString(),
                 maxActiveTrades,
               });
-              const trades = await store.listTrades(token, { tradeUnlockMinCards });
+              const trades = await store.listTrades(token, { tradeUnlockLevel });
               if (created?.blocked) {
                 return {
                   status: 409,
@@ -3031,7 +3140,7 @@ export async function createKalpiApp({
             json(response, 409, { error: "TRADE_NOT_CANCELLABLE" });
             return;
           }
-          const trades = await store.listTrades(token, { tradeUnlockMinCards });
+          const trades = await store.listTrades(token, { tradeUnlockLevel });
           json(response, 200, { trade: trades.find(({ tradeId }) => tradeId === tradeCancel[1]), trades, simulated: false });
           return;
         }
@@ -3042,7 +3151,7 @@ export async function createKalpiApp({
             json(response, 404, { error: "NOT_FOUND" });
             return;
           }
-          const currentTrade = (await store.listTrades(token, { tradeUnlockMinCards })).find(({ tradeId }) => tradeId === tradeMatch[1]);
+          const currentTrade = (await store.listTrades(token, { tradeUnlockLevel })).find(({ tradeId }) => tradeId === tradeMatch[1]);
           const wanted = currentTrade ? cardsById.get(currentTrade.wantedCardId) : null;
           const trade = wanted ? await store.simulateTradeMatch({
             tradeId: tradeMatch[1],
@@ -3093,28 +3202,26 @@ export async function createKalpiApp({
                 const acquiredBy = dateAcquiredBy(ELECTION_DAY);
                 const existing = (current.instances || []).find((item) => item.acquiredBy === acquiredBy);
                 if (!reward || existing?.seenAt || (current.visitDateClaims || []).includes(ELECTION_DAY)) return { already: true };
-                const instance = await grantRewardInstance(current, reward, {
+                const cards = await grantReward(current, reward, {
                   acquiredBy,
                   packPrefix: `date-${ELECTION_DAY}`,
                 });
-                if (!instance) return { already: true };
+                if (!cards) return { already: true };
                 current.visitDateClaims = [...new Set([...(current.visitDateClaims || []), ELECTION_DAY])];
-                const credited = creditStreakInstance(current, instance, new Date(now()).toISOString());
-                if (credited) syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
+                if (creditPrize(current, cards)) syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
                 ackStreakCalendar(current);
-                return { instance, reward };
+                return { cards, reward };
               }
               const reward = datePrizeFor(date);
               if (!reward) return { already: true };
               const acquiredBy = dateAcquiredBy(date);
               const existing = (current.instances || []).find((item) => item.acquiredBy === acquiredBy);
               if (existing?.seenAt || (current.visitDateClaims || []).includes(dateClaimKey(date))) return { already: true };
-              const instance = await grantPendingDatePrize(current);
-              if (!instance) return { already: true };
-              const credited = creditStreakInstance(current, instance, new Date(now()).toISOString());
-              if (credited) syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
+              const cards = await grantPendingDatePrize(current);
+              if (!cards) return { already: true };
+              if (creditPrize(current, cards)) syncProgression(current, allCards, studioContent?.gameConfig?.progression, now());
               ackStreakCalendar(current);
-              return { instance, reward };
+              return { cards, reward };
             }
             if (!ladderDay) return { already: true };
             const rewardDay = calendarDay(current.visitStreak);
@@ -3122,18 +3229,17 @@ export async function createKalpiApp({
             const reward = streakRewardForDay(rewardDay);
             if (!reward) return { already: true };
             // This run's prize only: an earlier run's same-day prize must not block it.
-            let instance = currentRunStreakInstance(current, rewardDay);
-            if (instance?.seenAt) return { already: true };
-            if (!instance) {
+            let cards = currentRunStreakCards(current, rewardDay);
+            if (cards.length && cards.every(({ seenAt }) => seenAt)) return { already: true };
+            if (!cards.length) {
               // Claimed in the list but never granted in this run (old collision): grant it now.
               current.visitStreakClaims = (current.visitStreakClaims || []).filter((day) => day !== rewardDay);
-              instance = await grantPendingStreakReward(current);
+              cards = await grantPendingStreakReward(current);
             }
-            if (!instance || instance.seenAt) return { already: true };
-            const credited = creditStreakInstance(current, instance, new Date(now()).toISOString());
-            if (credited) syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, now());
+            if (!cards?.length) return { already: true };
+            if (creditPrize(current, cards)) syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, now());
             ackStreakCalendar(current);
-            return { instance, reward };
+            return { cards, reward };
           }
           if (!opened || opened.already) {
             json(response, 200, { already: true, state: await stateForToken(token) });
@@ -3142,7 +3248,7 @@ export async function createKalpiApp({
           json(response, 200, {
             mode: opened.reward.kind === "pack" ? "streak-pack" : "streak-card",
             packId: date ? `date-open-${date}` : `streak-open-${ladderDay}`,
-            cards: [opened.instance],
+            cards: opened.cards,
             state: await stateForToken(token),
           });
           return;
@@ -3215,7 +3321,7 @@ export async function createKalpiApp({
           let trades = [];
           let state = null;
           try {
-            trades = await store.listTrades(token, { tradeUnlockMinCards });
+            trades = await store.listTrades(token, { tradeUnlockLevel });
           } catch {
             /* Display-only. The accept already transferred cards. */
           }
@@ -3263,9 +3369,6 @@ export async function createKalpiApp({
             return;
           }
           const recycled = await store.withSession(token, async (current) => {
-            if ((current.unseenPulls || []).length >= IDLE_BACKLOG_CAP) {
-              return { error: "PULL_CAP_REACHED" };
-            }
             const reserved = typeof store.reservedOfferCopiesFor === "function"
               ? await store.reservedOfferCopiesFor(token, cardId, new Date(now()).toISOString())
               : 0;
@@ -3279,7 +3382,11 @@ export async function createKalpiApp({
             const instance = await grantCard(current, pull, {
               acquiredBy: "recycle",
               pulledAt: new Date(now()).toISOString(),
+              warehouse: false,
             });
+            // One card for three, opened on the spot: it never waits in the warehouse as a pack.
+            creditPrize(current, [instance]);
+            syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, now());
             current.eventCounts ??= {};
             current.eventCounts.card_recycled = (Number(current.eventCounts.card_recycled) || 0) + 1;
             return { instance };
@@ -3341,7 +3448,7 @@ export async function createKalpiApp({
               if (unseenId) {
                 const credited = creditSeenInstances(current, [unseenId], new Date(now()).toISOString());
                 if (credited.credited) {
-                  syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockMinCards }, now());
+                  syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, now());
                 }
                 return;
               }
@@ -3787,7 +3894,7 @@ export async function createKalpiApp({
                 const pack = { packId, pulledAt, nextDailyAt, cards: instances };
                 current.packs.push(pack);
                 current.packs = current.packs.slice(-20);
-                current.instances = current.instances.slice(-500);
+                current.instances = keepRecentInstances(current.instances);
                 return { status: 201, body: pack };
               });
 
@@ -3900,4 +4007,4 @@ export async function createKalpiApp({
     : handleRequest;
 }
 
-export { CARD_HOLDER_SYNC_MS, DAY_MS, IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_STARTER_READY, LEVEL_RATIOS, RANK_TITLES };
+export { CARD_HOLDER_SYNC_MS, DAY_MS, IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_PACK_SIZE, IDLE_STARTER_READY, LEVEL_RATIOS, RANK_TITLES };

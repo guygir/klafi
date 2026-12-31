@@ -91,7 +91,7 @@ test("leaving a full warehouse resumes the paused idle clock instead of paying o
   // Filled 45 minutes ago: the next slot is still 2h15m away, but the open restarts a fresh 3h.
   const notYetDue = { preparedPulls: [], nextIdleAt: iso(NOW + 135 * 60_000) };
   assert.equal(resumeIdleClockAfterCap(notYetDue, NOW), true);
-  assert.equal(notYetDue.nextIdleAt, iso(NOW + IDLE_INTERVAL_MS), "a future slot also restarts at 3h (Guy: 2h15m bug)");
+  assert.equal(notYetDue.nextIdleAt, iso(NOW + IDLE_INTERVAL_MS), "a future slot also restarts from the start (Guy: 2h15m bug)");
   const alreadyFresh = { preparedPulls: [], nextIdleAt: iso(NOW + IDLE_INTERVAL_MS) };
   assert.equal(resumeIdleClockAfterCap(alreadyFresh, NOW), false);
   const withPrepared = { preparedPulls: [{ availableAt: iso(NOW - 60_000) }, { availableAt: iso(NOW - 60_000 + IDLE_INTERVAL_MS) }], nextIdleAt: iso(NOW - 60_000) };
@@ -102,9 +102,9 @@ test("leaving a full warehouse resumes the paused idle clock instead of paying o
   assert.equal(view.nextIdleAt, iso(NOW + IDLE_INTERVAL_MS));
   const copy = idleCountdownCopy({ serverState: view, now: NOW });
   assert.equal(copy.needsSettle, false);
-  assert.equal(copy.text, "הבא בעוד 03:00:00");
+  assert.equal(copy.text, "הבאה בעוד 06:00:00");
   const futureView = resumeClockAfterCap({ unseenCount: 7, idleCapacity: 8, preparedPulls: [], nextIdleAt: iso(NOW + 135 * 60_000) }, NOW);
-  assert.equal(idleCountdownCopy({ serverState: futureView, now: NOW }).text, "הבא בעוד 03:00:00", "not 02:15:00");
+  assert.equal(idleCountdownCopy({ serverState: futureView, now: NOW }).text, "הבאה בעוד 06:00:00", "not 02:15:00");
 });
 
 test("the daily race scores a card on the Jerusalem day it is opened", () => {
@@ -128,7 +128,7 @@ test("client acks the seen card when the reveal starts and guards every server s
   const appJs = await readFile(path.join(here, "../public/app.js"), "utf8");
   const walkout = appJs.slice(appJs.indexOf("function startWalkout()"), appJs.indexOf("function applyCardStage"));
   assert.match(walkout, /acknowledgeRevealedPack\(model\.currentPack\)/);
-  assert.match(appJs, /const SEEN_ACK_MODES = new Set\(\["idle-return", "level-reward", "quiz", "recycle"\]\)/);
+  assert.match(appJs, /const SEEN_ACK_MODES = new Set\(\["idle-return", "level-reward", "quiz"\]\)/);
   // No raw assignment of a server response: all go through setServerState / applyHomePayload.
   assert.doesNotMatch(appJs, /model\.serverState = await request\(/);
   assert.doesNotMatch(appJs, /model\.serverState = \{ \.\.\.model\.serverState, \.\.\.\(await request/);

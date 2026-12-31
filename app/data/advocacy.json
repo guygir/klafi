@@ -1,19 +1,18 @@
 {
   "id": "kalpi-change-advocacy",
-  "version": 2,
+  "version": 3,
   "status": "configured",
   "sponsor": "Guy Girmonsky",
-  "supportedFaction": "Current opposition",
-  "viewpoint": "Kalpi supports change.",
+  "supportedFaction": "None",
+  "viewpoint": "Kalpi has no political agenda.",
   "supportedAgenda": [
-    "Support political change through the current opposition",
-    "Give quiet or fearful supporters and undecided voters a reason to return tomorrow",
+    "Encourage voting and political literacy",
     "Make sourced cards useful enough to share",
     "Keep every quotation sourced, dated, and contextualized; shortened or attributed wording is marked with *",
     "Use one published editorial sequence for every player"
   ],
-  "disclosureShort": "Advocacy edition · Guy Girmonsky · supports the current opposition",
-  "disclosureFull": "Kalpi is an advocacy collectible sponsored by Guy Girmonsky. It supports political change through Israel’s current opposition. Its editors choose which sourced facts and quotations appear and how they are sequenced. Quotations are sourced, dated, and contextualized; some are shortened or attributed and marked with *; every player receives the same published editorial program.",
+  "disclosureShort": "Built by Guy Girmonsky · no political agenda",
+  "disclosureFull": "Kalpi is a collectible card game built by Guy Girmonsky to encourage voting and political literacy. It has no political agenda and supports no party. Quotations are sourced, dated, and contextualized; some are shortened or attributed and marked with *; every player receives the same published editorial program.",
   "editorialPolicy": {
     "rulesStayFixed": true,
     "oneProgramForEveryone": true,

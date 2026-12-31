@@ -1,3 +1,4 @@
+import { INSTANCE_HISTORY } from "../server/inventory-credit.js";
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readdir, readFile } from "node:fs/promises";
@@ -7,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { lastAcquiredAtByCard } from "../public/binder-order.js";
 import { PostgresStore, sessionDeltas } from "../server/postgres-store.js";
+import { collectorBoards } from "../server/slim-community.js";
 import { loadSession as loadSlimHome } from "../server/slim-home.js";
 import { postgresPoolOptions, runtimeConnectionString } from "../server/postgres-pool.js";
 
@@ -65,7 +67,7 @@ test("session deltas touch only changed player-card rows and append-only records
 });
 
 test("session deltas delete records trimmed beyond persistence caps", () => {
-  const previousInstances = Array.from({ length: 500 }, (_, index) => instance(String(index)));
+  const previousInstances = Array.from({ length: INSTANCE_HISTORY }, (_, index) => instance(String(index)));
   const previousPacks = Array.from({ length: 100 }, (_, index) => pack(String(index)));
   const nextInstance = instance("new");
   const nextPack = pack("new", [nextInstance]);
@@ -262,4 +264,32 @@ test("postgres: moving a trade copy persists pulled_at, is_new, and the slim ח�
   const slim = await loadSlimHome(db, "alice");
   assert.equal(slim.lastAcquiredAt.B, tradeAt, "slim /api/home חדש uses the trade time after reload");
   assert.equal(slim.lastAcquiredAt.A, undefined);
+});
+
+test("postgres: a prestige is stored, read by the slim home and ranked on both boards", async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  const migrations = path.join(here, "../server/migrations");
+  for (const file of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
+    await db.exec(await readFile(path.join(migrations, file), "utf8"));
+  }
+  const query = (sql, params) => db.query(sql, params);
+  const store = Object.create(PostgresStore.prototype);
+  store.pool = { query, connect: async () => ({ query, release() {} }) };
+  store.transaction = new AsyncLocalStorage();
+  store.requestSessions = new AsyncLocalStorage();
+  store.sessionCache = new Map();
+  store.now = Date.now;
+  const at = "2027-01-02T00:00:00.000Z";
+  const row = (displayName, extra) => ({ displayName, createdAt: at, inventory: {}, instances: [], ...extra });
+  await store.insertSessionRow(store.pool, "zero", row("zero", { highestRank: 15 }));
+  await store.insertSessionRow(store.pool, "one", row("one", { highestRank: 9, prestige: { count: 1, cards: ["A"], at } }));
+  await store.insertSessionRow(store.pool, "two", row("two", { highestRank: 2, prestige: { count: 2, cards: ["A", "B"], at } }));
+  assert.deepEqual((await store.loadSession("two")).prestige, { count: 2, cards: ["A", "B"], at });
+  assert.deepEqual((await loadSlimHome(store.pool, "two")).prestige, { count: 2, cards: ["A", "B"], at });
+  for (const boards of [await store.leaderboardSummary([], Date.now(), "one"), await collectorBoards(store.pool, {}, Date.now(), "one")]) {
+    const { collectors, yourCollectorRank } = boards.collectorsBySeason.prestige;
+    assert.deepEqual(collectors.map(({ label, prestige }) => [label, prestige]), [["two", 2], ["one", 1]]);
+    assert.equal(yourCollectorRank, 2);
+  }
 });

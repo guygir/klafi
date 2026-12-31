@@ -1252,6 +1252,33 @@ body:has(#app[data-theme="pack-v2"]) {
   overflow: hidden;
 }
 
+/* Badges and stars sit above the share button, beside the progress, so the cards get the row. */
+#binder-view .binder-side {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+}
+#binder-view .binder-side .earned-badge-list {
+  width: auto;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#app #binder-view .binder-total { display: flex; align-items: center; gap: 9px; min-width: 0; }
+#app #binder-view .binder-total-lines { display: grid; gap: 1px; min-width: 0; line-height: 1.3; text-align: start; }
+#binder-view .binder-badge-medals svg { display: block; }
+
+/* One switch for what the album shows: everything, owned or missing. */
+#app[data-theme][data-density] #binder-view .binder-control-line > .binder-owned-switch { display: flex; flex: 2.3 1 0; min-width: 0; min-height: 44px; padding: 3px; border: 1px solid var(--line); border-radius: 11px; background: #ddd3bf; }
+#app[data-theme] #binder-view .binder-owned-switch .filter-owned { position: relative; height: auto; display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; min-height: 0; margin: 0; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+#app[data-theme] #binder-view .binder-owned-switch .filter-owned:has(:checked) { background: var(--pack-seal, #175b56); color: #fff; }
+#app[data-theme] #binder-view .binder-owned-switch .filter-owned:has(:focus-visible) { outline: 2px solid var(--pack-gold, #b38d3f); outline-offset: 1px; }
+#app[data-theme] #binder-view .binder-owned-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#binder-view .filter-share-icon { flex: 0 0 auto; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#app #binder-view .binder-total .binder-numbered-line { color: #a0700f; font-size: 14px; font-weight: 700; }
+
 #binder-view .binder-badge-medals {
   display: flex;
   flex-direction: row;
@@ -1857,7 +1884,6 @@ body:has(#app[data-theme="pack-v2"]) {
 
 /* Numbered badge: first in DOM order (the overflow trims from the end, so it is never hidden),
    and drawn at the visual left end of the medal row (the row lays out left to right). */
-.binder-badge-medals .badge-medallion.is-pinned { order: -1; }
 
 /* Paper-art sets (doodles on cream paper): the art fades into the same paper and the text is ink.
    White text on a black fade disappears into the white paper of the drawing. */
@@ -1945,58 +1971,71 @@ body:has(#app[data-theme="pack-v2"]) {
 
 .contained-tabs.collector-seasons,
 #app[data-density="airy-v2"] .contained-tabs.collector-seasons {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 4px 0 10px;
 }
 
-/* Header season pill: sits in the gap between the brand icons and the player name. */
-.season-badge {
-  position: relative;
-  flex: 0 0 auto;
-  margin-inline: auto;
-  overflow: hidden;
-  padding: 3px 12px 4px;
-  border: 1px solid var(--pack-gold, #b38d3f);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--pack-paper, #f5efe3) 88%, var(--pack-gold, #b38d3f));
-  color: var(--pack-seal, #175b56);
+/* Prestige: emblem in the album header, tag in the leaderboards, restart button and dialog. */
+.prestige-emblem { display: block; width: 100%; height: 100%; }
+.prestige-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 13px/1.2 "IBM Plex Sans Hebrew", sans-serif;
+  direction: rtl;
   cursor: pointer;
-  font: 700 12px/1.2 "IBM Plex Sans Hebrew", sans-serif;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  animation: season-badge-glow 2.6s ease-in-out infinite;
+}
+.prestige-button .prestige-emblem { width: 36px; height: 42px; flex: 0 0 auto; }
+.prestige-button.is-locked .prestige-emblem,
+.prestige-dialog-art.is-locked .prestige-emblem { filter: grayscale(1); opacity: 0.45; }
+.prestige-tag { display: inline-block; width: 18px; height: 21px; vertical-align: middle; }
+.prestige-open {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--civic);
+  color: #fff;
+  font: 600 13px/1.2 "IBM Plex Sans Hebrew", sans-serif;
+  cursor: pointer;
+}
+.prestige-open[hidden] { display: none; }
+/* The button shares the level bar's row instead of adding one under it. */
+.level-progress-block:has(> .prestige-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.prestige-dialog-art { width: 96px; height: 112px; margin: 0 auto 8px; }
+.prestige-dialog h2, .prestige-dialog #prestige-dialog-status { text-align: center; }
+.prestige-dialog ul { margin: 12px 0 16px; padding-inline-start: 20px; }
+.prestige-dialog li + li { margin-top: 6px; }
+.prestige-later {
+  display: block;
+  min-height: 44px;
+  margin: 4px auto 0;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 14px/1.2 "IBM Plex Sans Hebrew", sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-.season-badge::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 244, 214, 0.85) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat;
-  animation: season-badge-shine 2.6s ease-in-out infinite;
-  pointer-events: none;
-}
+/* Gallery of finished sets: artwork open to everyone, apart from the player's album. */
+#app #gallery-view.active { display: block; overflow-y: auto; }
+.gallery-back { min-height: 44px; padding: 0; border: 0; background: none; color: var(--civic); font: 600 14px/1 "IBM Plex Sans Hebrew", sans-serif; cursor: pointer; }
+#gallery-view h1 { margin: 0 0 6px; font-size: 26px; }
+.gallery-note { max-width: 44em; margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+.gallery-sets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.gallery-sets[hidden] { display: none; }
+.gallery-sets button { min-height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 999px; background: transparent; color: var(--ink); font: 600 14px/1 "IBM Plex Sans Hebrew", sans-serif; cursor: pointer; }
+.gallery-sets button.active { border-color: var(--ink); background: var(--ink); color: #fff; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding-bottom: 24px; }
 
-/* The meta block normally grows to fill the row; with the pill shown it shrinks so the pill centers in the gap. */
-.season-badge:not([hidden]) + .masthead-meta { flex: 0 1 auto; }
-
-.season-badge:hover { border-color: var(--pack-seal, #175b56); }
-.season-badge:focus-visible { outline: 2px solid var(--pack-seal, #175b56); outline-offset: 2px; }
-
-@keyframes season-badge-glow {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pack-gold, #b38d3f) 45%, transparent); }
-  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--pack-gold, #b38d3f) 0%, transparent), 0 0 12px color-mix(in srgb, var(--pack-gold, #b38d3f) 40%, transparent); }
-}
-
-@keyframes season-badge-shine {
-  0%, 35% { background-position: -150% 0; }
-  70%, 100% { background-position: 250% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .season-badge,
-  .season-badge::after { animation: none; }
-}
-
-@media (max-width: 340px) {
-  .season-badge { display: none; }
-}
+.level-title { display: grid; justify-items: start; }
+.level-prestige { line-height: 0; }
+.level-prestige .prestige-tag { width: 21px; height: 25px; margin-top: 3px; }

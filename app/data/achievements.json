@@ -45,7 +45,7 @@
     {
       "id": "idle-eight",
       "nameHe": "מאגר מלא",
-      "descriptionHe": "אספו שמונה קלפים מהמאגר האוטומטי.",
+      "descriptionHe": "פתחו שמונה קלפים מהחבילות.",
       "rule": "idlePulls",
       "target": 8,
       "tier": "simple"
@@ -69,7 +69,7 @@
     {
       "id": "warehouse-full",
       "nameHe": "עד אפס מקום",
-      "descriptionHe": "המאגר הגיע לשמונה קלפים שמחכים.",
+      "descriptionHe": "המאגר התמלא: ארבע חבילות מחכות.",
       "rule": "warehouseFull",
       "target": 1,
       "tier": "simple",
@@ -257,6 +257,14 @@
       "descriptionHe": "אספו עשרה עותקים של אותו קלף.",
       "rule": "duplicate",
       "target": 10,
+      "tier": "hard"
+    },
+    {
+      "id": "prestige-first",
+      "nameHe": "קדנציה שנייה",
+      "descriptionHe": "הגיעו לדרגת ראש הממשלה והתחילו מחדש עם פרסטיז׳.",
+      "rule": "prestige",
+      "target": 1,
       "tier": "hard"
     }
   ]

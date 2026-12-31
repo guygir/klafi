@@ -10,6 +10,12 @@
     { "source": "/share/:id", "destination": "/api/share?__kalpi_path=/share/:id" },
     { "source": "/api/:path*", "destination": "/api?__kalpi_path=/api/:path*" }
   ],
+  "headers": [
+    {
+      "source": "/design-assets/:path*",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    }
+  ],
   "functions": {
     "api/health.js": { "maxDuration": 5 },
     "api/home.js": {

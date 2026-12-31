@@ -22,7 +22,6 @@ html[data-ui="next"] #app .wordmark b { font-size: 26px; }
 html[data-ui="next"] .next-box { flex: 0 0 auto; width: auto; height: 40px; filter: drop-shadow(0 0 1px rgba(60, 48, 38, 0.6)); }
 html[data-ui="next"] :is(#sound-toggle, #leaf-toggle, #open-heard-you, .top-nav-row .advocacy-dock, .top-nav-row .bug-dock, .top-nav-row .feature-dock, .home-utility-row) { display: none !important; }
 html[data-ui="next"] .next-disclosure { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--soft); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-html[data-ui="next"] #app .season-badge { min-height: 32px; margin: 0; padding-inline: 12px; font-size: 13px; }
 html[data-ui="next"] #app .masthead-meta { flex: 0 1 auto; margin-inline-start: auto; }
 html[data-ui="next"] #app .player-name { min-height: 44px; border: 0; font-size: 14px; }
 html[data-ui="next"] .live-mark { display: none; }
@@ -48,6 +47,11 @@ html[data-ui="next"] #app.app-shell .level-track { height: 12px; min-height: 0; 
 html[data-ui="next"] #app.app-shell .level-track span { border-radius: 6px; background: var(--pack-seal, #175b56); }
 html[data-ui="next"] #app.app-shell .level-track b { inset: -20px 0 auto auto; display: block; font-size: 13px; line-height: 1.2; }
 html[data-ui="next"] #app.app-shell .level-progress-block { gap: 5px; padding: 0; }
+/* Last rank: the prestige button sits above the bar, where the numbers were. */
+html[data-ui="next"] #app.app-shell .level-progress-block:has(> .prestige-open:not([hidden])) { position: relative; display: block; }
+html[data-ui="next"] #app.app-shell .level-progress-block:has(> .prestige-open:not([hidden])) .level-track { margin-top: 38px; }
+html[data-ui="next"] #app.app-shell .prestige-open { position: absolute; top: 0; right: 0; min-height: 32px; padding: 0 14px; }
+html[data-ui="next"] #app.app-shell .prestige-open::after { content: ""; position: absolute; inset: -6px 0; }
 html[data-ui="next"] #app.app-shell .level-progress-block #level-next { color: var(--soft); font-size: 12px; }
 
 /* Today: the ballot box */
@@ -69,6 +73,7 @@ html[data-ui="next"] .next-fan img { position: absolute; top: calc(10px + max(va
 html[data-ui="next"] .next-stage.is-empty .next-fan img { top: 62%; opacity: 0.75; }
 html[data-ui="next"] .next-slot { position: absolute; bottom: 0; left: 50%; width: min(340px, 88%); height: 14px; border: 2px solid #c9a65c; border-radius: 8px; background: #061a18; transform: translateX(-50%); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35); }
 @keyframes next-rise { from { top: 100%; } }
+html[data-ui="next"] #app #home-view .pack-sets { margin: 8px 0 0; color: #d9e4db; font-size: 13px; line-height: 1.4; text-align: center; }
 html[data-ui="next"] .next-store { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; color: #d9e4db; font-size: 13px; }
 html[data-ui="next"] .next-store-dots { display: flex; gap: 4px; }
 html[data-ui="next"] .next-store-dots i { width: 9px; height: 13px; border: 1px solid #c9a65c; border-radius: 2px; }
@@ -97,16 +102,14 @@ html[data-ui="next"] #app #growth-view.view.active,
 html[data-ui="next"] #app #achievements-view.view.active { padding-top: 4px; }
 html[data-ui="next"] #app #binder-view .earned-badge-rail { min-height: 0; margin: 0; padding: 0; border: 0; }
 html[data-ui="next"] #app #binder-view .binder-stats-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-html[data-ui="next"] #app #binder-view .binder-total { display: grid; justify-items: start; }
 html[data-ui="next"] #app #binder-view .binder-total strong { font: 700 28px/1 "Noto Serif Hebrew", serif; }
 html[data-ui="next"] #app #binder-view .binder-total span { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
-html[data-ui="next"] #app #binder-view #earned-badge-list { margin-bottom: 8px; padding-block: 2px 5px; }
-html[data-ui="next"] #app #share-my-binder { min-height: 44px; font-size: 14px; white-space: nowrap; }
+html[data-ui="next"] #app #binder-view .binder-stats-row { margin-bottom: 8px; }
+html[data-ui="next"] #app #binder-view .binder-total .binder-numbered-line { color: #a0700f; font-size: 14px; font-weight: 700; }
 html[data-ui="next"] #app #binder-view #binder-filters { display: grid; gap: 6px; height: auto; max-height: none; margin: 0; overflow: visible; }
-html[data-ui="next"] #app #binder-filters .binder-control-line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
-html[data-ui="next"] #app #binder-filters :is(.filter-list, .filter-owned) { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; margin: 0; padding: 0 9px; border: 1px solid var(--line); border-radius: 11px; background: #ece5d6; font-size: 14px; white-space: nowrap; cursor: pointer; }
-html[data-ui="next"] #app #binder-filters .filter-owned input { width: 18px; height: 18px; margin: 0; accent-color: var(--pack-seal, #175b56); }
-html[data-ui="next"] #app #binder-filters :is(.filter-owned:has(:checked), .filter-list[aria-pressed="true"]) { border-color: var(--pack-seal, #175b56); background: rgba(23, 91, 86, 0.1); color: var(--pack-seal, #175b56); }
+html[data-ui="next"] #app #binder-filters .binder-control-line { display: flex; gap: 6px; width: 100%; }
+html[data-ui="next"] #app #binder-filters .filter-list { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; margin: 0; padding: 0 9px; border: 1px solid var(--line); border-radius: 11px; background: #ece5d6; font-size: 14px; white-space: nowrap; cursor: pointer; }
+html[data-ui="next"] #app #binder-filters .filter-list[aria-pressed="true"] { border-color: var(--pack-seal, #175b56); background: rgba(23, 91, 86, 0.1); color: var(--pack-seal, #175b56); }
 /* The four pickers share one row, so the cards keep the height. Name above value at one size; the arrow sits
    beside the name, which leaves the value the full width. The select covers the whole box. */
 html[data-ui="next"] #app #binder-filters .binder-control-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -204,7 +207,3 @@ html[data-ui="next"] #app .top-nav-row .bottom-nav button.active::before { inset
 @media (prefers-reduced-motion: reduce) {
   html[data-ui="next"] .next-fan img { animation: none; }
 }
-
-
-/* The streak flame looks small but keeps a full-size touch area. */
-html[data-ui="next"] #app .level-streak::after { content: ""; position: absolute; inset: -6px; }

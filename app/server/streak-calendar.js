@@ -4,7 +4,6 @@ import { jerusalemDay, previousJerusalemDay } from "./numbered.js";
 export const ELECTION_GRID_START = "2026-09-27";
 export const ELECTION_GRID_END = "2026-10-31";
 export const ELECTION_DAY = "2026-10-27";
-export const SEASON_3_START_DAY = "2027-01-01";
 
 const RARITY = (stars) => Object.freeze({ kind: "rarity", stars });
 const PACK = Object.freeze({ kind: "pack" });
@@ -25,6 +24,8 @@ const MONTHLY_DATE_TOKENS = Object.freeze(OCTOBER_DATE_PATTERN.split(",").map(pr
 /** Months with their own pattern (same tokens, from the 1st). Every other month uses the October pattern. */
 const MONTH_DATE_PATTERNS = Object.freeze({
   "2026-12": "1,p,1,p,1,n,2,p,1,n,2,p,n,1,2,n,3,p,1,2,n,3,n,p,2,p,n,3,n,p,3",
+  // The same gifts as the monthly pattern, spread over the month. The 1st holds only the new-set pack (BONUS_DAYS).
+  "2027-01": "n,1,p,3,n,p,2,p,n,p,3,2,p,n,p,3,2,p,3,n,p,2,p,3,p,2,p,n,3,p,3",
 });
 const MONTH_DATE_TOKENS = Object.freeze(Object.fromEntries(
   Object.entries(MONTH_DATE_PATTERNS).map(([month, pattern]) => [month, Object.freeze(pattern.split(",").map(prizeFromToken))]),
@@ -49,6 +50,7 @@ export const BONUS_DAYS = Object.freeze({
   "2026-12-05": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "דצמבר", setId: "set-10", ownClaim: true }),
   "2026-12-12": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "השבעה", setId: "set-11", ownClaim: true }),
   "2026-12-25": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "סוף השנה", setId: "set-12", ownClaim: true }),
+  "2027-01-01": Object.freeze({ kind: "pack", label: "סט חדש", sublabel: "שנה חדשה", setId: "set-13", ownClaim: true }),
   "2026-10-27": Object.freeze({
     kind: "pack",
     label: "יום",
@@ -177,6 +179,13 @@ export function currentRunStreakInstance(session, cellDay) {
     return !Number.isFinite(pulled) || jerusalemDay(pulled) >= start;
   });
   return matches.find((item) => !item.seenAt) || matches[0] || null;
+}
+
+/** Every card of that prize: a prize pack's three cards share acquiredBy and pulledAt. */
+export function currentRunStreakCards(session, cellDay) {
+  const first = currentRunStreakInstance(session, cellDay);
+  if (!first) return [];
+  return session.instances.filter((item) => item?.acquiredBy === first.acquiredBy && String(item.pulledAt) === String(first.pulledAt));
 }
 
 export function datePrizeFor(date) {
@@ -432,7 +441,6 @@ export function publicStreakCalendar(session, { electionPreview = false } = {}) 
         checked: visited.has(date) && !(bonusDayFor(date) && !dateClaims.has(dateClaimKey(date)) && !granted?.seenAt),
         current: date === today,
         election: date === ELECTION_DAY,
-        seasonStart: date === SEASON_3_START_DAY ? 3 : null,
         reward: publicDateReward(reward),
         claimed: Boolean(reward && dateClaims.has(dateClaimKey(date))),
         opened: Boolean(granted?.seenAt),

@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { currentSeasonId, isPastSeasonSet, seasonOfSet, startedSeasons } from "../public/seasons.js";
+import { currentSeasonId, isSetInRotation, isUpcomingSet, rotationSetIds, isFinishedSet, seasonOfSet, startedSeasons } from "../public/seasons.js";
 import { cardPullOdds, DEFAULT_PACK_SETS, isPackSetOpen } from "../server/pack-config.js";
 import { bestLevelEver, rollSessionSeason, seasonHighestRank } from "../server/session-season.js";
 import { achievementMeasures, achievementState, expandAchievementCatalog, pendingAchievementStamps } from "../server/achievements.js";
@@ -30,11 +30,11 @@ test("seasons: season 1 holds every set before November, season 2 opens on 1 Dec
 });
 
 test("seasons: a listed set from an ended season stays tradeable; promos and the current season are not past", () => {
-  assert.equal(isPastSeasonSet("set-8", SEASON_1), false);
-  assert.equal(isPastSeasonSet("set-8", SEASON_2), true);
-  assert.equal(isPastSeasonSet("party-leaders", SEASON_2), true);
-  assert.equal(isPastSeasonSet("set-9", SEASON_2), false);
-  assert.equal(isPastSeasonSet("special-events", SEASON_2), false);
+  assert.equal(isFinishedSet("set-8", SEASON_1), false);
+  assert.equal(isFinishedSet("set-8", SEASON_2), true);
+  assert.equal(isFinishedSet("party-leaders", SEASON_2), true);
+  assert.equal(isFinishedSet("set-9", SEASON_2), false);
+  assert.equal(isFinishedSet("special-events", SEASON_2), false);
 });
 
 test("packs: only the current season's sets open", () => {
@@ -91,14 +91,14 @@ test("progression: season 2 counts November, December, השבעה and סוף ה�
   const studio = await readJson("data/studio-content.json");
   const s1 = shell.seasonIdleCardIds[1];
   const s2 = shell.seasonIdleCardIds[2];
-  assert.equal(s2.length, 37 + 33 + 57 + 33);
-  assert.ok(s2.every((id) => id.startsWith("SET9-") || id.startsWith("SET10-") || id.startsWith("SET11-") || id.startsWith("SET12-")));
+  assert.equal(s2.length, 37 + 33 + 57 + 33 + 49);
+  assert.ok(s2.every((id) => id.startsWith("SET9-") || id.startsWith("SET10-") || id.startsWith("SET11-") || id.startsWith("SET12-") || id.startsWith("SET13-")));
   const cards = [
     ...s1.map((id) => ({ id, releaseSetId: "set-5", idleEligible: true, rarity: "Common" })),
     ...s2.map((id) => ({ id, releaseSetId: "set-9", idleEligible: true, rarity: "Common" })),
   ];
   const session = {
-    inventory: Object.fromEntries([...s1.slice(0, 60), ...s2.slice(0, 5)].map((id) => [id, 1])),
+    inventory: Object.fromEntries([...s1.slice(0, 60), ...s2.slice(0, 15)].map((id) => [id, 1])),
     instances: [],
     unseenPulls: [],
     highestRank: 10,
@@ -106,8 +106,8 @@ test("progression: season 2 counts November, December, השבעה and סוף ה�
   const full = progressionState(session, cards, studio.gameConfig.progression, SEASON_2);
   const slim = slimPublicState(session, shell, SEASON_2).progression;
   for (const p of [full, slim]) {
-    assert.equal(p.unique, 5);
-    assert.equal(p.level, 3, "5 November cards is level 3; the season-1 rank 10 does not carry over");
+    assert.equal(p.unique, 15);
+    assert.equal(p.level, 3, "15 November cards is level 3; the season-1 rank 10 does not carry over");
   }
   assert.equal(progressionState(session, cards, studio.gameConfig.progression, SEASON_1).level, 10);
 });
@@ -141,7 +141,7 @@ test("achievements: per-season rows restart, set badges carry their season, seas
     ["five-leaders", 1],
     ["trade", null],
   ]);
-  assert.equal(catalog.find(({ id }) => id === "rank-two:s2").nameHe, "רמה · עונה 2");
+  assert.equal(catalog.find(({ id }) => id === "rank-two:s2").nameHe, "רמה");
   // Two season-1 cards and one November card, rank 3 in season 1, now level 1 in season 2.
   const session = {
     inventory: { L1: 1, R1: 1, N1: 1 },

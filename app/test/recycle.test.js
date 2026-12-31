@@ -175,10 +175,11 @@ test("recycle spends three of one card, draws that rarity, and moves stars only 
   assert.notEqual(recycled.body.granted.cardId, rare.id);
   assert.equal(recycled.body.granted.acquiredBy, "recycle");
   assert.equal(recycled.body.granted.numberedIndex, undefined);
-  assert.equal(recycled.body.state.inventory[cost.id], 1);
+  assert.equal(recycled.body.state.inventory[cost.id], granted.id === cost.id ? 2 : 1);
   assert.equal(recycled.body.state.starCount, leftoverStars, "a leftover copy keeps the star total");
   assert.equal(await boardStars(leftoverToken), leftoverStars);
-  assert.equal(recycled.body.state.inventory[granted.id], 1, "the new copy waits unseen and does not add a second inventory count yet");
+  assert.equal(recycled.body.state.inventory[granted.id], 2, "the new copy is in the album at once");
+  assert.equal(recycled.body.state.unseenCount, 0, "a recycled card never waits as a pack");
 
   const seenLeftover = await api(running.base, "/api/idle/seen", {
     token: leftoverToken,
@@ -203,9 +204,8 @@ test("recycle spends three of one card, draws that rarity, and moves stars only 
   assert.equal(bucketOf(lastGrant), "Common");
   assert.equal(spentLast.body.granted.numberedIndex, undefined);
   assert.equal(spentLast.body.granted.acquiredBy, "recycle");
-  assert.equal(spentLast.body.state.inventory[cost.id], undefined);
-  assert.equal(spentLast.body.state.starCount, 0, "spending the last copy removes its stars");
-  assert.equal(await boardStars(lastToken), 0);
+  assert.equal(spentLast.body.state.inventory[cost.id], lastGrant.id === cost.id ? 1 : undefined);
+  assert.equal(spentLast.body.state.starCount, starsOf(lastGrant), "the new card replaces the stars of the spent one");
   const seenLast = await api(running.base, "/api/idle/seen", {
     token: lastToken,
     method: "POST",
@@ -234,9 +234,11 @@ test("recycle spends three of one card, draws that rarity, and moves stars only 
     body: { cardId: cost.id },
   });
   assert.equal(kept.status, 200);
-  assert.equal(kept.body.state.inventory[cost.id], 1);
+  assert.equal(kept.body.state.inventory[cost.id], kept.body.granted.cardId === cost.id ? 2 : 1);
   assert.equal(kept.body.state.numberedCopies.filter((item) => item.cardId === cost.id).length, 1);
   assert.equal(kept.body.granted.numberedIndex, undefined);
-  assert.equal(kept.body.state.starCount, 4, "the leftover stamped copy is worth four stars");
-  assert.equal(await boardStars(keepStampToken), 4);
+  const keptGrant = catalog.find((card) => card.id === kept.body.granted.cardId);
+  const keptStars = 4 + starsOf(keptGrant);
+  assert.equal(kept.body.state.starCount, keptStars, "the leftover stamped copy is worth four stars, beside the new card");
+  assert.equal(await boardStars(keepStampToken), keptStars);
 });

@@ -1,23 +1,24 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { DEFAULT_REFERRAL_STARS, referralStarGate } from "../server/referral.js";
+import { cardsForLevel } from "../server/progression.js";
+import { referralLevelGate } from "../server/referral.js";
 
 const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
 const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
 const studio = JSON.parse(await readFile(new URL("../data/studio-content.json", import.meta.url), "utf8"));
 
-test("heard-you: golden invite line with the player's own link and the real star gate", () => {
-  assert.match(html, /<div id="heard-you-invite" class="heard-you-invite" hidden>[\s\S]*הזמינו חברים בעזרת הקישור:[\s\S]*id="heard-you-invite-link"[\s\S]*הם הגיעו ל15 כוכבים\? תקבלו חבילה מתנה!/);
+test("heard-you: golden invite line with the player's own link and the real level gate", () => {
+  assert.match(html, /<div id="heard-you-invite" class="heard-you-invite" hidden>[\s\S]*הזמינו חברים בעזרת הקישור:[\s\S]*id="heard-you-invite-link"[\s\S]*הם הגיעו לרמה 4\? תקבלו חבילה מתנה!/);
   assert.match(app, /const link = inviteShareUrl\(model\.serverState\?\.referralCode \|\| heardYouCodeFetch\?\.code\);\n  if \(!elements\.heardYouInvite\) return;/);
-  assert.match(app, /הם הגיעו ל\$\{stars\} כוכבים\? תקבלו חבילה מתנה!/);
+  assert.match(app, /הם הגיעו לרמה \$\{referralLevel\(\)\}\? תקבלו חבילה מתנה!/);
   assert.match(app, /elements\.heardYouInviteLink\?\.addEventListener\("click", \(\) => copyInviteLink\(\)\);/);
-  assert.equal(referralStarGate(studio.gameConfig), 15, "the copy says 15 stars");
-  assert.equal(DEFAULT_REFERRAL_STARS, 15);
+  assert.equal(referralLevelGate(studio.gameConfig), 4, "the copy says level 4");
+  assert.equal(cardsForLevel(4), 26, "the profile note says 26 cards");
 });
 
 test("heard-you: new notes show once for everyone (old '1' flag no longer counts as seen)", () => {
-  assert.match(app, /const HEARD_YOU_NOTES = "season-2";/);
+  assert.match(app, /const HEARD_YOU_NOTES = "packs-2027";/);
   assert.match(app, /localStorage\.getItem\(HEARD_YOU_KEY\) === HEARD_YOU_NOTES/);
   assert.match(app, /localStorage\.setItem\(HEARD_YOU_KEY, HEARD_YOU_NOTES\)/);
 });

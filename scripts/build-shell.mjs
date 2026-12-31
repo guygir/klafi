@@ -5,7 +5,7 @@ import { catalogExtrasFromStudio, expandPublicCatalog } from "../app/server/publ
 import { publicIdleConfig } from "../app/server/idle-config.js";
 import { cardPullOdds, normalizePackConfig, packCardAllowed, rarityBucket, rarityOrderReport, resolvePackTable } from "../app/server/pack-config.js";
 import { cardIndexFromCatalog, isLiveReleaseSet, visiblePlayerCards, visibleReleaseSets } from "../app/server/visible-sets.js";
-import { referralStarGate } from "../app/server/referral.js";
+import { referralLevelGate } from "../app/server/referral.js";
 import { currentSeasonId, publicSeasons, seasonOfCard } from "../app/public/seasons.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,8 +22,9 @@ const set9 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set
 const set10 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set10-wip-pool.json"), "utf8"));
 const set11 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set11-wip-pool.json"), "utf8"));
 const set12 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set12-wip-pool.json"), "utf8"));
+const set13 = JSON.parse(await readFile(path.join(root, "docs/intake/research/set13-wip-pool.json"), "utf8"));
 
-const visibleCards = visiblePlayerCards(expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11, set12)));
+const visibleCards = visiblePlayerCards(expandPublicCatalog(cards, specials, catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11, set12, set13)));
 const pack = normalizePackConfig(studio.gameConfig?.pack);
 const packById = new Map(pack.sets.map((set) => [set.id, set]));
 const releaseById = new Map((studio.gameConfig?.releaseSets || []).map((set) => [set.id, set]));
@@ -76,12 +77,12 @@ const shell = {
       rankNames: studio.gameConfig?.progression?.rankNames || [],
       releaseLevelIncrements: studio.gameConfig?.progression?.releaseLevelIncrements || {},
       thresholdExponent: studio.gameConfig?.progression?.thresholdExponent || 1.2,
-      thresholdOverrides: studio.gameConfig?.progression?.thresholdOverrides || { 15: 120 },
+      thresholdOverrides: studio.gameConfig?.progression?.thresholdOverrides || {},
       teaser: studio.gameConfig?.progression?.teaser || "האם תגיעו לדרגת ראש הממשלה?",
-      reward: studio.gameConfig?.progression?.reward || "קלף בונוס מיידי",
+      reward: studio.gameConfig?.progression?.reward || "חבילת בונוס מיידית",
     },
     idle: publicIdleConfig(),
-    referral: { stars: referralStarGate(studio.gameConfig) },
+    referral: { level: referralLevelGate(studio.gameConfig) },
     seasons: publicSeasons(),
     releaseSets: visibleReleaseSets(studio.gameConfig?.releaseSets || []),
     pack: (() => {

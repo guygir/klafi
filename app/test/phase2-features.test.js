@@ -136,17 +136,19 @@ test("earned achievement rewards grant exact tier-matched star pulls (1★ simpl
   assert.equal(second.body.error, "ALREADY_CLAIMED");
 });
 
-test("trades unlock permanently at 15 distinct cards and allow up to 3 active open offers", async (t) => {
+test("trades unlock permanently at level 4 (26 different cards) and allow up to 3 active open offers", async (t) => {
   const { base } = await startApp(t);
   const owner = (await api(base, "/api/session", { method: "POST" })).body.token;
   const accepter = (await api(base, "/api/session", { method: "POST" })).body.token;
-  const catalog = (await api(base, "/api/catalog", { token: owner })).body.cards.filter((c) => !c.eventOnly);
+  const catalog = (await api(base, "/api/catalog", { token: owner })).body.cards.filter((c) => c.idleEligible && ["set-10", "set-11"].includes(c.releaseSetId));
+  const levelIds = catalog.map(({ id }) => id);
 
-  // With fewer than 15 distinct cards, trading is locked.
+  // Below level 4, trading is locked.
   await api(base, "/api/debug/unlock-card", { method: "POST", token: owner, body: { cardId: catalog[0].id } });
   const lockedState = await api(base, "/api/state", { token: owner });
   assert.equal(lockedState.body.tradeUnlocked, false);
-  assert.equal(lockedState.body.tradeUnlockTarget, 15);
+  assert.equal(lockedState.body.tradeUnlockTarget, 26);
+  assert.equal(lockedState.body.tradeUnlockLevel, 4);
   const blocked = await api(base, "/api/trades", {
     method: "POST",
     token: owner,
@@ -155,11 +157,16 @@ test("trades unlock permanently at 15 distinct cards and allow up to 3 active op
   assert.equal(blocked.status, 403);
   assert.equal(blocked.body.error, "TRADE_LOCKED_MIN_CARDS");
 
-  // Reach 15 distinct cards for both players -> trades unlock permanently.
-  for (let i = 0; i < 15; i += 1) {
-    await api(base, "/api/debug/unlock-card", { method: "POST", token: owner, body: { cardId: catalog[i].id } });
-    await api(base, "/api/debug/unlock-card", { method: "POST", token: accepter, body: { cardId: catalog[i + 5].id } });
-  }
+  // 25 different cards are still level 3; the 26th opens trades for good.
+  const climb = async (token, from, to) => {
+    let body;
+    for (const id of levelIds.slice(from, to)) body = (await api(base, "/api/debug/unlock-card", { method: "POST", token, body: { cardId: id } })).body;
+    return body;
+  };
+  const at25 = await climb(owner, 0, 25);
+  assert.deepEqual([at25.progression.climbed, at25.progression.level, at25.tradeUnlocked], [25, 3, false]);
+  assert.equal((await climb(owner, 25, 26)).tradeUnlocked, true);
+  await climb(accepter, 5, 31);
   const unlockedState = await api(base, "/api/state", { token: owner });
   assert.equal(unlockedState.body.tradeUnlocked, true);
   assert.equal(unlockedState.body.maxActiveTrades, 3);
@@ -169,7 +176,7 @@ test("trades unlock permanently at 15 distinct cards and allow up to 3 active op
     const res = await api(base, "/api/trades", {
       method: "POST",
       token: owner,
-      body: { offeredCardId: catalog[i].id, wantedCardId: catalog[18 + i].id },
+      body: { offeredCardId: catalog[i].id, wantedCardId: catalog[40 + i].id },
     });
     assert.equal(res.status, 201, `offer ${i + 1} should succeed`);
   }
@@ -178,8 +185,24 @@ test("trades unlock permanently at 15 distinct cards and allow up to 3 active op
   const fourth = await api(base, "/api/trades", {
     method: "POST",
     token: owner,
-    body: { offeredCardId: catalog[3].id, wantedCardId: catalog[21].id },
+    body: { offeredCardId: catalog[3].id, wantedCardId: catalog[44].id },
   });
   assert.equal(fourth.status, 409);
   assert.equal(fourth.body.error, "ACTIVE_TRADE_EXISTS");
+});
+
+test("trades stay open for whoever already passed level 4 on an older ladder, in an older season or before a prestige", async () => {
+  const { slimPublicState } = await import("../server/slim-state.js");
+  const shell = { idleCardIds: ["a"], seasonIdleCardIds: {}, cardIndex: [], totals: {}, gameConfig: { progression: { rankNames: Array.from({ length: 15 }, (_, i) => `r${i}`) } } };
+  const open = (session) => {
+    const state = slimPublicState({ inventory: { a: 1 }, ...session }, shell, Date.parse("2027-01-02T10:00:00.000Z"));
+    assert.deepEqual([state.tradeUnlockLevel, state.tradeUnlockTarget, state.referralLevel], [4, 26, 4]);
+    return state.tradeUnlocked;
+  };
+  assert.equal(open({}), false);
+  assert.equal(open({ highestRank: 3, season: 2 }), false);
+  assert.equal(open({ tradeUnlocked: true }), true, "opened under the old 15-card rule");
+  assert.equal(open({ highestRank: 4, season: 2 }), true);
+  assert.equal(open({ seasonHistory: [{ season: 1, level: 5 }] }), true);
+  assert.equal(open({ prestige: { count: 1, cards: [] } }), true);
 });

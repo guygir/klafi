@@ -92,12 +92,12 @@ test("the API needs a player, rejects unknown votes and hides counts until you v
     for (const bad of [{}, { pollId: "ui-style", choice: "reset" }, { pollId: "__proto__", choice: "next" }]) {
       assert.equal((await call("/api/polls/vote", first, bad)).status, 400);
     }
-    const voted = (await call("/api/polls/vote", first, { pollId: "season-3-reset", choice: "keep" })).body.polls;
-    assert.deepEqual([voted[0].vote, voted[0].total, voted[0].counts], ["keep", 1, { reset: 0, keep: 1 }]);
+    const voted = (await call("/api/polls/vote", first, { pollId: "ui-style", choice: "next" })).body.polls;
+    assert.deepEqual([voted[0].vote, voted[0].total, voted[0].counts], ["next", 1, { next: 1, classic: 0 }]);
     const unseen = (await call("/api/polls", second)).body.polls;
-    assert.equal(unseen.length, 2);
+    assert.equal(unseen.length, 1);
     assert.ok(unseen.every((poll) => poll.vote === null && !("counts" in poll) && !("total" in poll)));
-    await Promise.all(["reset", "keep", "reset"].map((choice) => call("/api/polls/vote", second, { pollId: "season-3-reset", choice })));
+    await Promise.all(["classic", "next", "classic"].map((choice) => call("/api/polls/vote", second, { pollId: "ui-style", choice })));
     assert.equal((await call("/api/polls", second)).body.polls[0].total, 2);
   } finally {
     await new Promise((resolve) => server.close(resolve));

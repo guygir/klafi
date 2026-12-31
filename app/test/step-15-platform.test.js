@@ -218,6 +218,6 @@ test("community exposes the open Specials window and PWA files stay static", asy
   const worker = await fetch(`${running.base}/sw.js`);
   assert.equal(worker.status, 200);
   const workerText = await worker.text();
-  assert.match(workerText, /הקלף מוכן לאיסוף/);
+  assert.match(workerText, /החבילה מוכנה לפתיחה/);
   assert.doesNotMatch(workerText, /addEventListener\("fetch"/);
 });

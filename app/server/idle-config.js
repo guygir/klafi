@@ -1,12 +1,26 @@
-export const IDLE_INTERVAL_MS = 3 * 60 * 60 * 1000;
-export const IDLE_BACKLOG_CAP = 8;
-export const IDLE_STARTER_READY = 3;
+/** A pack of three cards every six hours; up to four packs wait. Counts are in cards. */
+export const IDLE_INTERVAL_MS = 6 * 60 * 60 * 1000;
+export const IDLE_PACK_SIZE = 3;
+export const IDLE_BACKLOG_CAP = 4 * IDLE_PACK_SIZE;
+export const IDLE_STARTER_READY = IDLE_PACK_SIZE;
+
+/**
+ * Rarity odds of each card in a timed pack, in opening order. Together with the set weights they keep
+ * every Common in rotation easier to pull than every Uncommon, and every Uncommon than every Rare,
+ * across sets too. Refit both with scripts/fit-pack-odds.mjs whenever the rotation changes.
+ */
+export const IDLE_PACK_SLOTS = Object.freeze([
+  Object.freeze({ Common: 100, Uncommon: 0, Rare: 0 }),
+  Object.freeze({ Common: 76, Uncommon: 24, Rare: 0 }),
+  Object.freeze({ Common: 0, Uncommon: 62, Rare: 38 }),
+]);
 
 export function publicIdleConfig() {
   return {
     intervalMs: IDLE_INTERVAL_MS,
     capacity: IDLE_BACKLOG_CAP,
     starterReady: IDLE_STARTER_READY,
+    packSize: IDLE_PACK_SIZE,
   };
 }
 
@@ -20,16 +34,12 @@ export function isIdleColdStart(session) {
 export function applyIdleStarterReady(preparedPulls, currentMs, scheduleAt) {
   const dueCount = preparedPulls.filter((pull) => Date.parse(pull.availableAt) <= currentMs).length;
   if (dueCount >= IDLE_STARTER_READY) return scheduleAt;
-  const ready = Math.min(IDLE_STARTER_READY, preparedPulls.length);
-  for (let i = 0; i < ready; i += 1) {
-    preparedPulls[i].availableAt = new Date(currentMs).toISOString();
-  }
-  let nextAt = currentMs + IDLE_INTERVAL_MS;
-  for (let i = ready; i < preparedPulls.length; i += 1) {
-    preparedPulls[i].availableAt = new Date(nextAt).toISOString();
-    nextAt += IDLE_INTERVAL_MS;
-  }
-  return nextAt;
+  let packs = 0;
+  preparedPulls.forEach((pull, index) => {
+    packs = Math.floor(index / IDLE_PACK_SIZE);
+    pull.availableAt = new Date(currentMs + packs * IDLE_INTERVAL_MS).toISOString();
+  });
+  return currentMs + (packs + 1) * IDLE_INTERVAL_MS;
 }
 
 /**

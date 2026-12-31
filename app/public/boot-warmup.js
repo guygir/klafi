@@ -67,8 +67,8 @@ const inboundInvite = pendingInvite();
 const homePath = inboundInvite
   ? `/api/home?invite=${encodeURIComponent(inboundInvite)}`
   : "/api/home";
-const staticDataVersion = "visible-sets-12-year-end";
-const PLAYABLE_ART_SET_IDS = ["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11", "set-12"];
+const staticDataVersion = "visible-sets-13-49-cards-2";
+const PLAYABLE_ART_SET_IDS = ["party-leaders", "party-slot-2", "set-5", "set-6", "set-7", "set-8", "set-9", "set-10", "set-11", "set-12", "set-13"];
 const json = async (response) => {
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || "WARMUP_FAILED");
@@ -128,7 +128,7 @@ window.__kalpiWarmup = {
   catalog: todayScreenReady.then(() => fetch(`/catalog.json?v=${staticDataVersion}`, { cache: "force-cache" }).then(json)),
   holders: todayScreenReady.then(() => fetch("/api/card-holders").then(json).catch(() => null)),
 };
-function artImage(card, priority) {
+function artImage(card, priority, small = false) {
   const image = new Image();
   image.decoding = "async";
   if (priority) image.fetchPriority = priority;
@@ -136,14 +136,14 @@ function artImage(card, priority) {
     image.onload = resolve;
     image.onerror = resolve;
   });
-  image.src = `/design-assets/${encodeURIComponent(card.artKey)}`;
+  image.src = small ? `/design-assets/thumbs/${encodeURIComponent(card.artKey)}.webp` : `/design-assets/${encodeURIComponent(card.artKey)}`;
   return done;
 }
 let releaseArt = () => {};
 const artRelease = new Promise((resolve) => { releaseArt = resolve; });
 window.__kalpiWarmup.releaseArt = () => releaseArt();
-// Waiting warehouse cards first (high priority, capped wait), then the rest of the playable art,
-// so the next reveal's face is not queued behind ~70 binder images on a slow connection.
+// Waiting warehouse cards first (high priority, capped wait), then the small copies of the cards this
+// player owns. Nothing else: asking for every full-size picture was 45 MB on a first visit.
 async function prefetchPlayableArt(catalog) {
   const cards = (catalog?.cards || []).filter((card) => card?.artKey && PLAYABLE_ART_SET_IDS.includes(card.releaseSetId));
   const [homeBody, settleBody] = await Promise.all([home, idleSettle].map((job) => Promise.resolve(job).catch(() => null)));
@@ -156,7 +156,8 @@ async function prefetchPlayableArt(catalog) {
   // releases the bulk once that card art is in (window.__kalpiWarmup.releaseArt), capped.
   const waitFor = first.length ? Promise.all(first.map((card) => artImage(card, "high"))) : artRelease;
   await Promise.race([waitFor, new Promise((resolve) => setTimeout(resolve, first.length ? 4000 : 6000))]);
-  for (const card of cards) if (!waitingIds.has(card.id)) artImage(card);
+  const owned = settleBody?.state?.inventory || homeBody?.state?.inventory || {};
+  for (const card of cards) if (Number(owned[card.id]) > 0) artImage(card, null, true);
 }
 window.__kalpiWarmup.catalog.then((catalog) => prefetchPlayableArt(catalog)).catch(() => {});
 const ballotChips = [

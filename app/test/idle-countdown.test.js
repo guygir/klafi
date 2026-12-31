@@ -23,7 +23,7 @@ const NOW = Date.parse("2026-09-23T12:00:00.000Z");
 function fakeCooldownEl() {
   const classes = new Set(["next-pack-clock"]);
   return {
-    textContent: "הבא בעוד 00:00:00",
+    textContent: "הבאה בעוד 00:00:00",
     hidden: false,
     classList: {
       toggle(name, on) {
@@ -50,7 +50,7 @@ function assertVisibleClock(el, view) {
   assert.equal(view.hidden, false);
   assert.equal(el.classList.contains("is-clock"), true);
   assert.equal(el.classList.contains("is-full"), false);
-  assert.match(el.textContent, /^הבא בעוד /);
+  assert.match(el.textContent, /^הבאה בעוד /);
   assert.match(el.textContent, CLOCK_DIGITS);
   assert.doesNotMatch(el.textContent, /00:00:00/);
   assert.equal(view.remaining > 0, true);
@@ -98,7 +98,7 @@ test("under capacity with a future nextIdleAt shows a non-zero ticking clock", (
 
   assertVisibleClock(first.el, first.view);
   assert.equal(first.view.needsSettle, false);
-  assert.equal(first.el.textContent, `הבא בעוד ${formatCountdown(nextCollectionRemaining({
+  assert.equal(first.el.textContent, `הבאה בעוד ${formatCountdown(nextCollectionRemaining({
     nextIdleAt,
     preparedPulls: [{ availableAt: nextIdleAt }],
   }, NOW))}`);
@@ -107,7 +107,7 @@ test("under capacity with a future nextIdleAt shows a non-zero ticking clock", (
     serverState: { unseenCount: 3, idleCapacity: 8, nextIdleAt },
     now: NOW + 1000,
   });
-  assert.match(later.text, /^הבא בעוד /);
+  assert.match(later.text, /^הבאה בעוד /);
   assert.equal(later.remaining, first.view.remaining - 1000);
   assert.doesNotMatch(later.text, /00:00:00/);
 });
@@ -233,7 +233,7 @@ test("unseen 0, 1, 5, and 7 stay under capacity and always show a next-pack cloc
     assert.equal(view.full, false);
     assert.equal(view.needsSettle, false);
     assert.equal(view.remaining, Date.parse(nextIdleAt) - NOW);
-    assert.equal(view.text, `הבא בעוד ${formatCountdown(Date.parse(nextIdleAt) - NOW)}`);
+    assert.equal(view.text, `הבאה בעוד ${formatCountdown(Date.parse(nextIdleAt) - NOW)}`);
   }
 });
 
@@ -292,8 +292,8 @@ test("nextIdleAt +1ms and +3h match that instant and do not need settle", () => 
   assertVisibleClock(oneMs.el, oneMs.view);
   assert.equal(oneMs.view.needsSettle, false);
   assert.equal(oneMs.view.remaining, 1);
-  assert.equal(oneMs.el.textContent, `הבא בעוד ${formatCountdown(1)}`);
-  assert.equal(oneMs.el.textContent, "הבא בעוד 00:00:01");
+  assert.equal(oneMs.el.textContent, `הבאה בעוד ${formatCountdown(1)}`);
+  assert.equal(oneMs.el.textContent, "הבאה בעוד 00:00:01");
 
   const threeHours = paint({
     unseenCount: 3,
@@ -304,7 +304,7 @@ test("nextIdleAt +1ms and +3h match that instant and do not need settle", () => 
   assertVisibleClock(threeHours.el, threeHours.view);
   assert.equal(threeHours.view.needsSettle, false);
   assert.equal(threeHours.view.remaining, IDLE_INTERVAL_MS);
-  assert.equal(threeHours.el.textContent, `הבא בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`);
+  assert.equal(threeHours.el.textContent, `הבאה בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`);
 });
 
 test("invalid nextIdleAt still shows a future clock instead of 00:00:00", () => {
@@ -317,7 +317,7 @@ test("invalid nextIdleAt still shows a future clock instead of 00:00:00", () => 
   assertVisibleClock(el, view);
   assert.equal(view.remaining, IDLE_INTERVAL_MS);
   assert.equal(view.needsSettle, true);
-  assert.notEqual(el.textContent, "הבא בעוד 00:00:00");
+  assert.notEqual(el.textContent, "הבאה בעוד 00:00:00");
 });
 
 test("preparedPulls empty, all past, mix, and only future pick the next real slot", () => {
@@ -355,7 +355,7 @@ test("preparedPulls empty, all past, mix, and only future pick the next real slo
   assertVisibleClock(mixed.el, mixed.view);
   assert.equal(mixed.view.needsSettle, true);
   assert.equal(mixed.view.remaining, Date.parse(futureA) - NOW);
-  assert.equal(mixed.el.textContent, `הבא בעוד ${formatCountdown(Date.parse(futureA) - NOW)}`);
+  assert.equal(mixed.el.textContent, `הבאה בעוד ${formatCountdown(Date.parse(futureA) - NOW)}`);
 
   const onlyFuture = paint({
     unseenCount: 5,
@@ -407,23 +407,23 @@ test("missing serverState or an empty object still show a first-pack clock", () 
   const missing = paint(undefined);
   assertVisibleClock(missing.el, missing.view);
   assert.equal(missing.view.unseen, 0);
-  assert.equal(missing.view.cap, 8);
+  assert.equal(missing.view.cap, IDLE_BACKLOG_CAP);
   assert.equal(missing.view.remaining, IDLE_INTERVAL_MS);
   assert.equal(missing.view.needsSettle, true);
 
   const empty = paint({});
   assertVisibleClock(empty.el, empty.view);
   assert.equal(empty.view.unseen, 0);
-  assert.equal(empty.view.cap, 8);
+  assert.equal(empty.view.cap, IDLE_BACKLOG_CAP);
   assert.equal(empty.view.remaining, IDLE_INTERVAL_MS);
   assert.equal(empty.view.needsSettle, true);
 
   const fromQueue = idleCountdownCopy({ idleQueueLength: 3, now: NOW });
   assert.equal(fromQueue.unseen, 3);
   assert.equal(fromQueue.full, false);
-  assert.match(fromQueue.text, /^הבא בעוד /);
+  assert.match(fromQueue.text, /^הבאה בעוד /);
 
-  const fullFromQueue = idleCountdownCopy({ idleQueueLength: 8, now: NOW });
+  const fullFromQueue = idleCountdownCopy({ idleQueueLength: IDLE_BACKLOG_CAP, now: NOW });
   assert.equal(fullFromQueue.full, true);
   assert.equal(fullFromQueue.text, IDLE_FULL_COPY);
 });
@@ -441,9 +441,9 @@ test("clock ticks one second later without hitting 00:00:00", () => {
 
   assert.equal(first.remaining, Date.parse(nextIdleAt) - NOW);
   assert.equal(later.remaining, first.remaining - 1000);
-  assert.equal(later.text, `הבא בעוד ${formatCountdown(first.remaining - 1000)}`);
-  assert.match(later.text, /^הבא בעוד /);
-  assert.doesNotMatch(later.text, /הבא בעוד 00:00:00/);
+  assert.equal(later.text, `הבאה בעוד ${formatCountdown(first.remaining - 1000)}`);
+  assert.match(later.text, /^הבאה בעוד /);
+  assert.doesNotMatch(later.text, /הבאה בעוד 00:00:00/);
   assert.equal(later.needsSettle, false);
 
   const dueState = {
@@ -518,10 +518,10 @@ test("home clock and ready copy after three starter pulls and after opening them
   assert.equal(afterGrant.full, false);
   assert.equal(afterGrant.isClock, true);
   assert.equal(afterGrant.remaining, IDLE_INTERVAL_MS);
-  assert.equal(afterGrant.text, `הבא בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`);
+  assert.equal(afterGrant.text, `הבאה בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`);
   const ready = homeIdleReadyCopy({ unseenCount: IDLE_STARTER_READY, available: true });
-  assert.equal(ready.title, `יש לכם ${IDLE_STARTER_READY} קלפים שמחכים.`);
-  assert.equal(ready.action, "פתיחת קלף");
+  assert.equal(ready.title, "יש לכם חבילה שמחכה.");
+  assert.equal(ready.action, "פתיחת חבילה");
   assert.equal(ready.settleHint, "");
   const awaiting = homeIdleReadyCopy({ unseenCount: 1, available: true, awaitingSettle: true });
   assert.equal(awaiting.settleHint, HOME_SETTLE_HINT);
@@ -539,9 +539,9 @@ test("home clock and ready copy after three starter pulls and after opening them
   assert.equal(afterOpen.full, false);
   assert.equal(afterOpen.isClock, true);
   assert.equal(afterOpen.remaining, IDLE_INTERVAL_MS);
-  assert.equal(afterOpen.text, `הבא בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`);
+  assert.equal(afterOpen.text, `הבאה בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`);
   const waiting = homeIdleReadyCopy({ unseenCount: 0, available: false });
-  assert.equal(waiting.title, "הקלף הבא בדרך.");
+  assert.equal(waiting.title, "החבילה הבאה בדרך.");
   assert.equal(waiting.action, "ממשיכים לאסוף");
 
   const atCap = idleCountdownCopy({
@@ -562,7 +562,7 @@ test("formatCountdown clamps zero and sub-second leftovers to 00:00:01", () => {
   assert.equal(formatCountdown(999), "00:00:01");
   assert.equal(formatCountdown(1000), "00:00:01");
   assert.equal(formatCountdown(1001), "00:00:02");
-  assert.equal(formatCountdown(IDLE_INTERVAL_MS), "03:00:00");
+  assert.equal(formatCountdown(IDLE_INTERVAL_MS), "06:00:00");
   for (const ms of [0, -1, -1000]) {
     assert.equal(formatCountdown(ms), "00:00:01");
     assert.notEqual(formatCountdown(ms), "00:00:00");

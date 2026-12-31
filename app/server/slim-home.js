@@ -5,7 +5,7 @@ import { slimPublicState } from "./slim-state.js";
 import { guardPool, postgresPoolOptions } from "./postgres-pool.js";
 import { newPublicBinderSlug } from "./public-binder.js";
 import { applyVisitStreak, visitStreakExtras } from "./streak-calendar.js";
-import { newReferralCode, normalizeInviteCode, referralStarGate } from "./referral.js";
+import { newReferralCode, normalizeInviteCode } from "./referral.js";
 import { studioUserAllowed } from "./studio-access.js";
 
 const { Pool } = pg;
@@ -154,6 +154,7 @@ export function sessionFromHomeRow(row) {
     unseenPulls: extras.unseenPulls || [],
     preparedPulls: extras.preparedPulls || [],
     pendingRankRewards: extras.pendingRankRewards || [],
+    prestige: extras.prestige || null,
     pendingTradeNotices: extras.pendingTradeNotices || [],
     season: extras.season || 1,
     seasonHistory: Array.isArray(extras.seasonHistory) ? extras.seasonHistory : [],

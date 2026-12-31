@@ -1,10 +1,11 @@
 import { collectionStarCount } from "./visible-sets.js";
-import { levelThresholds } from "./progression.js";
-import { IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_STARTER_READY } from "./idle-config.js";
+import { cardsForLevel, levelThresholds, UNLOCK_LEVEL } from "./progression.js";
+import { IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_PACK_SIZE, IDLE_STARTER_READY } from "./idle-config.js";
 import { publicTradeNotices } from "./trade-notices.js";
 import { publicStreakCalendar } from "./streak-calendar.js";
-import { referralStarGate } from "./referral.js";
+import { referralLevelGate } from "./referral.js";
 import { heldNumberedCopies, jerusalemDay, progressionUnique, regularInventory } from "./numbered.js";
+import { climbProgress, prestigeOf, rankNameAt } from "../public/ranks.js";
 import { currentSeasonId, publicSeasons } from "../public/seasons.js";
 import { bestLevelEver, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 
@@ -17,13 +18,15 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
   const unique = progressionUnique(inventory, session.numberedByCard || {}, (id) => idleIds.has(id));
   const ranks = shell.gameConfig?.progression?.rankNames || ["אזרח סקרן"];
   const totalLevels = Math.max(2, ranks.length);
+  const overrides = shell.gameConfig?.progression?.thresholdOverrides;
   const idleTotal = idleIds.size || shell.totals?.idleEligible || 1;
-  const thresholds = levelThresholds(idleTotal, totalLevels, shell.gameConfig?.progression?.thresholdOverrides);
-  const computedLevel = thresholds.reduce((result, threshold, index) => unique >= threshold ? index + 1 : result, 1);
-  const level = Math.max(computedLevel, Math.min(ranks.length, seasonHighestRank(session, season)));
+  const earned = Math.min(totalLevels, seasonHighestRank(session, season));
+  const thresholds = levelThresholds(idleTotal, totalLevels, overrides);
+  const climbed = climbProgress(session, unique, (id) => idleIds.has(id));
+  const computedLevel = thresholds.reduce((result, threshold, index) => climbed >= threshold ? index + 1 : result, 1);
+  const level = Math.max(computedLevel, earned);
   const avatarLevel = bestLevelEver(session, level);
-  const capped = Math.min(level, totalLevels);
-  const start = thresholds[capped - 1] ?? 0;
+  const start = thresholds[level - 1] ?? 0;
   const target = level < totalLevels ? thresholds[level] : thresholds[totalLevels - 1];
   const avatars = (shell.gameConfig?.avatars || []).map((avatar) => ({
     ...avatar,
@@ -45,10 +48,11 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
     idleCapacity: IDLE_BACKLOG_CAP,
     idleIntervalMs: IDLE_INTERVAL_MS,
     idleStarterReady: IDLE_STARTER_READY,
+    idlePackSize: IDLE_PACK_SIZE,
     nextIdleAt: session.nextIdleAt,
     idlePullCount: session.idlePullCount ?? 0,
     packAvailable: Boolean((session.unseenPulls || []).length),
-    highestRank: seasonHighestRank(session, season),
+    highestRank: earned,
     season: { ...publicSeasons(now), history: seasonHistoryOf(session) },
     loginStreak: session.loginStreak || 0,
     visitStreak: session.visitStreak || 0,
@@ -56,25 +60,29 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
     factionId: session.factionId || null,
     binderSlug: session.publicBinderSlug || null,
     referralCode: session.referralCode || null,
-    referralStars: referralStarGate(shell.gameConfig),
+    referralLevel: referralLevelGate(shell.gameConfig),
     numberedCopies: heldNumberedCopies(session),
     progression: {
       level,
       totalLevels,
       campaignLevels: ranks.length,
-      rank: ranks[level - 1] || ranks[0],
-      nextRank: level < totalLevels ? ranks[level] : null,
+      rank: rankNameAt(level, ranks),
+      nextRank: level < totalLevels ? rankNameAt(level + 1, ranks) : null,
       unique,
+      climbed,
+      prestige: prestigeOf(session).count,
+      canPrestige: level >= totalLevels && !(session.pendingRankRewards || []).length,
       start,
       target,
-      remaining: Math.max(0, target - unique),
-      percent: target ? Math.max(0, Math.min(100, Math.round((unique / target) * 100))) : 100,
+      remaining: Math.max(0, target - climbed),
+      percent: target ? Math.max(0, Math.min(100, Math.round((climbed / target) * 100))) : 100,
       teaser: shell.gameConfig?.progression?.teaser || "האם תגיעו לדרגת ראש הממשלה?",
       pendingRewards: [...(session.pendingRankRewards || [])],
     },
     pendingTradeNotices: publicTradeNotices(session),
-    tradeUnlocked: Boolean(session.tradeUnlocked) || Object.keys(inventory).length >= 15,
-    tradeUnlockTarget: 15,
+    tradeUnlocked: Boolean(session.tradeUnlocked) || avatarLevel >= UNLOCK_LEVEL,
+    tradeUnlockLevel: UNLOCK_LEVEL,
+    tradeUnlockTarget: cardsForLevel(UNLOCK_LEVEL, overrides),
     maxActiveTrades: Math.max(1, Number(process.env.MAX_ACTIVE_TRADES) || 3),
     claimedAchievementRewards: [...(session.claimedAchievementRewards || [])],
     inventory: session.inventory || {},

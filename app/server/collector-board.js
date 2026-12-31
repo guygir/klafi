@@ -42,6 +42,15 @@ export function takeNumberedBoard(allCollectors, size = COLLECTOR_BOARD_SIZE) {
   };
 }
 
+/** Prestige board: players with at least one prestige, most first, then current level, then stars. */
+export function takePrestigeBoard(allCollectors, size = COLLECTOR_BOARD_SIZE) {
+  const ranked = (Array.isArray(allCollectors) ? allCollectors : [])
+    .filter((entry) => Number(entry?.prestige) > 0)
+    .sort((a, b) => b.prestige - a.prestige || b.rankLevel - a.rankLevel || b.stars - a.stars)
+    .map((entry, index) => ({ ...entry, rank: index + 1 }));
+  return takeCollectorBoard(ranked, size);
+}
+
 /**
  * One collector board per started season, from that season's cards only (stars and unique cards).
  * Rows are { entry, inventory, numbered }: entry is the all-season board entry. A season board lists

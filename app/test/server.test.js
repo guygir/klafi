@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { createKalpiApp, CARD_HOLDER_SYNC_MS, DAY_MS, IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_STARTER_READY, RANK_TITLES, publicPartyRegister } from "../server/app.js";
+import { createKalpiApp, CARD_HOLDER_SYNC_MS, DAY_MS, IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_PACK_SIZE, IDLE_STARTER_READY, RANK_TITLES, publicPartyRegister } from "../server/app.js";
 import { createRuntimeHandler } from "../server/runtime.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -16,7 +16,7 @@ async function start(dataDir, clock, {
   debugEnabled = true,
   quizEnabled = false,
   holderWarm = false,
-  tradeUnlockMinCards = 0,
+  tradeUnlockLevel = 0,
   databaseUrl = null,
   studioSecret = null,
   studioContentPath = path.join(appRoot, "data/studio-content.json"),
@@ -45,7 +45,7 @@ async function start(dataDir, clock, {
     debugEnabled,
     quizEnabled,
     holderWarm,
-    tradeUnlockMinCards,
+    tradeUnlockLevel,
     databaseUrl,
     studioSecret,
     now: () => clock.value,
@@ -357,8 +357,8 @@ test("idle settlement caps unseen cards and acknowledges reveals safely", async 
 
   clock.value += IDLE_INTERVAL_MS;
   const next = await api(running.base, "/api/idle/settle", { token, method: "POST" });
-  assert.equal(next.body.newlySettledCount, 1);
-  assert.equal(next.body.cards.length, 1);
+  assert.equal(next.body.newlySettledCount, IDLE_PACK_SIZE);
+  assert.equal(next.body.cards.length, IDLE_PACK_SIZE);
 });
 
 test("idle settle does not credit unique, level, or faction until the pack is seen", async (t) => {
@@ -443,10 +443,11 @@ test("prepared idle pulls ignore client card choices", async (t) => {
     body: { cardId: "SYS-C-01", instanceId: "client-chosen-instance" },
   });
 
-  assert.equal(settled.body.newlySettledCount, 1);
-  assert.equal(settled.body.cards.at(-1).instanceId, scheduled.instanceId);
-  assert.equal(settled.body.cards.at(-1).cardId, scheduled.cardId);
-  assert.notEqual(settled.body.cards.at(-1).instanceId, "client-chosen-instance");
+  assert.equal(settled.body.newlySettledCount, IDLE_PACK_SIZE);
+  const pack = settled.body.cards.slice(-IDLE_PACK_SIZE);
+  assert.equal(pack[0].instanceId, scheduled.instanceId);
+  assert.equal(pack[0].cardId, scheduled.cardId);
+  assert.ok(pack.every(({ instanceId }) => instanceId !== "client-chosen-instance"));
 });
 
 test("first bootstrap grants three starter pulls and leaves returning idle progress alone", async (t) => {
@@ -476,8 +477,8 @@ test("first bootstrap grants three starter pulls and leaves returning idle progr
   boot.body.idleReturn.state.preparedPulls.forEach((pull, index) => {
     assert.equal(
       Date.parse(pull.availableAt),
-      clock.value + ((index + 1) * IDLE_INTERVAL_MS),
-      `prepared pull ${index + IDLE_STARTER_READY + 1} stays on the 3h cadence`,
+      clock.value + ((Math.floor(index / IDLE_PACK_SIZE) + 1) * IDLE_INTERVAL_MS),
+      `prepared card ${index + 1} lands with its pack`,
     );
   });
   const replay = await api(running.base, "/api/bootstrap", { token: boot.body.token });
@@ -501,7 +502,7 @@ test("first bootstrap grants three starter pulls and leaves returning idle progr
   assert.equal(afterOpen.body.state.unseenCount, 0);
   assert.equal(Date.parse(afterOpen.body.state.nextIdleAt), clock.value + IDLE_INTERVAL_MS);
   afterOpen.body.state.preparedPulls.slice(0, IDLE_BACKLOG_CAP - IDLE_STARTER_READY).forEach((pull, index) => {
-    assert.equal(Date.parse(pull.availableAt), clock.value + ((index + 1) * IDLE_INTERVAL_MS));
+    assert.equal(Date.parse(pull.availableAt), clock.value + ((Math.floor(index / IDLE_PACK_SIZE) + 1) * IDLE_INTERVAL_MS));
   });
 
   const returningDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-idle-returning-"));
@@ -567,8 +568,10 @@ test("first bootstrap grants three starter pulls and leaves returning idle progr
   assert.equal(settled.body.state.unseenCount, 1);
   assert.equal(settled.body.state.idlePullCount, 1);
   assert.equal(Date.parse(settled.body.state.nextIdleAt), clock.value + IDLE_INTERVAL_MS);
-  assert.equal(settled.body.state.preparedPulls[0].instanceId, "prepared-next");
-  assert.equal(settled.body.state.preparedPulls.length, IDLE_BACKLOG_CAP - 1);
+  // The old one-card slot becomes a whole pack at the same time; packs fill the queue up to the cap.
+  const prepared = settled.body.state.preparedPulls;
+  assert.equal(prepared.filter(({ availableAt }) => availableAt === nextAt).length, IDLE_PACK_SIZE);
+  assert.equal(prepared.length, 4 * IDLE_PACK_SIZE);
 });
 
 test("starter pulls stay inside the idle warehouse cap, cadence, and credit-on-seen rules", async (t) => {
@@ -1001,8 +1004,8 @@ test("server owns sessions, idle pulls, inventory, and persistence", async (t) =
   assert.equal(page.status, 200);
   assert.match(page.headers.get("content-type"), /^text\/html/);
   const pageHtml = await page.text();
-  assert.match(pageHtml, /פתיחת קלף/);
-  assert.match(pageHtml, /כל שלוש שעות מגיע קלף חדש/);
+  assert.match(pageHtml, /פתיחת חבילה/);
+  assert.match(pageHtml, /כל שש שעות מגיעה חבילה של שלושה קלפים/);
   const sharePage = await fetch(`${running.base}/share/LIK-M01-Q01`);
   assert.equal(sharePage.status, 200);
   assert.match(sharePage.headers.get("content-type"), /^text\/html/);
@@ -1638,8 +1641,8 @@ test("first enter of a Jerusalem day stamps the visit calendar and grants reward
     const openedPack = await api(running.base, "/api/streak/open", { token, method: "POST", body: { day: 6 } });
     assert.equal(openedPack.status, 200);
     assert.equal(openedPack.body.mode, "streak-pack");
-    assert.equal(openedPack.body.cards.length, 1);
-    assert.ok(openedPack.body.cards[0].seenAt);
+    assert.equal(openedPack.body.cards.length, IDLE_PACK_SIZE);
+    assert.ok(openedPack.body.cards.every(({ seenAt }) => seenAt), "the whole pack is credited");
     assert.equal(openedPack.body.state.streakCalendar.ladder[0].opened, true);
     const copies = openedPack.body.state.inventory[openedPack.body.cards[0].cardId];
     const openedAgain = await api(running.base, "/api/streak/open", { token, method: "POST", body: { day: 6 } });
@@ -1851,18 +1854,20 @@ test("owned-card quiz grants one extra pack per Jerusalem day", async (t) => {
   });
   assert.equal(win.status, 201);
   assert.equal(win.body.correct, true);
-  assert.equal(win.body.cards.length, 1);
+  assert.equal(win.body.cards.length, IDLE_PACK_SIZE);
   assert.equal(win.body.state.quizWonToday, true);
+  const quizIds = win.body.cards.map(({ instanceId }) => instanceId);
   const quizCardId = win.body.cards[0].cardId;
+  const quizCopies = win.body.cards.filter((item) => item.cardId === quizCardId).length;
   const quizCopiesBeforeSeen = quizCardId === cardId ? 1 : 0;
   assert.equal(win.body.state.inventory[quizCardId] ?? 0, quizCopiesBeforeSeen);
-  assert.equal(win.body.state.unseenCount, 1);
+  assert.equal(win.body.state.unseenCount, IDLE_PACK_SIZE);
   const quizSeen = await api(running.base, "/api/idle/seen", {
     token,
     method: "POST",
-    body: { instanceIds: [win.body.cards[0].instanceId] },
+    body: { instanceIds: quizIds },
   });
-  assert.equal(quizSeen.body.inventory[quizCardId], quizCopiesBeforeSeen + 1);
+  assert.equal(quizSeen.body.inventory[quizCardId], quizCopiesBeforeSeen + quizCopies);
   assert.equal(quizSeen.body.unseenCount, 0);
   const again = await api(running.base, "/api/quiz", { token });
   assert.equal(again.body.available, false);
@@ -2274,16 +2279,16 @@ test("opening one card from a full warehouse resumes the clock instead of granti
   assert.equal(after.body.state.unseenCount, IDLE_BACKLOG_CAP - 1);
   clock.value += IDLE_INTERVAL_MS;
   const later = await api(running.base, "/api/idle/settle", { token, method: "POST" });
-  assert.equal(later.body.newlySettledCount, 1, "collection resumes one interval after the open");
+  assert.equal(later.body.newlySettledCount, IDLE_PACK_SIZE, "collection resumes one interval after the open");
   // Below the cap nothing changes: a due slot is still granted as before.
   const again = await api(running.base, "/api/idle/seen", {
     token,
     method: "POST",
-    body: { instanceIds: later.body.cards.slice(0, 2).map(({ instanceId }) => instanceId) },
+    body: { instanceIds: later.body.cards.slice(0, 2 * IDLE_PACK_SIZE).map(({ instanceId }) => instanceId) },
   });
   clock.value = Date.parse(again.body.nextIdleAt) + 60_000;
   const due = await api(running.base, "/api/idle/settle", { token, method: "POST" });
-  assert.equal(due.body.newlySettledCount, 1);
+  assert.equal(due.body.newlySettledCount, IDLE_PACK_SIZE);
 });
 
 test("daily race scores today's party cards on the day they are opened, not when collected", async (t) => {
@@ -2499,7 +2504,7 @@ test("daily race board targets the saved faction and a player with no faction do
   assert.ok(Array.isArray(community.leaders));
 });
 
-test("opening a card at the full warehouse restarts the timer at exactly 3h from the open", async (t) => {
+test("opening a card at the full warehouse restarts the timer at exactly one interval from the open", async (t) => {
   const HOUR = 60 * 60 * 1000;
   const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-full-restart-"));
   const clock = { value: Date.parse("2026-09-26T06:00:00.000Z") };
@@ -2534,8 +2539,10 @@ test("opening a card at the full warehouse restarts the timer at exactly 3h from
   assert.equal((await settle()).body.newlySettledCount, 0, "no payout before the fresh 3h");
   clock.value = openedAt + IDLE_INTERVAL_MS;
   const refilled = await settle();
-  assert.equal(refilled.body.newlySettledCount, 1);
-  assert.equal(refilled.body.state.unseenCount, IDLE_BACKLOG_CAP);
+  assert.equal(refilled.body.newlySettledCount, IDLE_PACK_SIZE, "the pack lands whole, past the cap");
+  const over = IDLE_BACKLOG_CAP - 1 + IDLE_PACK_SIZE;
+  assert.equal(refilled.body.state.unseenCount, over);
+  await open(refilled.body.cards.slice(0, over - IDLE_BACKLOG_CAP).map(({ instanceId }) => instanceId));
 
   // Case 2: full for several hours (slot overdue), a settle ran while full, then open.
   clock.value += 5 * HOUR;
@@ -2547,10 +2554,11 @@ test("opening a card at the full warehouse restarts the timer at exactly 3h from
   assert.equal(lateOpen.body.nextIdleAt, new Date(openedLate + IDLE_INTERVAL_MS).toISOString());
   assert.equal((await settle()).body.newlySettledCount, 0, "no instant payout of time accrued while full");
 
-  // Case 3: backlog above the cap (a quiz reward on top of 8): 9 -> 8 is still full, 8 -> 7 restarts.
+  // Case 3: backlog above the cap (a quiz pack on top of it): back at the cap is still full, one below restarts.
   clock.value += IDLE_INTERVAL_MS;
   const eight = await settle();
-  assert.equal(eight.body.state.unseenCount, IDLE_BACKLOG_CAP);
+  await open(eight.body.cards.slice(0, eight.body.state.unseenCount - IDLE_BACKLOG_CAP).map(({ instanceId }) => instanceId));
+  assert.equal((await settle()).body.state.unseenCount, IDLE_BACKLOG_CAP);
   const quiz = await api(running.base, "/api/quiz", { token });
   assert.equal(quiz.body.available, true);
   const stored = JSON.parse(await readFile(path.join(dataDir, "state.json"), "utf8"));
@@ -2560,14 +2568,14 @@ test("opening a card at the full warehouse restarts the timer at exactly 3h from
     body: { quizId: quiz.body.quizId, answers: stored.sessions[token].currentQuiz.answers },
   });
   assert.equal(win.status, 201);
-  assert.equal(win.body.state.unseenCount, IDLE_BACKLOG_CAP + 1);
-  const nineIds = (await settle()).body.cards.map(({ instanceId }) => instanceId);
+  assert.equal(win.body.state.unseenCount, IDLE_BACKLOG_CAP + IDLE_PACK_SIZE);
+  const overIds = (await settle()).body.cards.map(({ instanceId }) => instanceId);
   clock.value += 30 * 60 * 1000;
-  const toEight = await open([nineIds[0]]);
+  const toEight = await open(overIds.slice(0, IDLE_PACK_SIZE));
   assert.equal(toEight.body.unseenCount, IDLE_BACKLOG_CAP);
   clock.value += 10 * 60 * 1000;
   const openedBelow = clock.value;
-  const toSeven = await open([nineIds[1]]);
+  const toSeven = await open([overIds[IDLE_PACK_SIZE]]);
   assert.equal(toSeven.body.unseenCount, IDLE_BACKLOG_CAP - 1);
   assert.equal(toSeven.body.nextIdleAt, new Date(openedBelow + IDLE_INTERVAL_MS).toISOString());
 });
@@ -2599,8 +2607,8 @@ test("bonus day 2026-10-11: set-gift label, one popup re-show, hidden V until cl
   assert.equal(bonusCell(fresh.body.state).checked, false);
   const freshOpen = await api(running.base, "/api/streak/open", { token: freshToken, method: "POST", body: { date: "2026-10-11" } });
   assert.equal(freshOpen.body.mode, "streak-pack");
-  assert.equal(freshOpen.body.cards.length, 1);
-  assert.equal(setOf.get(freshOpen.body.cards[0].cardId), "set-7");
+  assert.equal(freshOpen.body.cards.length, IDLE_PACK_SIZE);
+  assert.ok(freshOpen.body.cards.every(({ cardId }) => setOf.get(cardId) === "set-7"));
   assert.equal(bonusCell(freshOpen.body.state).checked, true);
   assert.equal(bonusCell(freshOpen.body.state).opened, true);
   const freshAgain = await api(running.base, "/api/streak/open", { token: freshToken, method: "POST", body: { date: "2026-10-11" } });
@@ -2616,11 +2624,11 @@ test("bonus day 2026-10-11: set-gift label, one popup re-show, hidden V until cl
   const streakAgain = await api(running.base, "/api/streak/open", { token: streaker, method: "POST", body: { day: 2 } });
   assert.equal(streakAgain.body.already, true);
   const bonusOpen = await api(running.base, "/api/streak/open", { token: streaker, method: "POST", body: { date: "2026-10-11" } });
-  assert.equal(setOf.get(bonusOpen.body.cards[0].cardId), "set-7");
+  assert.ok(bonusOpen.body.cards.every(({ cardId }) => setOf.get(cardId) === "set-7"));
   const streakState = await api(running.base, "/api/state", { token: streaker });
   const count = (prefix) => (streakState.body.instances || []).filter((item) => item.acquiredBy === prefix).length;
   assert.equal(count("streak-2"), 1);
-  assert.equal(count("date-2026-10-11"), 1);
+  assert.equal(count("date-2026-10-11"), IDLE_PACK_SIZE);
 
   // 3. Dismissed today's popup: one ack hides it for the rest of the day.
   const dismissHome = await api(running.base, "/api/home", { token: dismisser });
@@ -2660,15 +2668,15 @@ test("new-set day 2026-12-05: a December-only pack, in place of that date's own 
   for (let round = 0; round < 6; round += 1) {
     const opened = await api(running.base, "/api/streak/open", { token, method: "POST", body: { date: "2026-12-05" } });
     if (round === 0) {
-      assert.equal(opened.body.cards.length, 1);
-      assert.equal(setOf.get(opened.body.cards[0].cardId), "set-10");
+      assert.equal(opened.body.cards.length, IDLE_PACK_SIZE);
+      assert.ok(opened.body.cards.every(({ cardId }) => setOf.get(cardId) === "set-10"));
       assert.equal(opened.body.state.streakCalendar.days.find((day) => day.date === "2026-12-05").opened, true);
     } else {
       assert.equal(opened.body.already, true, "one December pack per player");
     }
   }
   const state = await api(running.base, "/api/state", { token });
-  assert.equal((state.body.instances || []).filter((item) => item.acquiredBy === "date-2026-12-05+bonus").length, 1);
+  assert.equal((state.body.instances || []).filter((item) => item.acquiredBy === "date-2026-12-05+bonus").length, IDLE_PACK_SIZE);
 });
 
 test("new-set day 2026-12-12: a השבעה-only pack, in place of that date's own prize", async (t) => {
@@ -2689,15 +2697,15 @@ test("new-set day 2026-12-12: a השבעה-only pack, in place of that date's ow
   for (let round = 0; round < 6; round += 1) {
     const opened = await api(running.base, "/api/streak/open", { token, method: "POST", body: { date: "2026-12-12" } });
     if (round === 0) {
-      assert.equal(opened.body.cards.length, 1);
-      assert.equal(setOf.get(opened.body.cards[0].cardId), "set-11");
+      assert.equal(opened.body.cards.length, IDLE_PACK_SIZE);
+      assert.ok(opened.body.cards.every(({ cardId }) => setOf.get(cardId) === "set-11"));
       assert.equal(opened.body.state.streakCalendar.days.find((day) => day.date === "2026-12-12").opened, true);
     } else {
       assert.equal(opened.body.already, true, "one השבעה pack per player");
     }
   }
   const state = await api(running.base, "/api/state", { token });
-  assert.equal((state.body.instances || []).filter((item) => item.acquiredBy === "date-2026-12-12+bonus").length, 1);
+  assert.equal((state.body.instances || []).filter((item) => item.acquiredBy === "date-2026-12-12+bonus").length, IDLE_PACK_SIZE);
 });
 
 test("new-set day 2026-12-25: a סוף השנה-only pack, in place of that date's own prize", async (t) => {
@@ -2718,15 +2726,15 @@ test("new-set day 2026-12-25: a סוף השנה-only pack, in place of that date
   for (let round = 0; round < 6; round += 1) {
     const opened = await api(running.base, "/api/streak/open", { token, method: "POST", body: { date: "2026-12-25" } });
     if (round === 0) {
-      assert.equal(opened.body.cards.length, 1);
-      assert.equal(setOf.get(opened.body.cards[0].cardId), "set-12");
+      assert.equal(opened.body.cards.length, IDLE_PACK_SIZE);
+      assert.ok(opened.body.cards.every(({ cardId }) => setOf.get(cardId) === "set-12"));
       assert.equal(opened.body.state.streakCalendar.days.find((day) => day.date === "2026-12-25").opened, true);
     } else {
       assert.equal(opened.body.already, true, "one סוף השנה pack per player");
     }
   }
   const state = await api(running.base, "/api/state", { token });
-  assert.equal((state.body.instances || []).filter((item) => item.acquiredBy === "date-2026-12-25+bonus").length, 1);
+  assert.equal((state.body.instances || []).filter((item) => item.acquiredBy === "date-2026-12-25+bonus").length, IDLE_PACK_SIZE);
 });
 
 test("bonus day 2026-10-18: set-gift label, one popup re-show, hidden V until claimed, gone after midnight", async (t) => {
@@ -2754,8 +2762,8 @@ test("bonus day 2026-10-18: set-gift label, one popup re-show, hidden V until cl
   assert.equal(bonusCell(fresh.body.state).checked, false);
   const freshOpen = await api(running.base, "/api/streak/open", { token: freshToken, method: "POST", body: { date: "2026-10-18" } });
   assert.equal(freshOpen.body.mode, "streak-pack");
-  assert.equal(freshOpen.body.cards.length, 1);
-  assert.equal(setOf.get(freshOpen.body.cards[0].cardId), "set-8");
+  assert.equal(freshOpen.body.cards.length, IDLE_PACK_SIZE);
+  assert.ok(freshOpen.body.cards.every(({ cardId }) => setOf.get(cardId) === "set-8"));
   assert.equal(bonusCell(freshOpen.body.state).checked, true);
   assert.equal(bonusCell(freshOpen.body.state).opened, true);
   const freshAgain = await api(running.base, "/api/streak/open", { token: freshToken, method: "POST", body: { date: "2026-10-18" } });
@@ -2770,11 +2778,11 @@ test("bonus day 2026-10-18: set-gift label, one popup re-show, hidden V until cl
   const streakAgain = await api(running.base, "/api/streak/open", { token: streaker, method: "POST", body: { day: 2 } });
   assert.equal(streakAgain.body.already, true);
   const bonusOpen = await api(running.base, "/api/streak/open", { token: streaker, method: "POST", body: { date: "2026-10-18" } });
-  assert.equal(setOf.get(bonusOpen.body.cards[0].cardId), "set-8");
+  assert.ok(bonusOpen.body.cards.every(({ cardId }) => setOf.get(cardId) === "set-8"));
   const streakState = await api(running.base, "/api/state", { token: streaker });
   const count = (prefix) => (streakState.body.instances || []).filter((item) => item.acquiredBy === prefix).length;
   assert.equal(count("streak-2"), 1);
-  assert.equal(count("date-2026-10-18"), 1);
+  assert.equal(count("date-2026-10-18"), IDLE_PACK_SIZE);
 
   const dismissHome = await api(running.base, "/api/home", { token: dismisser });
   assert.equal(dismissHome.body.state.streakCalendar.showPopup, true);
@@ -2879,7 +2887,7 @@ test("lifetime future clocks (Dec 2026, mid-2027, 2030): packs draw, calendar ro
   assert.equal(settle2027.body.cards.some((card) => card.cardId === "PROMO-ELECTION-0629-01"), false);
   const open2027 = await api(running.base, "/api/streak/open", { token, method: "POST", body: { date: "2027-06-16" } });
   assert.equal(open2027.status, 200);
-  assert.equal(open2027.body.cards.length, 1);
+  assert.equal(open2027.body.cards.length, IDLE_PACK_SIZE);
 
   // Jump to 2027-10-27: Election Day promo must NEVER repeat in 2027
   clock.value = Date.parse("2027-10-27T10:00:00.000Z");
@@ -2898,7 +2906,7 @@ test("lifetime future clocks (Dec 2026, mid-2027, 2030): packs draw, calendar ro
   assert.equal(home2030.body.state.streakCalendar.today, "2030-03-10");
   const open2030 = await api(running.base, "/api/streak/open", { token, method: "POST", body: { date: "2030-03-10" } });
   assert.equal(open2030.status, 200);
-  assert.equal(open2030.body.cards.length, 1);
+  assert.equal(open2030.body.cards.length, IDLE_PACK_SIZE);
 });
 
 test("open-all sequential per-card /api/idle/seen is idempotent across mid-sequence refresh and credits accurately", async (t) => {

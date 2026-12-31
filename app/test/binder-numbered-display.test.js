@@ -39,7 +39,7 @@ test("regular + opened numbered tile gets the gold # corner ribbon", () => {
 });
 
 test("binder header: regular-only count copy and the gold numbered line", () => {
-  assert.match(app, /קלפים רגילים במשחק/);
+  assert.match(app, /קלפים רגילים/);
   assert.match(app, /count === 1 \? "1 ממוספר!" : `\$\{count\} ממוספרים!`/);
 });
 
