@@ -25,7 +25,8 @@
         "set-9",
         "set-10",
         "set-11",
-        "set-12"
+        "set-12",
+        "set-13"
       ],
       "numberedCopiesByRarity": {
         "set-7": { "Common": 0, "Uncommon": 2, "Rare": 1 },
@@ -33,7 +34,8 @@
         "set-9": { "Common": 0, "Uncommon": 2, "Rare": 1 },
         "set-10": { "Common": 0, "Uncommon": 2, "Rare": 1 },
         "set-11": { "Common": 0, "Uncommon": 2, "Rare": 1 },
-        "set-12": { "Common": 0, "Uncommon": 2, "Rare": 1 }
+        "set-12": { "Common": 0, "Uncommon": 2, "Rare": 1 },
+        "set-13": { "Common": 0, "Uncommon": 2, "Rare": 1 }
       },
       "numberedEvery": 30,
       "releaseLevelIncrements": {
@@ -69,14 +71,12 @@
         "סגן רוה״מ",
         "ראש הממשלה"
       ],
-      "thresholdOverrides": {
-        "15": 120
-      },
+      "thresholdOverrides": {},
       "teaser": "האם תגיעו לדרגת ראש הממשלה?",
-      "reward": "קלף בונוס מיידי"
+      "reward": "חבילת בונוס מיידית"
     },
     "referral": {
-      "stars": 15
+      "level": 4
     },
     "pack": {
       "pityAfter": 4,
@@ -163,7 +163,7 @@
         },
         {
           "id": "set-9",
-          "weight": 187,
+          "weight": 292,
           "includeEventCards": false,
           "rarities": {
             "Common": 68,
@@ -173,7 +173,7 @@
         },
         {
           "id": "set-10",
-          "weight": 189,
+          "weight": 175,
           "includeEventCards": false,
           "rarities": {
             "Common": 67,
@@ -183,7 +183,7 @@
         },
         {
           "id": "set-11",
-          "weight": 362,
+          "weight": 323,
           "includeEventCards": false,
           "rarities": {
             "Common": 68,
@@ -193,7 +193,17 @@
         },
         {
           "id": "set-12",
-          "weight": 262,
+          "weight": 198,
+          "includeEventCards": false,
+          "rarities": {
+            "Common": 67,
+            "Uncommon": 25,
+            "Rare": 8
+          }
+        },
+        {
+          "id": "set-13",
+          "weight": 304,
           "includeEventCards": false,
           "rarities": {
             "Common": 67,
@@ -320,6 +330,16 @@
         "runtimeState": "active",
         "runtimeAvailableFrom": "2026-12-25T00:00:00+02:00",
         "plannedPublishAt": "2026-12-24T22:00:00.000Z",
+        "launchGate": "blocked"
+      },
+      {
+        "id": "set-13",
+        "nameHe": "שנה חדשה",
+        "order": 19,
+        "tier": "objective",
+        "runtimeState": "active",
+        "runtimeAvailableFrom": "2027-01-01T00:00:00+02:00",
+        "plannedPublishAt": "2026-12-31T22:00:00.000Z",
         "launchGate": "blocked"
       },
       {

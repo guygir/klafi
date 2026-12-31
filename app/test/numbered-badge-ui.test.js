@@ -7,7 +7,7 @@ const css = await readFile(new URL("../public/styles.css", import.meta.url), "ut
 
 test("numbered badge count is drawn on the # everywhere the badge renders (minimum 1), no separate chip", () => {
   assert.match(app, /function badgeCountOf\(badge\) \{\n  return badge\?\.earned && badge\.id === "numbered-first" \? Math\.max\(1,/);
-  assert.equal((app.match(/count: badgeCountOf\(badge\)/g) || []).length, 2, "binder medal row + achievements page");
+  assert.equal((app.match(/count: badgeCountOf\((?:badge|numbered)\)/g) || []).length, 2, "album header + achievements page");
   assert.match(app, /class="badge-count"/);
   assert.doesNotMatch(app, /achievement-count/);
 });

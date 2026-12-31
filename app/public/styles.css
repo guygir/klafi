@@ -636,6 +636,8 @@ h1 {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
+  /* "1 / 3" reads card 1 of 3; right-to-left text would show it as "3 / 1". */
+  direction: ltr;
 }
 
 .rip-stage {
@@ -2174,7 +2176,7 @@ img.mini-art {
 .dialog-close {
   position: absolute;
   top: 9px;
-  right: 12px;
+  left: 12px;
   width: 34px;
   height: 34px;
   border: 0;
@@ -2188,8 +2190,7 @@ img.mini-art {
 #advocacy-dialog .dialog-close,
 .policy-dialog .dialog-close {
   top: 4px;
-  right: 8px;
-  left: auto;
+  left: 8px;
   width: 36px;
   height: 36px;
   min-width: 36px;
@@ -2595,14 +2596,6 @@ img.mini-art {
 .profile-recovery-note strong {
   color: var(--ink);
   font-weight: 700;
-}
-.profile-recovery-note .tip-star {
-  color: #a97c19;
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1;
-  margin-inline-start: 2px;
-  vertical-align: -2px;
 }
 .profile-recovery-row { margin-bottom: 14px; }
 .profile-recovery-row input {
@@ -5498,9 +5491,6 @@ body {
   gap: 8px;
   min-width: 0;
 }
-.trade-slot-scope.has-season {
-  grid-template-columns: minmax(84px, 0.4fr) minmax(0, 1fr);
-}
 .trade-mode-btn {
   min-height: 40px;
   padding: 8px 12px;
@@ -5904,7 +5894,6 @@ body {
   font: inherit;
   font-size: 8px;
   line-height: 1.2;
-  text-overflow: ellipsis;
   white-space: normal;
 }
 
@@ -6774,7 +6763,7 @@ body {
 }
 .streak-calendar-board {
   direction: ltr;
-  padding: 8px 8px 28px;
+  padding: 8px;
   padding-inline-start: 8px;
   border: 1px solid color-mix(in srgb, var(--rule) 55%, var(--paper-deep));
   background: var(--paper-deep);
@@ -6945,6 +6934,9 @@ body {
   grid-template-rows: auto 1fr auto;
   align-items: center;
   justify-items: center;
+  /* A set width: without it the 48px minimum also widens the cell over the next day on phones. */
+  box-sizing: border-box;
+  width: 100%;
   aspect-ratio: 1;
   min-height: 48px;
   padding: 3px 2px 2px;
@@ -6974,15 +6966,16 @@ body {
 .streak-cell.is-checked .streak-cell-day {
   background: color-mix(in srgb, var(--civic) 12%, var(--paper));
 }
-.streak-cell-month {
-  position: absolute;
-  top: 3px;
-  right: 2px;
-  z-index: 2;
-  margin: 3px 0 0;
-  color: var(--ink);
-  font: 700 10px/1 "IBM Plex Sans Hebrew", "IBM Plex Sans", sans-serif;
-  letter-spacing: 0;
+.streak-cell-day.has-month { display: flex; gap: 2px; justify-content: center; width: auto; padding: 0 4px; border-radius: 8px; white-space: nowrap; }
+.streak-cell-month { font: inherit; }
+/* Phones: day boxes are about 38px wide, so the prize sits below the day number and the month name is smaller. */
+#streak-calendar .streak-cell-day { z-index: 4; }
+@media (max-width: 520px) {
+  #streak-calendar .streak-cell-bonus-label { padding: 2px; }
+  #streak-calendar .streak-cell-bonus-label b { font-size: 9px; }
+  #streak-calendar .streak-cell-bonus-label small { font-size: 6.5px; }
+  #streak-calendar .streak-cell-prize:not(.streak-cell-bonus) { inset: 15px 0 0; }
+  #streak-calendar .streak-cell.has-date-prize .streak-cell-prize:not(.streak-cell-bonus) .streak-cell-pack { max-height: 32px; width: auto; }
 }
 .streak-redeem {
   display: inline-flex;
@@ -7430,7 +7423,8 @@ body {
 .achievement-tiers {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
   margin: 4px 0 6px;
 }
@@ -7645,7 +7639,7 @@ body {
 #dialog-card .binder-numbered-ribbon::before { bottom: 13px; right: -20px; width: 92px; font-size: 12px; line-height: 18px; }
 .binder-numbered-line {
   display: block;
-  color: #b8862f;
+  color: #a0700f;
   font-weight: 900;
   text-shadow: 0 1px 0 rgba(255, 246, 214, 0.8);
 }
@@ -8004,4 +7998,108 @@ body {
 @media (min-width: 720px) {
   .home-poll-list { grid-template-columns: 1fr 1fr; }
   .home-poll + .home-poll::before { inset-block: 0; inset-inline: -12px auto; border-top: 0; border-inline-start: 1px solid rgba(44, 51, 48, 0.18); }
+}
+
+/* The flame keeps a full-size touch area outside the picture, so the middle of the picture opens the profile. */
+.level-streak { pointer-events: none; }
+.level-streak::after { content: ""; position: absolute; inset: -12px -6px 6px 6px; pointer-events: auto; }
+.level-title { cursor: pointer; }
+
+/* A long name ends with three dots, and gets more room where there is some. */
+#player-name-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 900px) { #app .player-name { max-width: 300px; } }
+
+/* The picture in a table row never gives up its width to a long name. */
+.collector-face { flex: 0 0 36px; }
+
+.streak-redeem { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+.streak-redeem:disabled { min-height: 32px; padding: 3px 12px; font-size: 13px; }
+
+.pick-faction,
+.binder-clear-filters {
+  display: block;
+  width: fit-content;
+  min-height: 44px;
+  margin: 10px 0 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--civic);
+  color: #fff;
+  font: 600 14px/1.2 "IBM Plex Sans Hebrew", sans-serif;
+  cursor: pointer;
+}
+.binder-clear-filters { margin-inline: auto; }
+
+/* Cards that just came out of a pack. */
+.binder-slot.is-fresh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--foil, #c4a35a), inset 0 0 22px rgba(196, 163, 90, 0.75);
+  pointer-events: none;
+  animation: fresh-card 1.5s ease-in-out 4;
+}
+@keyframes fresh-card { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .binder-slot.is-fresh::after { animation: none; } }
+
+/* Prestige: the same moving gradient as the line about the prime minister, behind the words. */
+#app .prestige-open {
+  background: linear-gradient(90deg, #1b5f59, #2c8a80, #b5862b, #2c8a80, #1b5f59);
+  background-size: 260% 100%;
+  box-shadow: 0 0 0 1px rgba(196, 163, 90, 0.75), 0 3px 12px rgba(196, 163, 90, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  font-weight: 700;
+  animation: level-teaser-shine 4.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { #app .prestige-open { animation: none; } }
+
+/* No cards to show: the note takes the album's place instead of waiting under an empty one. */
+#app #binder-view.view.active .binder-grid:empty { display: none; }
+
+/* Classic home centers the strip and shrinks the block to its text: keep the bar wide enough beside the prestige button. */
+.app-shell.home-active .level-progress-block:has(> .prestige-open:not([hidden])) { grid-template-columns: minmax(56px, 1fr) auto; }
+#app .level-track b { white-space: nowrap; }
+
+.achievement-archive-note { flex: 0 0 auto; margin: 2px 0 8px; font-size: 13px; line-height: 1.4; opacity: .8; }
+.achievement-archive-note[hidden] { display: none; }
+@media (max-width: 480px) { #app .achievement-tiers button { flex-direction: column; gap: 3px; min-height: 48px; padding: 4px 2px; } }
+#app #level-progress-count[hidden] { display: none; }
+.achievement-stars { flex: 0 0 auto; color: #8a6d2c; font-size: 15px; line-height: 1; letter-spacing: 1px; }
+#app .prestige-open { white-space: nowrap; }
+
+/* A prize is waiting on the achievements page. */
+.has-prize { position: relative; }
+.has-prize::after { content: ""; position: absolute; top: 5px; left: calc(50% - 20px); width: 9px; height: 9px; border: 2px solid var(--paper); border-radius: 50%; background: #c2185b; }
+[data-achievement-tier].has-prize::after { top: -4px; left: -3px; }
+/* No pack to open yet: a status line, not a button. */
+#app #home-view .action-dock > #open-pack.is-waiting:disabled { background: none; border-color: transparent; box-shadow: none; color: inherit; opacity: .75; cursor: default; }
+
+/* Design review, set 13 launch. */
+#app .achievement-track b, #app .achievement-badge .achievement-track b { inset: 2px 0; width: max-content; margin-inline: auto; padding: 0 8px; border-radius: 99px; background: var(--paper); color: var(--ink); text-shadow: none; }
+.challenge-hist { padding-inline: 10px; }
+.challenge-hist-axis { color: rgba(26, 31, 28, 0.78); }
+.leaderboard-list > .collector-row:not(.numbered-row) > span:not(.collector-face) { flex: 1 1 auto; text-align: start; }
+.streak-redeem.is-ready { border-color: #b58a34; background: #e8c874; color: #2c2415; box-shadow: none; }
+#streak-dialog-ok { position: sticky; bottom: 0; z-index: 5; }
+#level-next { text-wrap: balance; }
+#profile-dialog .profile-error:empty { min-height: 0; margin: 0; }
+#trade-compose select, .trade-board-toolbar select, .profile-faction .faction-pick-row select {
+  padding-left: 34px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%233c3026' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") left 12px center / 12px no-repeat;
+}
+.league-setup { max-width: 560px; }
+.league-desk .work-note { font-size: 13px; }
+/* The rays fade out instead of ending in a hard rectangle. */
+.walkout-sunburst { -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent); mask-image: radial-gradient(closest-side, #000 45%, transparent); }
+/* Short desktop windows: the whole card dialog fits, with air under its last button. */
+@media (min-width: 900px) and (max-height: 860px) { #app .card-dialog#card-dialog .kalpi-card { width: min(300px, 100%); } }
+.faction-hist .faction-party-plot + .challenge-hist-axis span { overflow: visible; font-size: 10px; white-space: nowrap; }
+@media (min-width: 900px) and (max-height: 860px) {
+  #profile-dialog .avatar-picker img { width: 64px; height: 64px; margin-inline: auto; }
+  #streak-dialog #streak-ladder-redeem:disabled { display: none; }
 }

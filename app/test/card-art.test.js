@@ -61,10 +61,10 @@ test("decode rejection still counts as loaded; empty url list is ready", async (
 test("every rip path gates the reveal on card art", async () => {
   const js = await readFile(new URL("../public/app.js", import.meta.url), "utf8");
   const open = js.slice(js.indexOf("async function openIdleReturnOnce"), js.indexOf("const STUDIO_DEBUG_LABEL"));
-  const gateAt = open.indexOf("await cardArtGate([selected])");
-  assert.ok(gateAt > 0 && gateAt < open.indexOf("playHomePackRip()"), "idle open waits for art before the rip");
-  assert.match(open, /if \(!cardArtReady\(\[selected\]\)\) \{\n\s+elements\.openPack\.textContent = "פותחים…";/);
-  const rips = js.split("playHomePackRip()").length - 2; // minus the definition
+  const gateAt = open.indexOf("await cardArtGate([opened[0]])");
+  assert.ok(gateAt > 0 && gateAt < open.indexOf("playHomePackRip(opened.length)"), "idle open waits for art before the rip");
+  assert.match(open, /if \(!cardArtReady\(\[opened\[0\]\]\)\) \{\n\s+elements\.openPack\.textContent = "פותחים…";/);
+  const rips = js.split("playHomePackRip(").length - 2; // minus the definition
   const gates = (js.match(/await cardArtGate\(/g) || []).length;
   assert.equal(gates, rips, "one art gate per rip call site");
   assert.match(js, /if \(url\) cardArt\.preload\(url\);/, "home prefetch shares the gate cache");
@@ -79,7 +79,7 @@ test("gate preloads at high priority; binder bulk art waits for warehouse art", 
 test("boot warmup loads waiting cards' art before the bulk playable art", async () => {
   const js = await readFile(new URL("../public/boot-warmup.js", import.meta.url), "utf8");
   const fn = js.slice(js.indexOf("async function prefetchPlayableArt"));
-  assert.ok(fn.indexOf('artImage(card, "high")') < fn.indexOf("if (!waitingIds.has(card.id)) artImage(card)"));
+  assert.ok(fn.indexOf('artImage(card, "high")') < fn.indexOf("if (Number(owned[card.id]) > 0) artImage(card, null, true)"), "then only the small copies of owned cards");
   assert.match(fn, /await Promise\.race\(\[waitFor, new Promise\(\(resolve\) => setTimeout\(resolve,/, "the bulk wait is capped");
   assert.match(js, /window\.__kalpiWarmup\.releaseArt = /);
   const app = await readFile(new URL("../public/app.js", import.meta.url), "utf8");

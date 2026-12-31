@@ -7,8 +7,9 @@
 import { IDLE_BACKLOG_CAP } from "./idle-config.js";
 import { collectionStars, numberedHeldByCard } from "./stars.js";
 import { heldNumberedCopies, regularInventoryOf } from "./numbered.js";
-import { seasonById, seasonNameHe, seasonOfCard, seasonOfSet, startedSeasons } from "../public/seasons.js";
-import { seasonHistoryOf, sessionSeason } from "./session-season.js";
+import { seasonById, seasonOfCard, seasonOfSet, startedSeasons } from "../public/seasons.js";
+import { prestigeOf } from "../public/ranks.js";
+import { bestLevelEver, seasonHistoryOf, sessionSeason } from "./session-season.js";
 
 export const ACHIEVEMENT_TIERS = Object.freeze(["simple", "medium", "hard"]);
 /** A catalog row with this rule and no setId expands to one badge per pullable release set. */
@@ -97,15 +98,12 @@ export function expandAchievementCatalog(catalog = [], cards = [], releaseSets =
       }));
     }
     if (PER_SEASON_RULES.has(definition.rule) && !definition.season) {
-      return seasons.map((season) => (season === 1
-        ? { ...definition, season: 1, seasonScoped: true }
-        : {
-          ...definition,
-          id: `${definition.id}:s${season}`,
-          season,
-          seasonScoped: true,
-          nameHe: `${definition.nameHe || definition.name || definition.id} · ${seasonNameHe(season)}`,
-        }));
+      return seasons.map((season) => ({
+        ...definition,
+        id: season === 1 ? definition.id : `${definition.id}:s${season}`,
+        season,
+        seasonScoped: true,
+      }));
     }
     const season = definitionSeason(definition, cards);
     return [season ? { ...definition, season } : definition];
@@ -114,7 +112,7 @@ export function expandAchievementCatalog(catalog = [], cards = [], releaseSets =
 
 /** Level the session reached in a season: the live rank in its own season, the archive otherwise. */
 export function seasonLevel(session, season) {
-  if (sessionSeason(session) === season) return Math.max(1, session?.highestRank || 1);
+  if (sessionSeason(session) === season) return prestigeOf(session).count ? bestLevelEver(session) : Math.max(1, session?.highestRank || 1);
   return seasonHistoryOf(session).find((entry) => entry.season === season)?.level || 1;
 }
 
@@ -223,6 +221,7 @@ export function achievementMeasures(session, cards, extra = {}, { countNumbered 
     streakPrizeSkipped: session.streakPrizeSkipped ? 1 : 0,
     recycle: Number(session.eventCounts?.card_recycled) > 0 ? 1 : 0,
     league: extra.league ? 1 : 0,
+    prestige: prestigeOf(session).count,
     ownedIds,
     setOwned: cards.reduce((owned, card) => {
       if (card.idleEligible && !card.eventOnly && card.releaseSetId && Number(inventory[card.id]) > 0) {

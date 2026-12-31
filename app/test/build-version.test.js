@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SEASON_2_FIRST_PR, deriveVersion, highestPrRef, stampIndexHtml, versionLabel } from "../../scripts/build-version.mjs";
+import { SEASON_2_FIRST_PR, V3_FIRST_PR, deriveVersion, highestPrRef, stampIndexHtml, versionLabel } from "../../scripts/build-version.mjs";
 
 test("version: squash-merge commit message wins", () => {
   assert.deepEqual(deriveVersion({ env: { VERCEL_GIT_COMMIT_MESSAGE: "Heard-you invite line (#158)", VERCEL_GIT_PULL_REQUEST_ID: "3" }, gitLog: "x (#200)" }), { version: "v1.158", source: "commit-message" });
@@ -26,6 +26,11 @@ test("version: Season 2 starts at v2.0 on its launch PR", () => {
   assert.equal(versionLabel(SEASON_2_FIRST_PR), "v2.0");
   assert.equal(versionLabel(SEASON_2_FIRST_PR + 4), "v2.4");
   assert.deepEqual(deriveVersion({ env: { VERCEL_GIT_PULL_REQUEST_ID: String(SEASON_2_FIRST_PR) }, gitLog: "" }), { version: "v2.0", source: "pull-request-id" });
+});
+test("version: the January 2027 launch PR reads v3.0.0, and later PRs count up from it", () => {
+  assert.equal(versionLabel(V3_FIRST_PR - 1), `v2.${V3_FIRST_PR - 1 - SEASON_2_FIRST_PR}`);
+  assert.equal(versionLabel(V3_FIRST_PR), "v3.0.0");
+  assert.equal(versionLabel(V3_FIRST_PR + 2), "v3.0.2");
 });
 test("version: stamps only the meta tag", () => {
   const html = '<head>\n  <meta name="klafi-version" content="" />\n  <script src="/app.js?v=abc"></script>';

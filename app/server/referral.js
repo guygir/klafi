@@ -1,12 +1,13 @@
+import { UNLOCK_LEVEL } from "./progression.js";
+
 /** Public invite codes. Not the session token. */
 export const REFERRAL_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const REFERRAL_CODE_LENGTH = 8;
-export const DEFAULT_REFERRAL_STARS = 15;
 
-export function referralStarGate(config) {
-  const value = Number(config?.referral?.stars);
-  if (Number.isInteger(value) && value > 0 && value <= 10000) return value;
-  return DEFAULT_REFERRAL_STARS;
+/** The level an invited friend must reach before the inviter gets a pack. */
+export function referralLevelGate(config) {
+  const value = Number(config?.referral?.level);
+  return Number.isInteger(value) && value >= 1 && value <= 15 ? value : UNLOCK_LEVEL;
 }
 
 export function normalizeInviteCode(value) {

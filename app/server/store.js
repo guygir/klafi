@@ -1,5 +1,5 @@
 import { currentSeasonId } from "../public/seasons.js";
-import { seasonHighestRank } from "./session-season.js";
+import { bestLevelEver, seasonHighestRank } from "./session-season.js";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -41,7 +41,8 @@ import {
   tradeRecordFromSides,
   validateTradeShape,
 } from "./trade-core.js";
-import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
+import { prestigeOf } from "../public/ranks.js";
+import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard, takePrestigeBoard } from "./collector-board.js";
 import { dailyRaceScore, raceTargetForSavedFaction, visibleDailyRaceLeaders } from "./daily-race.js";
 
 /**
@@ -279,6 +280,10 @@ export class JsonStore {
       referralRewardedAt: session.referralRewardedAt || null,
       inventory: session.inventory || {},
       numberedByCard: numberedHeldByCard(session),
+      highestRank: session.highestRank || 1,
+      season: session.season,
+      seasonHistory: session.seasonHistory,
+      prestige: session.prestige,
     }));
   }
 
@@ -750,11 +755,10 @@ export class JsonStore {
     return reservedOfferCopies(this.state.trades, sessionToken, cardId, at);
   }
 
-  async listTrades(token, { tradeUnlockMinCards = 0 } = {}) {
+  async listTrades(token, { tradeUnlockLevel = 0 } = {}) {
     const current = this.getSession(token);
-    const currentUnlocked = tradeUnlockMinCards <= 0
-      || Boolean(current?.tradeUnlocked)
-      || Object.keys(current?.inventory || {}).length >= tradeUnlockMinCards;
+    const currentUnlocked = Boolean(current?.tradeUnlocked)
+      || bestLevelEver(current || {}) >= tradeUnlockLevel;
     const hidden = new Set(current?.hiddenTradeIds || []);
     return this.state.trades
       .filter((trade) => trade.status === "open" || trade.ownerToken === token || trade.acceptedBy === token)
@@ -793,6 +797,7 @@ export class JsonStore {
         loginStreak: session.loginStreak || 0,
         visitStreak: session.visitStreak || 0,
         rankLevel: seasonHighestRank(session, currentSeasonId()),
+        prestige: prestigeOf(session).count,
         binderSlug: session.publicBinderSlug || null,
       } }));
     const allCollectors = rows.map(({ entry }) => entry)
@@ -802,6 +807,7 @@ export class JsonStore {
     const collectorsBySeason = collectorBoardsBySeason(rows.map(({ entry, session }) => (
       { entry, inventory: session.inventory, numbered: numberedHeldByCard(session) }
     )), cardsById, now);
+    collectorsBySeason.prestige = takePrestigeBoard(allCollectors);
     const numberedBoard = takeNumberedBoard(allCollectors);
     const factions = factionStandingsFromCollectors(allCollectors);
     const partyIds = [...new Set(cards.filter(({ set }) => set !== "SYS" && !String(set).startsWith("special-")).map(({ set }) => set))].sort();
@@ -817,6 +823,7 @@ export class JsonStore {
           loginStreak: session.loginStreak || 0,
           visitStreak: session.visitStreak || 0,
           rankLevel: seasonHighestRank(session, currentSeasonId()),
+        prestige: prestigeOf(session).count,
           binderSlug: session.publicBinderSlug || null,
           cards: dailyRaceScore(session.instances, day, targetPartyId, cardsById),
         }))
@@ -909,6 +916,7 @@ export class JsonStore {
         loginStreak: session?.loginStreak || 0,
         visitStreak: session?.visitStreak || 0,
         rankLevel: seasonHighestRank(session, currentSeasonId()),
+        prestige: prestigeOf(session).count,
         binderSlug: session?.publicBinderSlug || null,
         ...score,
       };

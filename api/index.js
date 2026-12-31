@@ -28,6 +28,7 @@ export const config = {
     "docs/intake/research/set10-wip-pool.json",
     "docs/intake/research/set11-wip-pool.json",
     "docs/intake/research/set12-wip-pool.json",
+    "docs/intake/research/set13-wip-pool.json",
     "app/server/**",
   ],
 };

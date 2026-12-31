@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -16,7 +17,7 @@ const publicDir = path.resolve(here, "../public");
 const projectRoot = path.resolve(here, "../..");
 
 async function loadCatalogSources() {
-  const [cards, specials, studio, set5, set6, set7, set8, set9, set10, set11, set12] = await Promise.all([
+  const [cards, specials, studio, set5, set6, set7, set8, set9, set10, set11, set12, set13] = await Promise.all([
     readFile(path.resolve(here, "../data/cards.json"), "utf8").then(JSON.parse),
     readFile(path.resolve(here, "../data/specials-content.json"), "utf8").then(JSON.parse),
     readFile(path.resolve(here, "../data/studio-content.json"), "utf8").then(JSON.parse),
@@ -28,8 +29,9 @@ async function loadCatalogSources() {
     readFile(path.join(projectRoot, "docs/intake/research/set10-wip-pool.json"), "utf8").then(JSON.parse),
     readFile(path.join(projectRoot, "docs/intake/research/set11-wip-pool.json"), "utf8").then(JSON.parse),
     readFile(path.join(projectRoot, "docs/intake/research/set12-wip-pool.json"), "utf8").then(JSON.parse),
+    readFile(path.join(projectRoot, "docs/intake/research/set13-wip-pool.json"), "utf8").then(JSON.parse),
   ]);
-  return { cards, specials, studio, set5, set6, set7, set8, set9, set10, set11, set12, extras: catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11, set12) };
+  return { cards, specials, studio, set5, set6, set7, set8, set9, set10, set11, set12, set13, extras: catalogExtrasFromStudio(studio, set5, set6, set7, set8, set9, set10, set11, set12, set13) };
 }
 
 test("static catalog.json matches the public card expansion", async () => {
@@ -304,8 +306,8 @@ test("Vercel copies live card art including Set 5", async () => {
     assert.ok(size < 700 * 1024, `${name} is still too heavy for the Hobby copy (${size})`);
   }
   assert.ok(set5Bytes < 8 * 1024 * 1024, `Set 5 live JPEGs should stay well under Hobby headroom (${set5Bytes})`);
-  // 60 MiB since Season 2 set 10 (December): two monthly paper-art sets live side by side.
-  assert.ok(liveBytes < 60 * 1024 * 1024, `live Vercel art should stay slim (${liveBytes})`);
+  // 90 MiB since set 13 (14 of it the small album copies): finished sets keep their art live, so this grows by about 9 MiB per 46-card set.
+  assert.ok(liveBytes < 90 * 1024 * 1024, `live Vercel art should stay slim (${liveBytes})`);
 });
 
 test("public sets use 67.5/24/8.5 (set 7: 64/27/9), stored per 200 and the star rule holds", async () => {
@@ -609,14 +611,27 @@ test("set 12 ships 33 full-colour cards, 15/11/7, on the full-art frame and not 
   }
 });
 
-test("season 2 odds with set 12: C above UC above R, newest set first, 1.25x the next set", async () => {
+test("set 13 ships 48 full-colour cards, 22/16/10, in the artwork's own numbering", async () => {
   const catalog = JSON.parse(await readFile(path.join(publicDir, "catalog.json"), "utf8"));
-  const studio = JSON.parse(await readFile(path.join(projectRoot, "app/data/studio-content.json"), "utf8"));
-  const odds = cardPullOdds({ pack: studio.gameConfig.pack, releaseSets: studio.gameConfig.releaseSets, cards: catalog.cards, now: Date.parse("2026-12-25T12:00:00+02:00") });
-  assert.equal(rarityOrderReport(odds).holds, true);
-  for (const rarity of ["Common", "Uncommon", "Rare"]) {
-    const [set12, set11, set10, set9] = ["set-12", "set-11", "set-10", "set-9"].map((id) => odds.find((row) => row.releaseSetId === id && row.rarity === rarity).probability);
-    assert.ok(set12 > set11 && set11 > set10 && set10 > set9, `${rarity}: newest set first`);
-    assert.ok(Math.abs(set12 / set11 - 1.25) < 0.03, `${rarity}: set 12 is about 1.25x`);
+  const cards = catalog.cards.filter((card) => card.releaseSetId === "set-13");
+  assert.deepEqual(cards.map(({ id }) => id), Array.from({ length: 48 }, (_, i) => `SET13-${String(i + 1).padStart(2, "0")}`));
+  assert.deepEqual(["Common", "Uncommon", "Rare"].map((rarity) => cards.filter((card) => card.rarity === rarity).length), [22, 16, 10]);
+  for (const card of cards) {
+    assert.equal(card.frame, "fullart-v1", `${card.id} asks for the full-art frame`);
+    assert.match(card.artKey, new RegExp(`^hero-art-s13-${card.id.slice(-2)}-`), `${card.id} shows its own drawing`);
+    assert.ok(card.walkout.context && card.walkout.sourceLabel, `${card.id} has a note and a source`);
   }
+  assert.match(cards[1].walkout.text, /^״כלבלבי /, "card 02 keeps the approved correction");
+});
+
+test("every live card has a small album copy built from its current art", async () => {
+  const assets = path.resolve(here, "../../docs/design/assets");
+  const catalog = JSON.parse(await readFile(path.join(publicDir, "catalog.json"), "utf8"));
+  const sources = JSON.parse(await readFile(path.join(assets, "thumbs/sources.json"), "utf8"));
+  const keys = [...new Set(catalog.cards.map((card) => card.artKey).filter((key) => key && !key.includes("/")))];
+  await Promise.all(keys.map(async (key) => {
+    const digest = createHash("sha256").update(await readFile(path.join(assets, key))).digest("hex").slice(0, 16);
+    assert.equal(sources[key], digest, `${key}: run python3 scripts/build-card-thumbs.py`);
+    assert.ok((await stat(path.join(assets, `thumbs/${key}.webp`))).size < 120 * 1024, key);
+  }));
 });

@@ -65,9 +65,9 @@ test("every playable card carries a checkable source and a human label", async (
 });
 
 test("known-pending source allowlist only names cards that still need it", async () => {
-  const { runtime } = await playableCards();
+  const { runtime, staticCards } = await playableCards();
   for (const id of KNOWN_PENDING_SOURCE_IDS) {
-    const card = runtime.find((entry) => entry.id === id);
+    const card = [...runtime, ...staticCards].find((entry) => entry.id === id);
     assert.ok(card, `${id} is allowlisted but not a playable card`);
     assert.ok(sourceProblems(card).length, `${id} now has a source; remove it from KNOWN_PENDING_SOURCE_IDS`);
   }

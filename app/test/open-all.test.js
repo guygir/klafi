@@ -20,9 +20,9 @@ test("open-all button exists in index.html and is wired in app.js with RTL Hebre
   assert.match(js, /elements\.openAllPacks\?\.addEventListener\("click", openAllIdleCards\)/);
 
   const home = js.slice(js.indexOf("function renderHome()"), js.indexOf("function shuffled("));
-  assert.match(home, /const showAll = unseen >= 2;/);
+  assert.match(home, /const showAll = openings >= 2;/);
   assert.match(home, /elements\.openAllPacks\.hidden = !showAll;/);
-  assert.ok(home.includes("`פתחו הכל (${unseen})`"));
+  assert.ok(home.includes("`פתחו הכל (${openings})`"));
 
   const openAll = js.slice(js.indexOf("async function openAllIdleCards()"), js.indexOf("async function revealReferralPack("));
   assert.match(openAll, /await hydrateIdleQueue\(\)/);

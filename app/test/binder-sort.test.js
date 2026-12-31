@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   BINDER_SORT_LABELS,
@@ -74,4 +75,15 @@ test("כמות with no inventory does not invent counts and stays on מספר ב
   ];
   const sorted = sortBinderCards(catalog, { sort: "כמות", catalog, inventory: {} });
   assert.deepEqual(sorted.map((item) => item.id), ["a1", "a2", "b"]);
+});
+
+test("מספר בסדרה follows the number printed on the card, not the politician's place on the party list", async () => {
+  const { cards } = JSON.parse(await readFile(new URL("../public/catalog.json", import.meta.url), "utf8"));
+  const printed = (list) => list.map(({ displayCode }) => displayCode);
+  for (const set of ["set-10", "set-11", "set-12", "set-13"]) {
+    const inSet = cards.filter(({ releaseSetId }) => releaseSetId === set);
+    const code = inSet[0].displayCode.replace(/-\d+$/, "");
+    const sorted = sortBinderCards([...inSet].reverse(), { sort: "slot", catalog: cards, inventory: {} });
+    assert.deepEqual(printed(sorted), inSet.map((_, index) => `${code}-${String(index + 1).padStart(2, "0")}`), set);
+  }
 });

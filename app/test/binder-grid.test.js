@@ -84,7 +84,7 @@ test("the binder paints from the grid plan and inventory writes patch it in the 
   assert.match(paint, /planBinderGrid\(/);
   assert.match(paint, /action === "keep"/);
   assert.match(paint, /if \(ready && plan\.unchanged\) return/);
-  assert.match(paint, /fragment\.appendChild\(node\)/);
+  assert.match(paint, /grid\.insertBefore\(node, at\)/);
   assert.match(paint, /if \(!ready\)/);
   assert.doesNotMatch(paint, /step\.action === "keep"[\s\S]{0,160}innerHTML/);
   const renderStart = source.indexOf("function renderBinder(");

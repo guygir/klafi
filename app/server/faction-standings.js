@@ -9,6 +9,7 @@ function publicMember(member, rank) {
     avatarId: member.avatarId || "kid-boy",
     loginStreak: member.loginStreak || 0,
     rankLevel: member.rankLevel || 1,
+    prestige: member.prestige || 0,
     rank,
   };
 }

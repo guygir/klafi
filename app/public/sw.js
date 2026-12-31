@@ -24,7 +24,7 @@ self.addEventListener("message", (event) => {
   const data = event.data || {};
   if (data.type !== "idle-ready") return;
   event.waitUntil(self.registration.showNotification("קְלָפִי", {
-    body: data.body || "הקלף מוכן לאיסוף",
+    body: data.body || "החבילה מוכנה לפתיחה",
     tag: data.tag || "idle-ready",
     lang: "he",
     dir: "rtl",

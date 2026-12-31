@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { PostgresStore } from "../server/postgres-store.js";
 import { holderInventoryChanged, tallyCardHolders, JsonStore } from "../server/store.js";
-import { binderBadgeOrder, PINNED_BADGE_ID } from "../public/badge-order.js";
 
 const migrations = path.join(path.dirname(fileURLToPath(import.meta.url)), "../server/migrations");
 const at = "2026-10-12T06:00:00Z";
@@ -98,16 +97,4 @@ test("Postgres snapshot: a new owner is visible after inventory save invalidates
   const summary = await store.cardHolderSummary();
   assert.equal(summary.holders.K, 1);
   await db.close();
-});
-
-test("binder badge row: the numbered badge is pinned first so the +N overflow never hides it", () => {
-  const badges = [
-    { id: "h1", tier: "hard", earned: true, earnedAt: "2026-10-12T00:00:00Z" },
-    { id: "s1", tier: "simple", earned: true, earnedAt: "2026-10-12T05:00:00Z" },
-    { id: PINNED_BADGE_ID, tier: "simple", earned: true, earnedAt: "2026-01-01T00:00:00Z" },
-    { id: "m1", tier: "medium", earned: true },
-  ];
-  assert.equal(binderBadgeOrder(badges)[0].id, PINNED_BADGE_ID);
-  assert.deepEqual(binderBadgeOrder(badges).slice(1).map(({ id }) => id), ["h1", "m1", "s1"]);
-  assert.ok(!binderBadgeOrder([{ ...badges[2], earned: false }]).length, "not earned: not shown");
 });

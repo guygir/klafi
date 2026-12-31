@@ -44,6 +44,7 @@ export function publicLeague(league, members, currentToken, origin) {
       loginStreak: entry.loginStreak || 0,
       visitStreak: entry.visitStreak || 0,
       rankLevel: entry.rankLevel || 1,
+      prestige: entry.prestige || 0,
       binderSlug: entry.binderSlug || null,
     }));
   return {

@@ -2,6 +2,7 @@ const CHROME_ASSETS = Object.freeze([
   "pack-wrapper-klafi.png",
   "hero-art-kalpi.png",
   "hero-art-knesset.png",
+  "thumbs/hero-art-knesset.png.webp",
   "ballot-letter-ysr.png",
   "ballot-letter-lik.png",
   "ballot-letter-byd.png",
@@ -23,6 +24,7 @@ export function liveDeployAssetNames({ catalog, avatars } = {}) {
   return [...new Set([
     ...CHROME_ASSETS,
     ...(catalog?.cards || []).map((card) => card.artKey).filter(Boolean),
-    ...(avatars?.avatars || []).map((avatar) => avatar.art).filter(Boolean),
+    ...(catalog?.cards || []).map((card) => card.artKey).filter((key) => key && !key.includes("/")).map((key) => `thumbs/${key}.webp`),
+    ...(avatars?.avatars || []).map((avatar) => avatar.art).filter(Boolean).flatMap((art) => [art, `thumbs/${art}.webp`]),
   ])].sort();
 }

@@ -67,7 +67,7 @@ test("client: only the title reads the prediction; button, hint, cache and openi
   assert.match(home, /elements\.homeTitle\.textContent = shownTitle;/);
   assert.match(home, /homeSettleHint\(\{ needsSettle: clock\.needsSettle/);
   assert.equal((js.match(/predictedUnseenCount\(/g) || []).length, 2, "title and countdown only");
-  assert.match(home, /homeIdleReadyCopy\(\{ unseenCount: shownUnseen, available \}\)\.title/, "the prediction only builds the title");
+  assert.match(home, /homeIdleReadyCopy\(\{ unseenCount: shownUnseen, available, waiting: waitingPacks\(model\.idleQueue, shownUnseen\) \}\)\.title/, "the prediction only builds the title");
   assert.doesNotMatch(js, /serverState[^;\n]*shownUnseen/);
   assert.doesNotMatch(js, /serverState\.unseenCount = predicted/);
   assert.match(js, /lastIdleSettle = applied === false \? null : \{/, "fast open path still records only real settles");

@@ -9,7 +9,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { createKalpiApp } from "../server/app.js";
 import { collectionStarCount } from "../server/achievements.js";
 import { PostgresStore } from "../server/postgres-store.js";
-import { referralStarGate } from "../server/referral.js";
+import { referralLevelGate } from "../server/referral.js";
 import { JsonStore } from "../server/store.js";
 import { collectionStarCount as indexStarCount } from "../server/visible-sets.js";
 
@@ -125,9 +125,9 @@ test("referral claim grants unseen like the calendar and credits on open", async
   const claim = source.slice(claimAt, nextAt);
   assert.match(claim, /warehouse: false/);
   assert.doesNotMatch(claim, /creditNow/);
-  assert.match(claim, /creditStreakInstance/);
-  assert.match(claim, /grantCard\(inviter, pull, \{/);
-  const grantAt = source.indexOf("async function grantRewardInstance");
+  assert.match(claim, /creditPrize/);
+  assert.match(claim, /grantPrizePack\(inviter, pool, \{/);
+  const grantAt = source.indexOf("async function grantReward(");
   const grantEnd = source.indexOf("async function grantPendingStreakReward");
   const calendarGrant = source.slice(grantAt, grantEnd);
   assert.match(calendarGrant, /warehouse: false/);
@@ -176,18 +176,18 @@ test("a numbered copy is worth four stars, and a plain copy of the same card sti
   assert.equal(collectionStarCount(twoPlain, cards), 3);
   assert.equal(collectionStarCount(waiting, cards), 0);
   assert.equal(indexStarCount({ "rare-card": 2 }, cards, { "rare-card": 1 }), 7);
-  assert.equal(referralStarGate({}), 15);
-  assert.equal(referralStarGate({ referral: { stars: 15 } }), 15);
-  assert.equal(referralStarGate({ referral: { stars: 2 } }), 2);
+  assert.equal(referralLevelGate({}), 4);
+  assert.equal(referralLevelGate({ referral: { level: 4 } }), 4);
+  assert.equal(referralLevelGate({ referral: { level: 2 } }), 2);
 });
 
-test("referral pack is paid once to the inviter at 15 collection stars", async () => {
+test("referral pack is paid once to the inviter at level 4 (26 different cards)", async () => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-referral-"));
   const clock = { value: Date.parse("2026-10-04T12:00:00+03:00") };
   const running = await start(dataDir, clock);
   try {
     const config = await api(running.base, "/api/game-config");
-    assert.equal(config.body.referral.stars, 15);
+    assert.equal(config.body.referral.level, 4);
 
     const inviter = await api(running.base, "/api/session", { method: "POST", body: {} });
     const inviterState = await api(running.base, "/api/state", { token: inviter.body.token });
@@ -218,7 +218,7 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
       body: { instanceIds: settled.body.cards.map((card) => card.instanceId) },
     });
     assert.ok(seen.body.starCount > 0);
-    assert.ok(seen.body.starCount < 15);
+    assert.ok(seen.body.progression.level < 4);
     // Idle seen replaces the client state; it must date the revealed cards for the binder sort.
     for (const pulled of settled.body.cards) assert.ok(seen.body.acquiredAt?.[pulled.cardId], `undated ${pulled.cardId}`);
     inviterNow = await api(running.base, "/api/state", { token: inviter.body.token });
@@ -256,7 +256,7 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
     let state = afterNoise.body;
     const owned = new Set(Object.keys(state.inventory || {}));
     for (const card of cards) {
-      if (state.starCount >= 15) break;
+      if (state.progression.level >= 4) break;
       if (owned.has(card.id)) continue;
       const unlocked = await api(running.base, "/api/debug/unlock-card", {
         token: inviteeToken,
@@ -265,20 +265,21 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
       });
       assert.equal(unlocked.status, 200);
       owned.add(card.id);
-      if (unlocked.body.starCount < 15) {
+      if (unlocked.body.progression.level < 4) {
         inviterNow = await api(running.base, "/api/state", { token: inviter.body.token });
         assert.equal(referralPacks(inviterNow.body, state.referralCode).length, 0);
       }
       state = unlocked.body;
     }
-    assert.ok(state.starCount >= 15);
+    assert.ok(state.progression.level >= 4);
     const list = await api(running.base, "/api/referrals", { token: inviter.body.token });
     assert.equal(list.status, 200);
     assert.equal(JSON.stringify(list.body).includes(inviteeToken), false);
     const ready = list.body.referrals.find((item) => item.code === state.referralCode);
     assert.equal(ready.ready, true);
     assert.equal(ready.claimed, false);
-    assert.ok(ready.stars >= 15);
+    assert.equal(ready.level, 4);
+    assert.equal(ready.cards, 26);
     inviterNow = await api(running.base, "/api/state", { token: inviter.body.token });
     const unseenBefore = inviterNow.body.unseenCount;
     assert.equal(referralPacks(inviterNow.body, state.referralCode).length, 0);
@@ -292,13 +293,13 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
     assert.equal(claimed.body.state, undefined);
     // The claim hands back the granted copy so the client plays the normal in-place reveal.
     assert.equal(claimed.body.mode, "referral");
-    assert.equal(claimed.body.cards.length, 1);
+    assert.equal(claimed.body.cards.length, 3);
     const paidId = claimed.body.cards[0].instanceId;
     assert.ok(paidId);
     const afterClaim = await api(running.base, "/api/state", { token: inviter.body.token });
     const paid = referralPacks(afterClaim.body, state.referralCode);
-    assert.equal(paid.length, 1);
-    assert.ok(paid[0].seenAt, "calendar-style open credits the copy in the same claim");
+    assert.equal(paid.length, 3);
+    assert.ok(paid.every(({ seenAt }) => seenAt), "calendar-style open credits the copy in the same claim");
     assert.equal(afterClaim.body.unseenCount, unseenBefore, "referral packs are not warehouse holds");
     assert.equal(afterClaim.body.lastPack.mode, "referral");
     assert.equal(paid[0].cardId, afterClaim.body.lastPack.cards[0].cardId);
@@ -309,7 +310,7 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
     assert.ok(afterClaim.body.acquiredAt[paid[0].cardId]);
     // Still there on a fresh read (a refresh).
     const reread = await api(running.base, "/api/state", { token: inviter.body.token });
-    assert.equal(referralPacks(reread.body, state.referralCode).length, 1);
+    assert.equal(referralPacks(reread.body, state.referralCode).length, 3);
     assert.ok(reread.body.inventory[paid[0].cardId] >= 1);
     const claimedRow = claimed.body.referrals.find((item) => item.code === state.referralCode);
     assert.equal(claimedRow.claimed, true);
@@ -326,7 +327,7 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
     assert.equal(repeatClaim.body.state, undefined);
     assert.equal(repeatClaim.body.cards[0].instanceId, paid[0].instanceId);
     const afterRepeat = await api(running.base, "/api/state", { token: inviter.body.token });
-    assert.equal(referralPacks(afterRepeat.body, state.referralCode).length, 1);
+    assert.equal(referralPacks(afterRepeat.body, state.referralCode).length, 3);
 
     const extra = cards.find((card) => !owned.has(card.id));
     const again = await api(running.base, "/api/debug/unlock-card", {
@@ -336,7 +337,7 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
     });
     assert.ok(again.body.starCount > 15);
     inviterNow = await api(running.base, "/api/state", { token: inviter.body.token });
-    assert.equal(referralPacks(inviterNow.body, state.referralCode).length, 1);
+    assert.equal(referralPacks(inviterNow.body, state.referralCode).length, 3);
 
     const stranger = await api(running.base, "/api/session", { method: "POST", body: {} });
     const stolen = await api(running.base, "/api/referrals/claim", {
@@ -351,7 +352,7 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
     let lateState = late.body.state;
     const lateOwned = new Set(Object.keys(lateState.inventory || {}));
     for (const card of cards) {
-      if (lateState.starCount >= 15) break;
+      if (lateState.progression.level >= 4) break;
       if (lateOwned.has(card.id)) continue;
       const unlocked = await api(running.base, "/api/debug/unlock-card", {
         token: stranger.body.token,
@@ -361,7 +362,7 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
       lateOwned.add(card.id);
       lateState = unlocked.body;
     }
-    assert.ok(lateState.starCount >= 15);
+    assert.ok(lateState.progression.level >= 4);
     const lateList = await api(running.base, "/api/referrals", { token: inviter.body.token });
     assert.equal(lateList.body.referrals.some((item) => item.code === lateState.referralCode), false);
     const lateClaim = await api(running.base, "/api/referrals/claim", {
@@ -371,7 +372,7 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
     });
     assert.equal(lateClaim.status, 404);
     inviterNow = await api(running.base, "/api/state", { token: inviter.body.token });
-    assert.equal(referralPacks(inviterNow.body, state.referralCode).length, 1);
+    assert.equal(referralPacks(inviterNow.body, state.referralCode).length, 3);
     assert.equal(referralPacks(inviterNow.body, lateState.referralCode).length, 0);
     assert.equal(lateCard.rarity.startsWith("Rare"), true);
   } finally {
@@ -380,10 +381,10 @@ test("referral pack is paid once to the inviter at 15 collection stars", async (
   }
 });
 
-test("a referral link on first entrance uses the configured star gate", async () => {
+test("a referral link on first entrance uses the configured level gate", async () => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-referral-gate-"));
   const studio = JSON.parse(await readFile(path.join(appRoot, "data/studio-content.json"), "utf8"));
-  studio.gameConfig.referral = { stars: 1 };
+  studio.gameConfig.referral = { level: 1 }; // ready at once; the real gate is covered above
   const studioPath = path.join(dataDir, "studio.json");
   await writeFile(studioPath, JSON.stringify(studio));
   const clock = { value: Date.parse("2026-10-04T12:00:00+03:00") };
@@ -421,9 +422,9 @@ test("a referral link on first entrance uses the configured star gate", async ()
       body: { code: invitee.body.referralCode },
     });
     assert.equal(claimed.status, 200);
-    assert.equal(claimed.body.cards.length, 1);
+    assert.equal(claimed.body.cards.length, 3);
     const afterNamed = await api(running.base, "/api/state", { token: inviter.body.token });
-    assert.equal(referralPacks(afterNamed.body, invitee.body.referralCode).length, 1);
+    assert.equal(referralPacks(afterNamed.body, invitee.body.referralCode).length, 3);
     assert.equal(referralPacks(invitee.body, invitee.body.referralCode).length, 0);
     const second = await api(running.base, "/api/session", {
       method: "POST",
@@ -449,9 +450,9 @@ test("a referral link on first entrance uses the configured star gate", async ()
     assert.equal(repeat.status, 200);
     assert.equal(repeat.body.cards[0].instanceId, afterNamed.body.instances.find((item) => item.acquiredBy === marker(invitee.body.referralCode))?.instanceId);
     const afterNamedRepeat = await api(running.base, "/api/state", { token: inviter.body.token });
-    assert.equal(referralPacks(afterNamedRepeat.body, invitee.body.referralCode).length, 1);
+    assert.equal(referralPacks(afterNamedRepeat.body, invitee.body.referralCode).length, 3);
     const still = await api(running.base, "/api/state", { token: inviter.body.token });
-    assert.equal(referralPacks(still.body, invitee.body.referralCode).length, 1);
+    assert.equal(referralPacks(still.body, invitee.body.referralCode).length, 3);
     assert.equal(referralPacks(still.body, secondUnlocked.body.referralCode).length, 0);
   } finally {
     await running.close();
@@ -462,7 +463,7 @@ test("a referral link on first entrance uses the configured star gate", async ()
 test("a shared card ref is the invite on a new player's first entrance", async () => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), "kalpi-referral-share-"));
   const studio = JSON.parse(await readFile(path.join(appRoot, "data/studio-content.json"), "utf8"));
-  studio.gameConfig.referral = { stars: 1 };
+  studio.gameConfig.referral = { level: 2 };
   const studioPath = path.join(dataDir, "studio.json");
   await writeFile(studioPath, JSON.stringify(studio));
   const clock = { value: Date.parse("2026-10-04T12:00:00+03:00") };
@@ -499,22 +500,24 @@ test("a shared card ref is the invite on a new player's first entrance", async (
     assert.equal(list.body.referrals.some((item) => item.code === stranger.body.state.referralCode), false);
 
     const catalog = await api(running.base, "/api/catalog");
-    const card = catalog.body.cards.find((item) => item.rarity === "Common");
+    const [card, ...more] = catalog.body.cards.filter((item) => item.rarity === "Common" && item.idleEligible).slice(0, 5);
     const unlocked = await api(running.base, "/api/debug/unlock-card", {
       token: inviteeToken,
       method: "POST",
       body: { cardId: card.id },
     });
     assert.equal(unlocked.body.starCount, 1);
+    // Five different cards are level 2, the gate here.
+    for (const { id } of more) await api(running.base, "/api/debug/unlock-card", { token: inviteeToken, method: "POST", body: { cardId: id } });
     const claimed = await api(running.base, "/api/referrals/claim", {
       token: sharer.body.token,
       method: "POST",
       body: { code: invitee.body.referralCode },
     });
     assert.equal(claimed.status, 200);
-    assert.equal(claimed.body.cards.length, 1);
+    assert.equal(claimed.body.cards.length, 3);
     const afterShare = await api(running.base, "/api/state", { token: sharer.body.token });
-    assert.equal(referralPacks(afterShare.body, invitee.body.referralCode).length, 1);
+    assert.equal(referralPacks(afterShare.body, invitee.body.referralCode).length, 3);
     const again = await api(running.base, "/api/referrals/claim", {
       token: sharer.body.token,
       method: "POST",
@@ -530,7 +533,7 @@ test("a shared card ref is the invite on a new player's first entrance", async (
 
 async function writeOneStarStudio(dataDir) {
   const studio = JSON.parse(await readFile(path.join(appRoot, "data/studio-content.json"), "utf8"));
-  studio.gameConfig.referral = { stars: 1 };
+  studio.gameConfig.referral = { level: 1 }; // ready at once; the real gate is covered above
   const studioPath = path.join(dataDir, "studio.json");
   await writeFile(studioPath, JSON.stringify(studio));
   return studioPath;
@@ -637,13 +640,13 @@ test("file store: a mid-grant failure rolls back and a retry pays once", async (
     const retried = await claimOnce(running.base, ready.inviterToken, ready.inviteeCode);
     assert.equal(retried.status, 200);
     assert.equal(retried.body.state, undefined);
-    assert.equal(retried.body.cards.length, 1);
+    assert.equal(retried.body.cards.length, 3);
     const afterRetry = await api(running.base, "/api/state", { token: ready.inviterToken });
-    assert.equal(referralPacks(afterRetry.body, ready.inviteeCode).length, 1);
+    assert.equal(referralPacks(afterRetry.body, ready.inviteeCode).length, 3);
     const again = await claimOnce(running.base, ready.inviterToken, ready.inviteeCode);
     assert.equal(again.status, 200);
     assert.equal(again.body.cards[0].instanceId, retried.body.cards[0].instanceId);
-    assert.equal(referralPacks(store.getSession(ready.inviterToken), ready.inviteeCode).length, 1);
+    assert.equal(referralPacks(store.getSession(ready.inviterToken), ready.inviteeCode).length, 3);
   } finally {
     await running.close();
     await rm(dataDir, { recursive: true, force: true });
@@ -665,9 +668,9 @@ test("file store: claimed-without-pack self-heals on the next tap", async () => 
     assert.equal(referralPacks(store.getSession(ready.inviterToken), ready.inviteeCode).length, 0);
     const healed = await claimOnce(running.base, ready.inviterToken, ready.inviteeCode);
     assert.equal(healed.status, 200);
-    assert.equal(healed.body.cards.length, 1);
+    assert.equal(healed.body.cards.length, 3);
     const afterHeal = await api(running.base, "/api/state", { token: ready.inviterToken });
-    assert.equal(referralPacks(afterHeal.body, ready.inviteeCode).length, 1);
+    assert.equal(referralPacks(afterHeal.body, ready.inviteeCode).length, 3);
     assert.ok(healed.body.cards[0].instanceId);
   } finally {
     await running.close();
@@ -699,15 +702,15 @@ test("postgres store: a mid-grant failure rolls back and a retry pays once", asy
     assert.equal(referralPacks(inviter, ready.inviteeCode).length, 0);
     const retried = await claimOnce(running.base, ready.inviterToken, ready.inviteeCode);
     assert.equal(retried.status, 200);
-    assert.equal(retried.body.cards.length, 1);
+    assert.equal(retried.body.cards.length, 3);
     const afterPgRetry = await api(running.base, "/api/state", { token: ready.inviterToken });
-    assert.equal(referralPacks(afterPgRetry.body, ready.inviteeCode).length, 1);
+    assert.equal(referralPacks(afterPgRetry.body, ready.inviteeCode).length, 3);
     const again = await claimOnce(running.base, ready.inviterToken, ready.inviteeCode);
     assert.equal(again.status, 200);
     assert.equal(again.body.cards[0].instanceId, retried.body.cards[0].instanceId);
     await store.refresh();
     const after = await store.hydrateSession(ready.inviterToken);
-    assert.equal(referralPacks(after, ready.inviteeCode).length, 1);
+    assert.equal(referralPacks(after, ready.inviteeCode).length, 3);
   } finally {
     await running.close();
     await db.close();
@@ -738,9 +741,9 @@ test("postgres store: claimed-without-pack self-heals on the next tap", async ()
     assert.equal(referralPacks(before, ready.inviteeCode).length, 0);
     const healed = await claimOnce(running.base, ready.inviterToken, ready.inviteeCode);
     assert.equal(healed.status, 200);
-    assert.equal(healed.body.cards.length, 1);
+    assert.equal(healed.body.cards.length, 3);
     const afterPgHeal = await api(running.base, "/api/state", { token: ready.inviterToken });
-    assert.equal(referralPacks(afterPgHeal.body, ready.inviteeCode).length, 1);
+    assert.equal(referralPacks(afterPgHeal.body, ready.inviteeCode).length, 3);
   } finally {
     await running.close();
     await db.close();

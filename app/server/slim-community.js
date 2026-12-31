@@ -1,10 +1,11 @@
 import { currentSeasonId } from "../public/seasons.js";
-import { seasonRankLevel } from "./session-season.js";
+import { UNLOCK_LEVEL } from "./progression.js";
+import { bestLevelEver, seasonRankLevel } from "./session-season.js";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { collectionStars } from "./stars.js";
-import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard } from "./collector-board.js";
+import { collectorBoardsBySeason, numberedTotal, takeCollectorBoard, takeNumberedBoard, takePrestigeBoard } from "./collector-board.js";
 import { factionStandingsFromCollectors } from "./faction-standings.js";
 import { guardPool, postgresPoolOptions } from "./postgres-pool.js";
 import { openSpecialWindow } from "./special-window.js";
@@ -241,7 +242,7 @@ async function sessionInventory(db, token) {
   );
 }
 
-export async function listSlimCommunityTrades(db, token, now, { tradeUnlockMinCards = 15 } = {}) {
+export async function listSlimCommunityTrades(db, token, now, { tradeUnlockLevel = UNLOCK_LEVEL } = {}) {
   await db.query(
     `UPDATE kalpi_trades SET status = 'expired'
      WHERE status = 'open' AND expires_at <= $1`,
@@ -255,9 +256,12 @@ export async function listSlimCommunityTrades(db, token, now, { tradeUnlockMinCa
   );
   const hidden = new Set(Array.isArray(hiddenRow.rows[0]?.ids) ? hiddenRow.rows[0].ids : []);
   const viewerRow = token
-    ? await db.query("SELECT extras->>'tradeUnlocked' AS unlocked FROM kalpi_sessions WHERE token = $1", [token])
+    ? await db.query(`SELECT extras->>'tradeUnlocked' AS unlocked, highest_rank, extras->'seasonHistory' AS season_history, extras->'prestige' AS prestige
+       FROM kalpi_sessions WHERE token = $1`, [token])
     : { rows: [] };
-  const viewerUnlocked = viewerRow.rows[0]?.unlocked === "true" || Object.keys(inventory).length >= tradeUnlockMinCards;
+  const viewer = viewerRow.rows[0];
+  const viewerUnlocked = viewer?.unlocked === "true"
+    || bestLevelEver({ highestRank: viewer?.highest_rank, seasonHistory: viewer?.season_history, prestige: viewer?.prestige }) >= tradeUnlockLevel;
   const result = await db.query(
     `SELECT t.*, owner.display_name AS owner_label
      FROM kalpi_trades t
@@ -310,12 +314,13 @@ export async function listSlimCommunityTrades(db, token, now, { tradeUnlockMinCa
     });
 }
 
-async function collectorBoards(db, config, now, token) {
+export async function collectorBoards(db, config, now, token) {
   const cardIndex = config.cardIndex || [];
   const [sessions, numbered] = await Promise.all([
     db.query(
       `SELECT s.token, s.display_name, s.idle_pull_count, s.pack_count,
               s.avatar_id, s.faction_id, s.highest_rank, COALESCE((s.extras->>'season')::integer, 1) AS season,
+                COALESCE((s.extras->'prestige'->>'count')::integer, 0) AS prestige,
               COALESCE((s.extras->>'loginStreak')::integer, 0) AS login_streak,
               COALESCE((s.extras->>'visitStreak')::integer, 0) AS visit_streak,
               s.extras->>'publicBinderSlug' AS binder_slug,
@@ -352,6 +357,7 @@ async function collectorBoards(db, config, now, token) {
         loginStreak: row.login_streak || 0,
         visitStreak: row.visit_streak || 0,
         rankLevel: seasonRankLevel(row.highest_rank, row.season, currentSeasonId(now)),
+        prestige: row.prestige || 0,
         binderSlug: row.binder_slug || null,
       };
     });
@@ -364,6 +370,7 @@ async function collectorBoards(db, config, now, token) {
     inventory: row.inventory || {},
     numbered: numberedByToken.get(row.token) || {},
   })), cardIndex, now);
+  collectorsBySeason.prestige = takePrestigeBoard(allCollectors);
   const factions = factionStandingsFromCollectors(allCollectors);
   const viewerFaction = token
     ? sessions.rows.find((row) => row.token === token)?.faction_id || null

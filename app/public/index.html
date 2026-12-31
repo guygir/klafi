@@ -18,15 +18,15 @@
   <meta property="og:image" content="https://klafi.vercel.app/design-assets/hero-art-kalpi.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <title>קְלָפִי · KLAFI</title>
-  <script src="/boot-warmup.js?v=season-2-set-12"></script>
+  <script src="/boot-warmup.js?v=set-13"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&family=Noto+Serif+Hebrew:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=trade-rarity" />
-  <link rel="stylesheet" href="/theme-pack-v2.css?v=trade-rarity" />
+  <link rel="stylesheet" href="/styles.css?v=set-13" />
+  <link rel="stylesheet" href="/theme-pack-v2.css?v=set-13" />
   <link rel="stylesheet" href="/walkout-sunburst.css?v=card-surface-157" />
   <link rel="stylesheet" href="/packrip.css?v=card-surface-157" />
-  <link rel="stylesheet" href="/ui-next.css?v=9" />
+  <link rel="stylesheet" href="/ui-next.css?v=10" />
   <script src="/ui-next.js?v=8"></script>
 </head>
 <body>
@@ -108,7 +108,6 @@
           })();
         </script>
       </div>
-      <button id="season-badge" class="season-badge" type="button" aria-haspopup="dialog" hidden></button>
       <div class="masthead-meta">
         <button id="player-name" class="player-name" type="button" aria-haspopup="dialog">
           <span id="player-name-label">השם שלי</span>
@@ -139,7 +138,7 @@
             <i class="streak-fire" aria-hidden="true"><svg viewBox="0 0 12 16" width="16" height="18"><path class="flame-outer" d="M6 16C2.6 16 .6 13.6.6 10.6.6 7.2 3.4 5.1 4.3 2.4c.4 1.7 1.5 2.8 2.6 2.8 1.7 0 2.3-2 1.6-4.8C11 3.2 12.4 6.4 12.4 9.6 12.4 13.2 9.8 16 6 16z"/><path class="flame-inner" d="M6 14.1c-1.8 0-2.9-1.2-2.9-2.9 0-1.6 1.3-2.7 1.8-4.1.3 1 .9 1.7 1.6 1.7.9 0 1.3-1.1 1-2.5 1 1.3 1.7 2.8 1.7 4.4 0 1.9-1.3 3.4-3.2 3.4z"/></svg></i>
           </button>
         </div>
-        <span id="level-rank">אזרח סקרן</span>
+        <span class="level-title"><span id="level-rank">אזרח סקרן</span><span id="level-prestige" class="level-prestige" hidden></span></span>
         <strong id="level-number" hidden>רמה 1/5</strong>
       </div>
       <div class="level-progress-block">
@@ -148,6 +147,7 @@
           <b id="level-progress-count">0/2</b>
         </div>
         <small id="level-next">חסרים לכם עוד 2 קלפים חדשים כדי לעלות רמה</small>
+        <button type="button" id="prestige-open" class="prestige-open" aria-haspopup="dialog" hidden>לקבל פרסטיז׳</button>
       </div>
     </section>
 
@@ -167,14 +167,15 @@
                 <div class="today-open-copy">
                   <h1 id="home-title">גם כשאתם לא פה, הקלפים ממשיכים להיאסף.</h1>
                   <p id="home-settle-hint" class="home-settle-hint" hidden>(רגע, אני טוען… אולי מגיע לכם עוד?)</p>
-                  <p id="cooldown-copy" class="next-pack-clock is-clock">הבא בעוד 03:00:00</p>
+                  <p id="cooldown-copy" class="next-pack-clock is-clock">הבאה בעוד 06:00:00</p>
+                  <p id="pack-sets" class="pack-sets" hidden></p>
                 </div>
               </div>
-              <p class="lede" id="home-copy">כל שלוש שעות מגיע קלף חדש.</p>
+              <p class="lede" id="home-copy">כל שש שעות מגיעה חבילה של שלושה קלפים.</p>
               <div class="collection-line">
                 <span id="collection-count">0 / 204 קלפים</span>
                 <div class="progress" aria-hidden="true"><span id="collection-progress"></span></div>
-                <span id="idle-storage" class="activity-copy">נאספו 0/8</span>
+                <span id="idle-storage" class="activity-copy">נאספו 0/4</span>
                 <span id="active-release" class="activity-copy">מנהיגי המפלגות</span>
                 <span id="activity-copy" hidden></span>
               </div>
@@ -189,7 +190,7 @@
           </div>
         </div>
         <div class="action-dock">
-          <button id="open-pack" class="primary-action" type="button">פתיחת קלף</button>
+          <button id="open-pack" class="primary-action" type="button">פתיחת חבילה</button>
           <button id="open-all-packs" class="secondary-action open-all-action" type="button" hidden>פתחו הכל</button>
           <button id="open-pack-fancy" class="secondary-action" type="button" hidden>פתיחת וידאו</button>
           <button id="open-bibi-pack" class="debug-pack-action" type="button" hidden>פתיחת חבילת ביבי</button>
@@ -202,7 +203,7 @@
         <section class="today-docket" aria-labelledby="today-docket-title">
           <header>
             <p class="eyebrow">היום בקְלָפִי</p>
-            <h2 id="today-docket-title">המרוץ של היום.</h2>
+            <h2 id="today-docket-title">המירוץ של היום.</h2>
           </header>
           <div class="today-docket-list">
             <button type="button" class="today-docket-row" data-today-nav="growth" data-community-page="faction">
@@ -213,11 +214,18 @@
               <em class="today-docket-go">למירוץ</em>
             </button>
             <button type="button" class="today-docket-row" data-today-nav="growth" data-community-page="collectors">
-              <span class="today-docket-visual" aria-hidden="true"><img src="/design-assets/hero-art-knesset.png" alt="" loading="lazy" /></span>
+              <span class="today-docket-visual" aria-hidden="true"><img src="/design-assets/thumbs/hero-art-knesset.png.webp" alt="" loading="lazy" /></span>
               <span class="today-docket-label">טבלת המובילים:</span>
-              <strong id="today-leader-hook">המרוץ עדיין פתוח</strong>
+              <strong id="today-leader-hook">המירוץ עדיין פתוח</strong>
               <small id="today-leader-meta">טבלת האספנים</small>
               <em class="today-docket-go">לטבלה</em>
+            </button>
+            <button type="button" class="today-docket-row" id="today-gallery-row" data-today-nav="gallery" hidden>
+              <span class="today-docket-visual" aria-hidden="true"><img src="/packrip/pack-closed.webp" alt="" loading="lazy" /></span>
+              <span class="today-docket-label">סטים שהסתיימו:</span>
+              <strong id="today-gallery-hook">כל האיורים</strong>
+              <small>כל האיורים פתוחים לצפייה</small>
+              <em class="today-docket-go">לגלריה</em>
             </button>
           </div>
         </section>
@@ -248,6 +256,16 @@
         <button id="shared-open-game" class="primary-action narrow" type="button">לאיסוף שלי</button>
       </section>
 
+      <section id="gallery-view" class="view gallery-view">
+        <button type="button" id="gallery-back" class="gallery-back">→ לדף הבית</button>
+        <p class="eyebrow">סטים שהסתיימו</p>
+        <h1 id="gallery-title">כל האיורים.</h1>
+        <p class="gallery-note">הקלפים האלה כבר לא יוצאים בחבילות. אפשר לראות כאן את כולם, ולהשיג אותם בהחלפות.</p>
+        <div id="gallery-sets" class="gallery-sets" role="group" aria-label="בחירת סט"></div>
+        <div id="gallery-grid" class="gallery-grid" role="list"></div>
+        <p id="gallery-empty" class="empty-note" hidden>טוענים את האיורים…</p>
+      </section>
+
       <section id="showcase-view" class="view showcase-binder">
         <div class="showcase-head">
           <p class="eyebrow">תצוגת האלבום</p>
@@ -272,13 +290,16 @@
               <div class="binder-stats-row">
                 <div class="binder-total">
                   <strong id="binder-percent">0%</strong>
-                  <span id="binder-count">קלפים רגילים במשחק</span>
-                  <span id="binder-numbered-line" class="binder-numbered-line" hidden></span>
+                  <div class="binder-total-lines">
+                    <span id="binder-count">קלפים רגילים</span>
+                    <span id="binder-numbered-line" class="binder-numbered-line" hidden></span>
+                  </div>
                 </div>
-                <button type="button" id="share-my-binder" class="tips-replay">שיתוף האלבום</button>
+                <div class="binder-side">
+                  <div id="earned-badge-list" class="earned-badge-list binder-badge-row" aria-label="תגי האוסף"></div>
+                </div>
               </div>
             </div>
-            <div id="earned-badge-list" class="earned-badge-list binder-badge-row" aria-label="תגי האוסף"></div>
             <div class="binder-head">
               <div>
                 <p class="eyebrow" id="binder-eyebrow">האוסף שלי</p>
@@ -299,6 +320,7 @@
         <h1>התגים שהרווחתם.</h1>
         <p id="achievements-empty" class="empty-note" hidden>טוענים את התגים…</p>
         <div id="achievement-tiers" class="achievement-tiers" role="tablist" aria-label="עמודי ההישגים"></div>
+        <p id="achievement-archive-note" class="achievement-archive-note" hidden>הקלפים של ההישגים האלה כבר לא יוצאים בחבילות. מה שהרווחתם נשאר שלכם.</p>
         <div id="achievement-grid" class="achievement-grid" role="tabpanel"></div>
       </section>
 
@@ -439,7 +461,7 @@
           </article>
           <article id="community-panel-collectors" class="work-card leaderboard-desk" role="tabpanel" aria-labelledby="community-tab-collectors" tabindex="0">
             <p class="work-kicker">טבלת האספנים</p>
-            <div id="collector-seasons" class="contained-tabs collector-seasons" role="tablist" aria-label="טבלה לפי עונה" hidden></div>
+            <div id="collector-seasons" class="contained-tabs collector-seasons" role="tablist" aria-label="טבלה לפי סטים" hidden></div>
             <p id="collector-rank" class="work-note" hidden></p>
             <div id="collector-board" class="leaderboard-list"></div>
           </article>
@@ -472,7 +494,7 @@
           <article id="community-panel-challenge" class="work-card daily-challenge-desk" role="tabpanel" aria-labelledby="community-tab-challenge" tabindex="0">
             <p class="work-kicker">האתגר</p>
             <h2 id="challenge-panel-title">עוד לא בחרתם מפלגה.</h2>
-            <p id="challenge-party-hint" class="work-note">(לחצו על האוואטר)</p>
+            <p id="challenge-party-hint" class="work-note"></p>
             <h3 class="faction-board-title" id="challenge-members-title" hidden>מי הביא הכי הרבה כוכבים למפלגה?</h3>
             <div id="challenge-members" class="faction-member-board" aria-live="polite"></div>
             <div hidden>
@@ -631,7 +653,7 @@
             </label>
             <label class="studio-reward-toggle">
               <input id="grant-level-reward" type="checkbox" checked />
-              קלף בונוס בכל עליית רמה
+              חבילת בונוס בכל עליית רמה
             </label>
             <div id="avatar-unlocks" class="studio-unlock-grid"></div>
             <fieldset class="studio-numbered-sets">
@@ -852,7 +874,7 @@
   <dialog id="recycle-dialog" class="policy-dialog recycle-dialog" aria-labelledby="recycle-dialog-title">
     <button id="close-recycle" class="dialog-close" type="button" aria-label="סגירה">×</button>
     <h2 id="recycle-dialog-title">מיחזור</h2>
-    <p id="recycle-dialog-copy" class="lede">אפשר למחזר 3 עותקים של הקלף הזה לקלף חדש מאותה נדירות.</p>
+    <p id="recycle-dialog-copy" class="lede">אפשר למחזר 3 עותקים של הקלף הזה לקלף חדש מאותה נדירות. הוא נפתח מיד.</p>
     <div class="dialog-actions">
       <button id="recycle-cancel" type="button">ביטול</button>
       <button id="recycle-confirm" class="primary-action" type="button">להמשיך</button>
@@ -863,7 +885,7 @@
     <button id="close-report" class="dialog-close" type="button" aria-label="סגירת הדיווח">×</button>
     <p class="eyebrow">כולי אוזן</p>
     <h2 id="report-dialog-title">ראיתם טעות?</h2>
-    <p class="lede">כתבו מה מצאתם — זה נפתח כפנייה בגיטהאב, כמו דיווח באג.</p>
+    <p class="lede">כתבו מה מצאתם. הדיווח מתפרסם בפומבי, אז בלי פרטים אישיים.</p>
     <p id="report-card-label" class="report-card-label"></p>
     <form id="report-form">
       <label for="report-category">מה צריך לבדוק?</label>
@@ -885,15 +907,18 @@
   <dialog id="heard-you-dialog" class="policy-dialog heard-you-dialog" aria-labelledby="heard-you-title">
     <button id="close-heard-you" class="dialog-close" type="button" aria-label="סגירה">×</button>
     <p class="eyebrow">שינויים אחרונים <span id="heard-you-version" class="today-faction-hint"></span></p>
-    <h2 id="heard-you-title">ביקשתם? קיבלתם!</h2>
+    <h2 id="heard-you-title">מה חדש?</h2>
     <ul class="heard-you-list">
-      <li class="heard-you-season"><strong>עונה 2 התחילה!</strong> סט נובמבר עלה, והחבילות נשלפות ממנו בלבד. בכל עונה הרמה מתחילה מחדש מרמה 1 — לכן הרמה שלכם התאפסה. הקלפים, ההישגים והאווטארים מעונה 1 נשמרים באלבום, והרמה שסיימתם בה מופיעה בבחירת העונה.</li>
-      <li>הקשבנו לבקשותיכם ו… כל הישג מעניק עכשיו קלף פרס, אפשר לפתוח עד 3 הצעות החלפה ולבקש גם קלפים מעונות קודמות, האוסף נשמר גם אם הדפדפן נמחק, ובטבלת המובילים מופיע גם המקום שלכם בעונה.</li>
+      <li><strong>חבילות של שלושה קלפים.</strong> כל שש שעות מגיעה חבילה: קלף נפוץ, קלף נפוץ או לא נפוץ, וקלף לא נפוץ או נדיר. עד ארבע חבילות מחכות לכם. גם עליית רמה וחבילות המתנה בלוח הפרסים נותנות עכשיו שלושה קלפים.</li>
+      <li><strong>סולם רמות ארוך יותר.</strong> כדי להגיע לראש הממשלה צריך עכשיו 150 קלפים שונים. רמה שכבר הגעתם אליה נשארת שלכם.</li>
+      <li><strong>החלפות נפתחות ברמה 4.</strong> צריך 26 קלפים שונים. מי שכבר פתח את שוק ההחלפות נשאר איתו. גם החבילה על חבר שהזמנתם מגיעה כשהוא מגיע לרמה 4.</li>
+      <li><strong>ארבעה סטים בחבילות.</strong> כשעולה סט חדש, הוותיק מביניהם מסתיים: הקלפים שלו לא יוצאים יותר בחבילות, אבל עדיין אפשר להחליף אותם. כל האיורים שלו נפתחים לצפייה מדף הבית.</li>
+      <li><strong>פרסטיז׳.</strong> הגעתם לדרגת ראש הממשלה? אפשר להתחיל מחדש מרמה 1 ולקבל סמל לאלבום ומקום בטבלה. הקלפים נשארים אצלכם.</li>
     </ul>
     <div id="heard-you-invite" class="heard-you-invite" hidden>
       <p>הזמינו חברים בעזרת הקישור:</p>
       <button id="heard-you-invite-link" class="heard-you-invite-link" type="button" dir="ltr" aria-label="העתקת קישור ההזמנה"></button>
-      <p id="heard-you-invite-reward">הם הגיעו ל15 כוכבים? תקבלו חבילה מתנה!</p>
+      <p id="heard-you-invite-reward">הם הגיעו לרמה 4? תקבלו חבילה מתנה!</p>
     </div>
     <button id="heard-you-ok" class="primary-action" type="button">הבנתי</button>
   </dialog>
@@ -902,7 +927,7 @@
     <button id="close-bug" class="dialog-close" type="button" aria-label="סגירת הדיווח">×</button>
     <p class="eyebrow">כולי אוזן</p>
     <h2 id="bug-dialog-title">דיווח באג</h2>
-    <p id="bug-dialog-lede" class="lede">כתבו מה לא עבד — זה נפתח כפנייה בגיטהאב.</p>
+    <p id="bug-dialog-lede" class="lede">כתבו מה לא עבד. הדיווח מתפרסם בפומבי, אז בלי פרטים אישיים.</p>
     <form id="bug-form">
       <label for="bug-nickname">שם (לא חובה)</label>
       <input id="bug-nickname" name="nickname" maxlength="80" autocomplete="nickname" placeholder="אלמוני" />
@@ -920,10 +945,24 @@
     <p class="eyebrow">עלית רמה!</p>
     <h2 id="level-dialog-title">דרגה חדשה</h2>
     <p id="level-dialog-cheer" class="level-dialog-cheer" aria-live="polite"></p>
-    <img class="level-reward-pack" src="/packrip/pack-closed.webp" alt="קלף בונוס" />
+    <img class="level-reward-pack" src="/packrip/pack-closed.webp" alt="חבילת בונוס" />
     <ul id="level-unlocks" class="level-unlocks"></ul>
     <p id="level-dialog-reward"></p>
     <button id="claim-level" class="primary-action" type="button">הבנתי</button>
+  </dialog>
+
+  <dialog id="prestige-dialog" class="policy-dialog prestige-dialog" aria-labelledby="prestige-dialog-title">
+    <button id="close-prestige" class="dialog-close" type="button" aria-label="סגירה">×</button>
+    <div id="prestige-dialog-art" class="prestige-dialog-art"></div>
+    <h2 id="prestige-dialog-title">פרסטיז׳</h2>
+    <p id="prestige-dialog-status"></p>
+    <ul>
+      <li>הרמה חוזרת ל־1 והספירה מתחילה מאפס. הקלפים שכבר יש לכם לא נספרים: כל קלף שונה שתפתחו מעכשיו נספר פעם אחת.</li>
+      <li>תקבלו סמל חדש באלבום ומקום בטבלת הפרסטיז׳, וחבילות הבונוס של הרמות מתחילות מחדש.</li>
+      <li>הקלפים, הכוכבים, הממוספרים, ההישגים והאווטארים נשארים אצלכם.</li>
+    </ul>
+    <button id="prestige-confirm" class="primary-action" type="button">להתחיל מחדש</button>
+    <button id="prestige-later" class="prestige-later" type="button">לא עכשיו</button>
   </dialog>
 
   <dialog id="event-dialog" class="policy-dialog event-dialog" aria-labelledby="event-dialog-title" aria-describedby="event-dialog-copy">
@@ -993,7 +1032,7 @@
       <p class="profile-name-label">הפנים שלכם</p>
       <div id="avatar-picker" class="avatar-picker"></div>
       <p id="profile-error" class="profile-error" role="alert"></p>
-      <button class="primary-action" type="submit">שמרו את הפרופיל</button>
+      <button class="primary-action" type="submit">שמירת השם והפנים</button>
     </form>
     <div id="profile-sections" class="contained-tabs profile-sections" role="tablist" aria-label="הפרופיל">
       <button id="profile-tab-faction" type="button" role="tab" aria-selected="true" aria-controls="profile-panel-faction" data-profile-panel="faction" class="active">המפלגה שלי</button>
@@ -1021,7 +1060,7 @@
     </section>
     <section id="profile-panel-invite" class="profile-recovery profile-panel" aria-labelledby="profile-invite-title" hidden>
       <h3 id="profile-invite-title">הזמנת חברים</h3>
-      <p id="profile-invite-note" class="profile-recovery-note">חבר חדש שמגיע ל-<strong>15<b class="tip-star" aria-hidden="true">★</b><span class="visually-hidden"> כוכבים</span></strong> מביא לכם חבילה.</p>
+      <p id="profile-invite-note" class="profile-recovery-note">חבר חדש שמגיע <strong>לרמה 4</strong> (26 קלפים שונים) מביא לכם חבילה.</p>
       <label class="profile-name-label" for="invite-share-url">קישור להזמנה</label>
       <div class="copy-field profile-recovery-row">
         <input id="invite-share-url" dir="ltr" readonly spellcheck="false" autocomplete="off" />
@@ -1061,9 +1100,9 @@
     <h2 id="advocacy-sponsor">מאיפה הגיע <b class="klafi-word">קְלָפִי</b>?</h2>
     <p id="advocacy-full"><b class="klafi-word">קְלָפִי</b> נבנתה על ידי <a href="https://www.linkedin.com/in/guy-girmonsky-661b61247" target="_blank" rel="noopener">Guy Girmonsky</a> בגייםג׳אם של <a href="https://www.reimagine-israel.tech/gamejam" target="_blank" rel="noopener">Reimagine Israel</a>, עם המטרה לעודד הצבעה ואוריינות פוליטית.</p>
     <h3>הפיתיון</h3>
-    <p>להנגיש בעזרת משחק אספנות שקלפים שמלא בדופאמין, בביסים קטנים, כל פעם קצת אינפורמציה בנוגע לפוליטיקאים שכולנו אוהבים (לשנוא?) בבחירות הקרובות. בעידן שבו ה-Attention span שואף לאפס, והרצון לקחת חלק, או אפילו בצורה בסיסית יותר — להבין מה קורה סביבנו, דועך עבור חלק ניכר מהאוכלוסייה — צריך למצוא דרך אחרת להנגיש את המידע החשוב ולעודד הצבעה דרך הפיכת הנושא האפור הפוליטי לנושא ויראלי, מהנה, ממכר. למען הסר ספק, המשחק כן בעל אג׳נדה פוליטית, אבל — כל ציטוט עם מקור, ואפשר לבדוק אותו בקישור. זו המציאות העגומה שלנו… אני רק השליח.</p>
+    <p>להנגיש בעזרת משחק אספנות קלפים שמלא בדופאמין, בביסים קטנים, כל פעם קצת אינפורמציה בנוגע לפוליטיקאים שכולנו אוהבים (לשנוא?). בעידן שבו ה-Attention span שואף לאפס, והרצון לקחת חלק, או אפילו בצורה בסיסית יותר — להבין מה קורה סביבנו, דועך עבור חלק ניכר מהאוכלוסייה — צריך למצוא דרך אחרת להנגיש את המידע החשוב ולעודד הצבעה דרך הפיכת הנושא האפור הפוליטי לנושא ויראלי, מהנה, ממכר. למען הסר ספק, אין למשחק אג׳נדה פוליטית: לכל ציטוט יש מקור, ואפשר לבדוק אותו בקישור. זו המציאות העגומה שלנו… אני רק השליח.</p>
     <h3>איך התוכן נבחר?</h3>
-    <p id="advocacy-phases">מכל פוליטיקאי נלקח ציטוט. לכל ציטוט יש מקור.</p>
+    <p id="advocacy-phases">מכל פוליטיקאי נלקחים ציטוטים. לכל ציטוט יש מקור.</p>
     <section id="advocacy-trust" class="advocacy-trust" aria-labelledby="advocacy-trust-title">
       <p class="eyebrow">איך לקרוא את הקלף</p>
       <h3 id="advocacy-trust-title">מה מסמנת הכוכבית?</h3>
@@ -1089,15 +1128,15 @@
     <button id="close-recycle-tip" class="dialog-close" type="button" aria-label="סגירה">×</button>
     <h2 id="recycle-tip-title">מיחזור</h2>
     <div id="recycle-tip-card" class="recycle-tip-card"></div>
-    <p id="recycle-tip-copy">יש לך 3 עותקים של אותו קלף!<br>לחץ על כפתור המחזור כדי להחליף את שלושתם בקלף כלשהוא מאותה נדירות.</p>
+    <p id="recycle-tip-copy">יש לך 3 עותקים של אותו קלף!<br>לחץ על כפתור המיחזור כדי להחליף את שלושתם בקלף חדש מאותה נדירות. הוא נפתח מיד.</p>
     <button id="recycle-tip-dismiss" class="primary-action" type="button">הבנתי</button>
   </dialog>
   <div id="klafi-tips" class="klafi-tips" hidden aria-hidden="true">
     <svg id="klafi-tips-dim" class="klafi-tips-dim" aria-hidden="true"></svg>
     <aside id="klafi-tips-card" class="klafi-tips-card" role="dialog" aria-modal="false" aria-labelledby="klafi-tips-title" aria-describedby="klafi-tips-body">
-      <p class="klafi-tips-kicker" id="klafi-tips-step" dir="ltr">1/7</p>
+      <p class="klafi-tips-kicker" id="klafi-tips-step" dir="ltr">1/3</p>
       <h2 id="klafi-tips-title">המטרה</h2>
-      <p id="klafi-tips-body">מטרת המשחק היא לאסוף כמה שיותר קלפים של הפוליטיקאים המועמדים לבחירות 2026. כל קלף של פוליטיקאי מכיל ציטוט שלו. פותחים, קוראים, לומדים להכיר את כולם! יש קלפים יותר נפוצים, ויש כאלו יותר נדירים. יש גם קלפים עם עותק אחד בלבד בארץ… חושבים שתוכלו להשיג אותם?</p>
+      <p id="klafi-tips-body">מטרת המשחק היא לאסוף כמה שיותר קלפים של הפוליטיקאים שהתמודדו בבחירות 2026.</p>
       <ol id="klafi-tips-legend" class="klafi-tips-legend" hidden></ol>
       <label class="klafi-tips-mute" for="klafi-tips-mute" hidden>
         <input id="klafi-tips-mute" type="checkbox" />
@@ -1124,6 +1163,6 @@
       <button id="share-sheet-save" class="secondary-action" type="button">שמירת תמונה</button>
     </div>
   </dialog>
-  <script type="module" src="/app.js?v=claimed-prize"></script>
+  <script type="module" src="/app.js?v=set-13"></script>
 </body>
 </html>

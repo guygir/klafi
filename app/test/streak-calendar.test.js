@@ -15,7 +15,6 @@ import {
   ELECTION_GRID_DATES,
   ELECTION_GRID_END,
   ELECTION_GRID_START,
-  SEASON_3_START_DAY,
   STREAK_STAR_TIERS,
   streakRewardForDay,
   visitStreakExtras,
@@ -77,8 +76,8 @@ test("a long run keeps streak claims and does not open a second month", () => {
 });
 
 test("reward days stay on the ladder without a warehouse hold", () => {
-  assert.equal(Object.keys(DATE_PRIZES).length, 31);
-  assert.deepEqual(Object.keys(BONUS_DAYS).sort(), ["2026-10-11", "2026-10-18", "2026-10-27", "2026-12-05", "2026-12-12", "2026-12-25"]);
+  assert.equal(Object.keys(DATE_PRIZES).length, 32);
+  assert.deepEqual(Object.keys(BONUS_DAYS).sort(), ["2026-10-11", "2026-10-18", "2026-10-27", "2026-12-05", "2026-12-12", "2026-12-25", "2027-01-01"]);
   assert.deepEqual(publicDateReward(DATE_PRIZES["2026-12-25"]), { kind: "pack", label: "סט חדש", sublabel: "סוף השנה", setId: "set-12" });
   assert.deepEqual(publicDateReward(DATE_PRIZES["2026-12-12"]), { kind: "pack", label: "סט חדש", sublabel: "השבעה", setId: "set-11" });
   assert.deepEqual(publicDateReward(DATE_PRIZES["2026-12-05"]), { kind: "pack", label: "סט חדש", sublabel: "דצמבר", setId: "set-10" });
@@ -144,15 +143,15 @@ test("reward days stay on the ladder without a warehouse hold", () => {
   assert.equal(visitStreakExtras(session).visitDates.includes("2026-09-21"), true);
 });
 
-test("1 January 2027 is marked as the Season 3 start on the December and January grids", () => {
-  assert.equal(SEASON_3_START_DAY, "2027-01-01");
-  for (const visitDay of ["2026-12-02", "2027-01-15"]) {
+test("1 January 2027 opens the שנה חדשה set, with no season mark on the December or January grids", () => {
+  for (const visitDay of ["2026-12-31", "2027-01-01"]) {
     const calendar = publicStreakCalendar({ visitStreak: 1, visitDay, visitDates: [visitDay] });
-    const marked = calendar.days.filter((cell) => cell.seasonStart);
-    assert.deepEqual(marked.map((cell) => [cell.date, cell.seasonStart]), [["2027-01-01", 3]]);
+    assert.equal(calendar.days.some((cell) => cell.seasonStart), false);
+    const cell = calendar.days.find(({ date }) => date === "2027-01-01");
+    assert.deepEqual(cell.reward, { kind: "pack", label: "סט חדש", sublabel: "שנה חדשה", setId: "set-13" });
   }
-  const november = publicStreakCalendar({ visitStreak: 1, visitDay: "2026-11-10", visitDates: ["2026-11-10"] });
-  assert.equal(november.days.some((cell) => cell.seasonStart), false);
+  const january = publicStreakCalendar({ visitStreak: 1, visitDay: "2027-01-01", visitDates: ["2027-01-01"] });
+  assert.equal(january.days.filter(({ date }) => date.startsWith("2027-01-")).length, 31);
 });
 
 test("a mid-grid start checks only stored visit dates", () => {
@@ -231,7 +230,7 @@ test("1 November rolls forward to the November grid, keeps the run ladder, and n
   assert.equal(calendar.nextDatePrize.reward.stars, 1);
 });
 
-test("December 2026 has its own date prizes; January goes back to the monthly pattern", () => {
+test("December 2026 has its own date prizes; January 2027 spreads the monthly gifts out; February goes back to the monthly pattern", () => {
   const byKind = { 1: [], 2: [], 3: [], pack: [], none: [] };
   for (let day = 1; day <= 31; day += 1) {
     const reward = datePrizeFor(`2026-12-${String(day).padStart(2, "0")}`);
@@ -242,8 +241,16 @@ test("December 2026 has its own date prizes; January goes back to the monthly pa
   assert.deepEqual(byKind[3], [17, 22, 28, 31]);
   assert.deepEqual(byKind.pack, [2, 4, 5, 8, 12, 18, 24, 25, 26, 30], "the 5th, 12th and 25th are the December, השבעה and סוף השנה new-set packs");
   assert.deepEqual(byKind.none, [6, 10, 13, 16, 21, 23, 27, 29]);
-  assert.equal(datePrizeFor("2027-01-03"), null, "January 3 is a no-gift day in the monthly pattern");
-  assert.equal(datePrizeFor("2027-01-04").kind, "pack");
+  const tokens = (month) => Array.from({ length: 30 }, (_, index) => {
+    const reward = datePrizeFor(`${month}-${String(index + 2).padStart(2, "0")}`);
+    return reward ? String(reward.stars || "p") : "n";
+  });
+  const january = tokens("2027-01");
+  assert.deepEqual([...january].sort(), tokens("2027-03").sort(), "January 2-31 gives exactly what the monthly pattern gives");
+  assert.equal(january.some((token, index) => token === january[index + 1]), false, "no two days in a row are the same");
+  assert.equal(datePrizeFor("2027-01-01").setId, "set-13", "January 1 is the new-set pack");
+  assert.equal(datePrizeFor("2027-02-03"), null, "the 3rd is a no-gift day in the monthly pattern");
+  assert.equal(datePrizeFor("2027-02-04").kind, "pack");
 });
 
 test("future months (Dec 2026, Feb 2028 leap, 2027, 2030) roll forever without repeating 2026 one-off bonus days", () => {

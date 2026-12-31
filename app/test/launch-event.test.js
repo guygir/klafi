@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { createKalpiApp, IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_STARTER_READY } from "../server/app.js";
+import { createKalpiApp, IDLE_BACKLOG_CAP, IDLE_INTERVAL_MS, IDLE_PACK_SIZE, IDLE_STARTER_READY } from "../server/app.js";
 import { eventClaimKey, isEventClaimed, openSpecialWindow } from "../server/special-window.js";
 import { JsonStore } from "../server/store.js";
 
@@ -130,11 +130,11 @@ test("launch pull grants one ready pull, persists the claim, and switches that p
 
   const granted = await claim(running, token);
   assert.equal(granted.status, 201);
-  assert.equal(granted.body.readyCount, IDLE_STARTER_READY + 1);
-  assert.equal(granted.body.state.unseenCount, IDLE_STARTER_READY + 1);
-  assert.equal(granted.body.cards.length, IDLE_STARTER_READY + 1);
+  assert.equal(granted.body.readyCount, IDLE_STARTER_READY + IDLE_PACK_SIZE);
+  assert.equal(granted.body.state.unseenCount, IDLE_STARTER_READY + IDLE_PACK_SIZE);
+  assert.equal(granted.body.cards.length, IDLE_STARTER_READY + IDLE_PACK_SIZE);
   assert.equal(granted.body.granted.acquiredBy, "event-pull");
-  assert.equal(granted.body.cards.at(-1).instanceId, granted.body.granted.instanceId);
+  assert.equal(granted.body.cards.at(-IDLE_PACK_SIZE).instanceId, granted.body.granted.instanceId);
   assertClaimedLine(granted.body.specialWindow);
   assert.equal(granted.body.capacity, IDLE_BACKLOG_CAP);
 
@@ -143,7 +143,7 @@ test("launch pull grants one ready pull, persists the claim, and switches that p
   const events = await api(running.base, "/api/events", { token });
   assert.equal(events.body.events.find(({ id }) => id === LAUNCH_ID).claimedToday, true);
   const state = await api(running.base, "/api/state", { token });
-  assert.equal(state.body.unseenCount, IDLE_STARTER_READY + 1);
+  assert.equal(state.body.unseenCount, IDLE_STARTER_READY + IDLE_PACK_SIZE);
 
   // Survives a process restart on the same store.
   const restarted = await start(dataDir, clock);
@@ -163,7 +163,7 @@ test("launch pull: a second claim is rejected, even on a later day", async (t) =
   const again = await claim(running, token);
   assert.equal(again.status, 409);
   assert.equal(again.body.error, "EVENT_ALREADY_CLAIMED");
-  assert.equal(again.body.readyCount, IDLE_STARTER_READY + 1);
+  assert.equal(again.body.readyCount, IDLE_STARTER_READY + IDLE_PACK_SIZE);
   clock.value += 86_400_000;
   const tomorrow = await claim(running, token);
   assert.equal(tomorrow.status, 409);
@@ -196,7 +196,7 @@ test("launch pull at the ready-pull cap is declined without marking it claimed, 
 
   const granted = await claim(running, token);
   assert.equal(granted.status, 201);
-  assert.equal(granted.body.readyCount, IDLE_BACKLOG_CAP);
+  assert.equal(granted.body.readyCount, IDLE_BACKLOG_CAP - 1 + IDLE_PACK_SIZE, "a prize pack lands whole");
   assertClaimedLine(granted.body.specialWindow);
 });
 
@@ -261,7 +261,7 @@ test("launch pull settles and claims in ONE session transaction; a repeat claim 
   clock.value += IDLE_INTERVAL_MS; // one idle pull is due: the claim must settle it in the same transaction
   const granted = await claim(running, token);
   assert.equal(granted.status, 201);
-  assert.equal(granted.body.readyCount, IDLE_STARTER_READY + 2, "due pull settled + event pull");
+  assert.equal(granted.body.readyCount, IDLE_STARTER_READY + 2 * IDLE_PACK_SIZE, "due pack settled + event pack");
   assert.equal(transactions, 1);
   transactions = 0;
   const again = await claim(running, token);
@@ -271,10 +271,10 @@ test("launch pull settles and claims in ONE session transaction; a repeat claim 
 
 test("launch pull: a pull that became due since the client last looked counts toward the cap", async (t) => {
   const { running, clock, token } = await boot(t);
-  clock.value += (IDLE_BACKLOG_CAP - IDLE_STARTER_READY - 1) * IDLE_INTERVAL_MS;
-  const seven = await api(running.base, "/api/idle/settle", { token, method: "POST" });
-  assert.equal(seven.body.state.unseenCount, IDLE_BACKLOG_CAP - 1);
-  clock.value += IDLE_INTERVAL_MS; // the client still thinks 7; the server settles to 8 first
+  clock.value += ((IDLE_BACKLOG_CAP - IDLE_STARTER_READY) / IDLE_PACK_SIZE - 1) * IDLE_INTERVAL_MS;
+  const oneShort = await api(running.base, "/api/idle/settle", { token, method: "POST" });
+  assert.equal(oneShort.body.state.unseenCount, IDLE_BACKLOG_CAP - IDLE_PACK_SIZE);
+  clock.value += IDLE_INTERVAL_MS; // the client has not seen this pack; the server settles to the cap first
   const capped = await claim(running, token);
   assert.equal(capped.status, 409);
   assert.equal(capped.body.error, "PULL_CAP_REACHED");

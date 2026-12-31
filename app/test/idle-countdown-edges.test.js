@@ -74,7 +74,7 @@ const CASES = [
     },
     expect: {
       remaining: IDLE_INTERVAL_MS,
-      text: `הבא בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`,
+      text: `הבאה בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`,
       full: false,
       needsSettle: true,
     },
@@ -90,7 +90,7 @@ const CASES = [
     },
     expect: {
       remaining: TWO_HOURS_MS,
-      text: `הבא בעוד ${formatCountdown(TWO_HOURS_MS)}`,
+      text: `הבאה בעוד ${formatCountdown(TWO_HOURS_MS)}`,
       full: false,
       needsSettle: false,
     },
@@ -106,16 +106,16 @@ const CASES = [
     },
     expect: {
       remaining: IDLE_INTERVAL_MS - 1000,
-      text: `הבא בעוד ${formatCountdown(IDLE_INTERVAL_MS - 1000)}`,
+      text: `הבאה בעוד ${formatCountdown(IDLE_INTERVAL_MS - 1000)}`,
       full: false,
       needsSettle: true,
     },
   },
   {
     id: 4,
-    name: "8 unseen (full), nextIdleAt=now+3h",
+    name: "full warehouse, nextIdleAt one interval away",
     state: {
-      unseenCount: 8,
+      unseenCount: CAP,
       idleCapacity: CAP,
       nextIdleAt: iso(NOW + IDLE_INTERVAL_MS),
       preparedPulls: [],
@@ -141,7 +141,7 @@ const CASES = [
     },
     expect: {
       remaining: IDLE_INTERVAL_MS,
-      text: `הבא בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`,
+      text: `הבאה בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`,
       full: false,
       needsSettle: true,
     },
@@ -157,7 +157,7 @@ const CASES = [
     },
     expect: {
       remaining: IDLE_INTERVAL_MS,
-      text: `הבא בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`,
+      text: `הבאה בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`,
       full: false,
       needsSettle: true,
     },
@@ -173,7 +173,7 @@ const CASES = [
     },
     expect: {
       remaining: IDLE_INTERVAL_MS,
-      text: `הבא בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`,
+      text: `הבאה בעוד ${formatCountdown(IDLE_INTERVAL_MS)}`,
       full: false,
       needsSettle: true,
     },
@@ -200,8 +200,8 @@ test("seven settleIdle edges: remaining/text/full/needsSettle and nextIdleAt aft
     }
 
     assert.equal(view.isClock, true, `${item.id} keeps a clock under capacity`);
-    assert.match(view.text, /^הבא בעוד \d{2}:\d{2}:\d{2}$/);
-    assert.notEqual(view.text, "הבא בעוד 00:00:00");
+    assert.match(view.text, /^הבאה בעוד \d{2}:\d{2}:\d{2}$/);
+    assert.notEqual(view.text, "הבאה בעוד 00:00:00");
     assert.ok(view.remaining > 0, `${item.id} remaining > 0`);
     assert.equal(
       view.remaining,

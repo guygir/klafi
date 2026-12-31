@@ -1,5 +1,7 @@
-export const IDLE_INTERVAL_MS = 3 * 60 * 60 * 1000;
-export const IDLE_BACKLOG_CAP = 8;
+/** Mirrors server/idle-config.js: a pack of three cards every six hours, up to four packs (counted in cards). */
+export const IDLE_INTERVAL_MS = 6 * 60 * 60 * 1000;
+export const IDLE_PACK_SIZE = 3;
+export const IDLE_BACKLOG_CAP = 4 * IDLE_PACK_SIZE;
 export const IDLE_FULL_COPY = "אין מקום לאגור עוד חבילות. אתם לא יודעים שהנדל״ן יקר פה?";
 export const HOME_SETTLE_HINT = "(רגע, אני טוען… אולי מגיע לכם עוד?)";
 
@@ -65,8 +67,8 @@ export function formatCountdown(milliseconds) {
 /**
  * Display-only count of waiting cards: the last server count plus the timed slots that came due
  * since that state, up to the cap. Mirrors the server settle (server/app.js settleIdleSession):
- * prepared slots grant in time order while the warehouse is below the cap; past the last known
- * slot, slots continue every interval. A full warehouse accrues nothing (its clock restarts only
+ * prepared packs land whole, in time order, while the warehouse is below the cap; past the last
+ * known pack, packs continue every interval. A full warehouse accrues nothing (its clock restarts only
  * when a card is opened, resumeIdleClockAfterCap), so a full count stays as it is.
  * Never stored and never used to open: the open button, the settle hint and the instant-open
  * fast path still read the server count and a real settle.
@@ -82,15 +84,52 @@ export function predictedUnseenCount(serverState, { idleQueueLength = 0, now = D
     .sort((left, right) => left - right);
   const scheduled = parseIdleTime(serverState?.nextIdleAt);
   const times = prepared.length ? prepared : scheduled != null ? [scheduled] : [];
+  // A state cached before packs (no idlePackSize) counts one card per slot.
+  const packSize = Math.max(1, Number(serverState?.idlePackSize) || 1);
   let count = unseen;
-  for (const at of times) {
-    if (count >= cap || at > now) return Math.min(cap, count);
-    count += 1;
+  for (const at of new Set(times)) {
+    if (count >= cap || at > now) return count;
+    count += prepared.length ? prepared.filter((time) => time === at).length : packSize;
   }
   const last = times.at(-1);
   if (last == null) return count;
-  for (let at = last + intervalMs; at <= now && count < cap; at += intervalMs) count += 1;
-  return Math.min(cap, count);
+  for (let at = last + intervalMs; at <= now && count < cap; at += intervalMs) count += packSize;
+  return count;
+}
+
+/**
+ * The waiting cards one press opens: always a pack. The cards of a pack, timed or a prize, share
+ * acquiredBy and the exact time it landed. Cards left on their own (from the game before packs) open
+ * together in threes, so nobody sees a pack count with loose cards beside it.
+ */
+export function packOf(first, cards = []) {
+  if (!first) return [];
+  const sameDrop = (left, right) => Boolean(left?.acquiredBy && left.pulledAt) && left.acquiredBy === right?.acquiredBy && left.pulledAt === right.pulledAt;
+  const drop = (card) => (cards || []).filter((other) => other?.instanceId === card.instanceId || sameDrop(card, other));
+  const own = drop(first);
+  const pool = own.length > 1 ? own : (cards || []).filter((card) => card && drop(card).length === 1);
+  const at = pool.findIndex(({ instanceId }) => instanceId === first.instanceId);
+  if (at < 0) return [first];
+  const start = at - (at % IDLE_PACK_SIZE);
+  return pool.slice(start, start + IDLE_PACK_SIZE);
+}
+
+/** How many packs wait. Cards the server counted that are not in the list yet count as packs of the usual size. */
+export function waitingPacks(cards = [], unseenCount = cards.length) {
+  const waiting = Math.max(0, Number(unseenCount) || 0);
+  const listed = (cards || []).slice(0, waiting);
+  const opened = new Set();
+  let packs = 0;
+  for (const card of listed) {
+    if (opened.has(card)) continue;
+    for (const each of packOf(card, listed)) opened.add(each);
+    packs += 1;
+  }
+  return packs + Math.ceil((waiting - listed.length) / IDLE_PACK_SIZE);
+}
+
+function waitingTitle(packs) {
+  return packs === 1 ? "יש לכם חבילה שמחכה." : `יש לכם ${packs} חבילות שמחכות.`;
 }
 
 export function idleCountdownCopy({ serverState, idleQueueLength = 0, now = Date.now(), predictedUnseen = null } = {}) {
@@ -121,7 +160,7 @@ export function idleCountdownCopy({ serverState, idleQueueLength = 0, now = Date
     unseen,
     cap,
     full: false,
-    text: `הבא בעוד ${formatCountdown(clockRemaining)}`,
+    text: `הבאה בעוד ${formatCountdown(clockRemaining)}`,
     hidden: false,
     isClock: true,
     isFull: false,
@@ -135,13 +174,11 @@ export function homeSettleHint({ needsSettle = false, suppressed = false } = {})
   return HOME_SETTLE_HINT;
 }
 
-export function homeIdleReadyCopy({ unseenCount = 0, available = unseenCount > 0, awaitingSettle = false } = {}) {
+export function homeIdleReadyCopy({ unseenCount = 0, available = unseenCount > 0, awaitingSettle = false, waiting = waitingPacks([], unseenCount) } = {}) {
   return {
-    title: unseenCount > 0
-      ? unseenCount === 1 ? "יש לכם קלף שמחכה." : `יש לכם ${unseenCount} קלפים שמחכים.`
-      : "הקלף הבא בדרך.",
-    lede: available ? "כל פעם פותחים קלף אחד." : "כל שלוש שעות נאסף קלף אחד לבד.",
-    action: available ? "פתיחת קלף" : "ממשיכים לאסוף",
+    title: unseenCount > 0 ? waitingTitle(waiting) : "החבילה הבאה בדרך.",
+    lede: available ? "בכל חבילה שלושה קלפים." : "כל שש שעות מגיעה חבילה של שלושה קלפים.",
+    action: available ? "פתיחת חבילה" : "ממשיכים לאסוף",
     settleHint: awaitingSettle ? HOME_SETTLE_HINT : "",
   };
 }
