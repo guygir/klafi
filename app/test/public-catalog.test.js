@@ -611,11 +611,11 @@ test("set 12 ships 33 full-colour cards, 15/11/7, on the full-art frame and not 
   }
 });
 
-test("set 13 ships 49 full-colour cards, 22/17/10, in the artwork's own numbering", async () => {
+test("set 13 ships 49 full-colour cards, 22/16/11, in the artwork's own numbering", async () => {
   const catalog = JSON.parse(await readFile(path.join(publicDir, "catalog.json"), "utf8"));
   const cards = catalog.cards.filter((card) => card.releaseSetId === "set-13");
   assert.deepEqual(cards.map(({ id }) => id), Array.from({ length: 49 }, (_, i) => `SET13-${String(i + 1).padStart(2, "0")}`));
-  assert.deepEqual(["Common", "Uncommon", "Rare"].map((rarity) => cards.filter((card) => card.rarity === rarity).length), [22, 17, 10]);
+  assert.deepEqual(["Common", "Uncommon", "Rare"].map((rarity) => cards.filter((card) => card.rarity === rarity).length), [22, 16, 11]);
   for (const card of cards) {
     assert.equal(card.frame, "fullart-v1", `${card.id} asks for the full-art frame`);
     assert.match(card.artKey, new RegExp(`^hero-art-s13-${card.id.slice(-2)}-`), `${card.id} shows its own drawing`);

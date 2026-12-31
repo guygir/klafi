@@ -12,7 +12,7 @@ export const IDLE_STARTER_READY = IDLE_PACK_SIZE;
 export const IDLE_PACK_SLOTS = Object.freeze([
   Object.freeze({ Common: 100, Uncommon: 0, Rare: 0 }),
   Object.freeze({ Common: 76, Uncommon: 24, Rare: 0 }),
-  Object.freeze({ Common: 0, Uncommon: 63, Rare: 37 }),
+  Object.freeze({ Common: 0, Uncommon: 62, Rare: 38 }),
 ]);
 
 export function publicIdleConfig() {
