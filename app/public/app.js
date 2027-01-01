@@ -7134,10 +7134,19 @@ function creatorLink() {
   return url.toString();
 }
 
-function tradeThumbMarkup(card, { warnLastCopy = false } = {}) {
+function tradeThumbMarkup(card, { warnLastCopy = false, countBelow = false } = {}) {
   if (!card) return "";
   // A trade moves a regular copy: never show a numbered stamp; the count is regular copies.
-  return `<span class="trade-thumb-frame">${binderCardMarkup(card, { tradeCopies: true, warnLastCopy, plain: true, count: plainOwnedCount(card) })}</span>`;
+  // countBelow: the card is too small to read its count, so tradeCardFootMarkup prints it underneath.
+  return `<span class="trade-thumb-frame">${binderCardMarkup(card, { tradeCopies: true, warnLastCopy, plain: true, count: countBelow ? 0 : plainOwnedCount(card) })}</span>`;
+}
+
+/** Under a small trade card: how many copies you hold (1/y); the last copy is red. */
+function tradeCardFootMarkup(card, { warnLastCopy = false } = {}) {
+  const copies = plainOwnedCount(card);
+  const last = warnLastCopy && copies === 1;
+  if (copies < 1) return "";
+  return `<div class="trade-card-foot"><b class="trade-copy-count${last ? " is-last-copy" : ""}"${last ? ` data-tooltip="${LAST_COPY_TOAST}"` : ""}>1/${copies}</b></div>`;
 }
 
 /** Unowned card: blur art, party, and quote. Name and rarity stay readable. */
@@ -7325,10 +7334,10 @@ function tradeSideCardsMarkup(trade, sideKey, role, { canPick = false } = {}) {
       : "";
     const title = card ? cardTitle(card) : cardId;
     return `<div class="trade-rail-slot">
-      <button type="button" class="trade-thumb trade-stack-chip${conceal ? " is-concealed" : ""}${selected ? " is-picked" : ""}${pickBlocked ? " is-pick-disabled" : ""}" data-trade-choice-card="${escapeHtml(cardId)}"${pickAttr} aria-label="${escapeHtml(title)}">
-        ${card ? tradeThumbMarkup(card, { warnLastCopy: role === "give" }) : tradeNoticeFallbackThumb(cardId)}
+      <button type="button" class="trade-thumb trade-stack-chip${conceal ? " is-concealed" : ""}${selected ? " is-picked" : ""}${pickBlocked ? " is-pick-disabled" : ""}" data-trade-choice-card="${escapeHtml(cardId)}"${pickAttr} aria-label="${escapeHtml(title)}${conceal ? "" : pickable && !selected && !pickBlocked ? " — לחצו לבחירה" : " — לחצו להגדלה"}">
+        ${card ? tradeThumbMarkup(card, { warnLastCopy: role === "give", countBelow: true }) : tradeNoticeFallbackThumb(cardId)}
       </button>
-      ${card && !conceal ? `<button type="button" class="trade-zoom-btn" data-trade-choice-card="${escapeHtml(cardId)}" aria-label="הגדלת ${escapeHtml(title)}">להגדלה</button>` : ""}
+      ${card && !conceal ? tradeCardFootMarkup(card, { warnLastCopy: role === "give" }) : ""}
     </div>`;
   }).join("");
   return `<div class="trade-side" data-trade-side="${sideKey}" data-trade-side-mode="${mode}">
@@ -7988,7 +7997,7 @@ function paintTradeNoticeThumbs(node, cardIds, { warnLastCopy = false } = {}) {
     }
     try {
       return card
-        ? `<div class="trade-thumb" data-card-id="${escapeHtml(cardId)}" data-trade-choice-card="${escapeHtml(cardId)}" role="button" tabindex="0" aria-label="${escapeHtml(cardTitle(card))} — לחצו להגדלה">${tradeThumbMarkup(card, { warnLastCopy })}<span class="trade-zoom-btn" aria-hidden="true">להגדלה</span></div>`
+        ? `<div class="trade-thumb" data-card-id="${escapeHtml(cardId)}" data-trade-choice-card="${escapeHtml(cardId)}" role="button" tabindex="0" aria-label="${escapeHtml(cardTitle(card))} — לחצו להגדלה">${tradeThumbMarkup(card, { warnLastCopy, countBelow: true })}${tradeCardFootMarkup(card, { warnLastCopy })}</div>`
         : tradeNoticeFallbackThumb(cardId);
     } catch {
       return tradeNoticeFallbackThumb(cardId);
@@ -10199,7 +10208,7 @@ function fineHoverPointer() {
 }
 
 function lastCopyChipFrom(target) {
-  return target?.closest?.(".card-copies-tag.is-last-copy") || null;
+  return target?.closest?.(".card-copies-tag.is-last-copy, .trade-copy-count.is-last-copy") || null;
 }
 
 document.addEventListener("pointerover", (event) => {
