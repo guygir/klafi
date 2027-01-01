@@ -5710,13 +5710,9 @@ body {
   grid-template-columns: minmax(0, 1fr); /* the button must not widen the slot past its share */
   justify-items: center;
 }
-.trade-rail-slot .trade-zoom-btn {
-  margin-top: 4px;
-  min-height: 22px;
-  padding: 0 4px;
-}
-.trade-notice-cards .trade-thumb {
+.trade-notice-cards .trade-thumb:not(.trade-notice-stack) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   cursor: zoom-in;
 }
@@ -7715,32 +7711,31 @@ body {
   color: color-mix(in srgb, var(--ink) 52%, transparent);
   opacity: 0.78;
 }
-/* Trade cards already print name / party / rarity on the (fullart) card face —
-   no caption text underneath, only the enlarge button. Same pill as above. */
-.trade-zoom-btn {
-  display: inline-flex;
+/* Trade cards already print name / party / rarity on the (fullart) card face. Underneath:
+   your copies (1/y), centered. A press on the card enlarges it. */
+.trade-card-foot {
+  display: flex;
   align-items: center;
   justify-content: center;
-  justify-self: center;
-  min-height: 26px;
-  margin-top: 6px;
-  padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--foil) 55%, transparent);
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--civic);
-  font: 600 11px/1 "IBM Plex Sans Hebrew", "IBM Plex Sans", sans-serif;
+  min-height: 22px;
+  margin-top: 7px; /* clears the chosen card's outline */
+}
+.trade-copy-count {
+  color: var(--ink);
+  font: 700 14px/1 "IBM Plex Sans Hebrew", "IBM Plex Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  cursor: zoom-in;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
-.trade-zoom-btn:hover {
-  border-color: var(--civic);
-  background: var(--civic);
+.trade-copy-count.is-last-copy {
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: var(--danger-mute);
   color: var(--paper);
+  cursor: pointer;
 }
-.trade-notice-cards .trade-zoom-btn {
-  pointer-events: none;
+/* "One of them" side: the first press chooses, a press on the chosen card enlarges it. */
+.trade-offer .trade-thumb[aria-pressed="false"] {
+  cursor: pointer;
 }
 /* Locked-trade note: plain .work-note, just readable size — no box. */
 .trade-desk .work-note.trade-lock-note {

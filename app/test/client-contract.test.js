@@ -345,6 +345,12 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.match(javascript, /showToast\(LAST_COPY_TOAST\)/);
   assert.match(javascript, /lastCopyChipFrom/);
   assert.match(css, /\.card-copies-tag\.is-last-copy/);
+  // Trade cards are small: the copy count sits under the card, last copy red. No zoom button: the card itself opens.
+  assert.match(javascript, /countBelow: true \}\)[\s\S]*?tradeCardFootMarkup\(card, \{ warnLastCopy: role === "give" \}\)/);
+  assert.match(javascript, /class="trade-copy-count\$\{last \? " is-last-copy" : ""\}"/);
+  assert.doesNotMatch(javascript, /trade-zoom-btn/);
+  assert.doesNotMatch(css, /trade-zoom-btn/);
+  assert.match(css, /\.trade-copy-count\.is-last-copy \{[^}]*background: var\(--danger-mute\)/);
   assert.match(javascript, /tradeCopies: true/);
   assert.match(javascript, /function displayCardMarkup\(card, surface = "display", \{ tradeCopies = false, recycle = false, plain = false, stamp = null, count = null, warnLastCopy = false, deferArt = false \} = \{\}\) \{[\s\S]*?surface, tradeCopies, recycle, warnLastCopy, deferArt \}/);
   assert.match(css, /#app \.trade-thumb\.is-concealed \.card-image-zone \.card-art/);
