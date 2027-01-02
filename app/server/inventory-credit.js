@@ -1,5 +1,3 @@
-import { trackPrestigeCards } from "../public/ranks.js";
-
 /** Granted copies include warehouse (unseen) instances so pity/uniques do not re-roll the same card. */
 export function grantedCopyCounts(session) {
   // Regular copies only: a numbered copy does not make a card "owned" (pity, חדש, unowned pools).
@@ -29,11 +27,9 @@ export function creditSeenInstances(session, instanceIds, seenAt) {
   session.instances ??= [];
   let credited = 0;
   let idleCredited = 0;
-  const opened = [];
   for (const instance of session.instances) {
     if (!accepted.has(instance.instanceId)) continue;
     instance.seenAt = seenAt;
-    opened.push(instance);
     const total = session.instances.filter((item) => item.cardId === instance.cardId).length;
     const current = session.inventory[instance.cardId] ?? 0;
     if (current < total) {
@@ -42,7 +38,6 @@ export function creditSeenInstances(session, instanceIds, seenAt) {
       if (instance.acquiredBy === "idle") idleCredited += 1;
     }
   }
-  trackPrestigeCards(session, opened);
   session.unseenPulls = [...unseen].filter((id) => !accepted.has(id));
   return { accepted, credited, idleCredited };
 }

@@ -3,8 +3,7 @@
  *
  * A player who reaches the last rank (ראש הממשלה) may start over by choice: the level returns to 1,
  * the cards stay, and the prestige count and its emblem go up by one. The climb
- * starts from zero: cards held before the prestige add nothing, and each different card counts once,
- * when it is next opened from a pack or a bonus. A second copy in the same climb adds nothing.
+ * starts from zero, and only new cards and numbered copies count towards it (see server/prestige.js).
  */
 export const PRESTIGE_NAME = "פרסטיז׳";
 
@@ -13,29 +12,19 @@ export function rankNameAt(level, ranks = []) {
   return ranks[Math.min(at, ranks.length) - 1] || "";
 }
 
-/** { count, cards, at }: how many times, the different cards opened since the last one, and when it happened. */
+/**
+ * { count, at, held, numbered }: how many times, when the last one was, and what the player had by then.
+ * `held` is null and `cards` is filled for a prestige stored before that was kept.
+ */
 export function prestigeOf(session) {
   const saved = session?.prestige;
   return {
     count: Math.max(0, Math.floor(Number(saved?.count) || 0)),
-    cards: Array.isArray(saved?.cards) ? saved.cards : [],
     at: saved?.at || null,
+    held: Array.isArray(saved?.held) ? saved.held : null,
+    numbered: saved?.numbered || {},
+    cards: Array.isArray(saved?.cards) ? saved.cards : [],
   };
-}
-
-/** Adds opened copies to the current climb. A numbered copy counts on its own, as it does on the first climb. */
-export function trackPrestigeCards(session, instances = []) {
-  const prestige = prestigeOf(session);
-  if (!prestige.count || !instances.length) return;
-  const cards = new Set(prestige.cards);
-  for (const { cardId, instanceId, numberedIndex } of instances) cards.add(Number(numberedIndex) > 0 ? `${cardId}#${instanceId}` : cardId);
-  session.prestige = { ...prestige, cards: [...cards] };
-}
-
-/** What the level ladder counts: every different card held at first, those opened since a prestige after it. */
-export function climbProgress(session, unique, isEligible = () => true) {
-  const { count, cards } = prestigeOf(session);
-  return count ? cards.filter((key) => isEligible(key.split("#")[0])).length : unique;
 }
 
 /** Emblem metals, two prestiges each; from the ninth on it stays at the last one. */

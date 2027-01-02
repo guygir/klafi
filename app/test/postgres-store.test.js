@@ -284,9 +284,9 @@ test("postgres: a prestige is stored, read by the slim home and ranked on both b
   const row = (displayName, extra) => ({ displayName, createdAt: at, inventory: {}, instances: [], ...extra });
   await store.insertSessionRow(store.pool, "zero", row("zero", { highestRank: 15 }));
   await store.insertSessionRow(store.pool, "one", row("one", { highestRank: 9, prestige: { count: 1, cards: ["A"], at } }));
-  await store.insertSessionRow(store.pool, "two", row("two", { highestRank: 2, prestige: { count: 2, cards: ["A", "B"], at } }));
-  assert.deepEqual((await store.loadSession("two")).prestige, { count: 2, cards: ["A", "B"], at });
-  assert.deepEqual((await loadSlimHome(store.pool, "two")).prestige, { count: 2, cards: ["A", "B"], at });
+  await store.insertSessionRow(store.pool, "two", row("two", { highestRank: 2, prestige: { count: 2, held: ["A", "B"], numbered: {}, at } }));
+  assert.deepEqual((await store.loadSession("two")).prestige, { count: 2, held: ["A", "B"], numbered: {}, at });
+  assert.deepEqual((await loadSlimHome(store.pool, "two")).prestige, { count: 2, held: ["A", "B"], numbered: {}, at });
   for (const boards of [await store.leaderboardSummary([], Date.now(), "one"), await collectorBoards(store.pool, {}, Date.now(), "one")]) {
     const { collectors, yourCollectorRank } = boards.collectorsBySeason.prestige;
     assert.deepEqual(collectors.map(({ label, prestige }) => [label, prestige]), [["two", 2], ["one", 1]]);

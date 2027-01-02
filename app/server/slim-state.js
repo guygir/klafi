@@ -5,7 +5,8 @@ import { publicTradeNotices } from "./trade-notices.js";
 import { publicStreakCalendar } from "./streak-calendar.js";
 import { referralLevelGate } from "./referral.js";
 import { heldNumberedCopies, jerusalemDay, progressionUnique, regularInventory } from "./numbered.js";
-import { climbProgress, prestigeOf, rankNameAt } from "../public/ranks.js";
+import { prestigeOf, rankNameAt } from "../public/ranks.js";
+import { climbProgress } from "./prestige.js";
 import { currentSeasonId, publicSeasons } from "../public/seasons.js";
 import { bestLevelEver, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 
@@ -22,7 +23,7 @@ export function slimPublicState(session, shell, now = Date.now(), { electionPrev
   const idleTotal = idleIds.size || shell.totals?.idleEligible || 1;
   const earned = Math.min(totalLevels, seasonHighestRank(session, season));
   const thresholds = levelThresholds(idleTotal, totalLevels, overrides);
-  const climbed = climbProgress(session, unique, (id) => idleIds.has(id));
+  const climbed = climbProgress(session, inventory, session.numberedByCard || {}, (id) => idleIds.has(id));
   const computedLevel = thresholds.reduce((result, threshold, index) => climbed >= threshold ? index + 1 : result, 1);
   const level = Math.max(computedLevel, earned);
   const avatarLevel = bestLevelEver(session, level);

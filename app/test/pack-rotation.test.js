@@ -6,10 +6,12 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { homeIdleReadyCopy, packOf, predictedUnseenCount, waitingPacks } from "../public/idle-countdown.js";
-import { climbProgress, prestigeEmblem, prestigeMetal, rankNameAt } from "../public/ranks.js";
+import { prestigeEmblem, prestigeMetal, rankNameAt } from "../public/ranks.js";
 import { isFinishedSet, isUpcomingSet, rotationSetIds, SEASONS } from "../public/seasons.js";
 import { createKalpiApp } from "../server/app.js";
 import { IDLE_INTERVAL_MS, IDLE_PACK_SIZE, IDLE_PACK_SLOTS } from "../server/idle-config.js";
+import { climbProgress as climb, startPrestige, upgradePrestige } from "../server/prestige.js";
+import { numberedHeldByCard } from "../server/stars.js";
 import { creditSeenInstances, INSTANCE_HISTORY, keepRecentInstances } from "../server/inventory-credit.js";
 import { runtimePaths } from "../server/runtime.js";
 
@@ -45,27 +47,64 @@ test("ranks: ראש הממשלה is the last one; the emblem changes with the pr
   assert.deepEqual([1, 2, 3, 9, 40].map((count) => prestigeMetal(count).name), ["ארד", "ארד", "כסף", "אודם", "אודם"]);
 });
 
-test("prestige: the climb starts from zero and each different card counts once, whatever was held before", () => {
+const climbProgress = (session, isEligible) => climb(session, session.inventory, numberedHeldByCard(session), isEligible);
+
+test("prestige: the climb starts from zero and only new cards and numbered copies count", () => {
   const seen = new Date(DEC_30).toISOString();
-  const session = (prestige) => ({
-    inventory: { X: 3, OLD: 1 },
-    unseenPulls: ["a", "b", "c", "n"],
-    instances: [{ instanceId: "a", cardId: "X" }, { instanceId: "b", cardId: "X" }, { instanceId: "c", cardId: "Y" }, { instanceId: "n", cardId: "X", numberedIndex: 1 }],
-    ...(prestige ? { prestige } : {}),
-  });
-  const fresh = session();
-  creditSeenInstances(fresh, ["a", "b", "c"], seen);
-  assert.equal(fresh.prestige, undefined);
-  assert.equal(climbProgress(fresh, 7), 7, "before a prestige the album counts");
-  const again = session({ count: 1, cards: [] });
-  assert.equal(climbProgress(again, 7), 0, "held cards add nothing");
-  creditSeenInstances(again, ["a"], seen);
-  assert.equal(climbProgress(again, 7), 1, "a card held before counts when opened again");
-  creditSeenInstances(again, ["b"], seen);
-  assert.equal(climbProgress(again, 7), 1, "its second copy does not");
-  creditSeenInstances(again, ["c", "n"], seen);
-  assert.equal(climbProgress(again, 7), 3, "a new card and a numbered copy do");
-  assert.equal(climbProgress(again, 7, (id) => id === "X"), 2, "only cards of the live version");
+  const session = {
+    inventory: { X: 3, OLD: 1, N: 1 },
+    unseenPulls: ["a", "b", "c", "d", "n", "r"],
+    instances: [
+      { instanceId: "gone", cardId: "TRADED", seenAt: seen },
+      { instanceId: "n0", cardId: "N", numberedIndex: 2, seenAt: seen },
+      { instanceId: "a", cardId: "X" }, { instanceId: "b", cardId: "Y" }, { instanceId: "c", cardId: "Y" },
+      { instanceId: "n", cardId: "X", numberedIndex: 1 }, { instanceId: "r", cardId: "N" },
+    ],
+  };
+  assert.equal(climbProgress(session), 3, "before a prestige the album counts");
+  startPrestige(session, DEC_30);
+  assert.equal(climbProgress(session), 0, "held cards and numbered copies add nothing");
+  creditSeenInstances(session, ["a"], seen);
+  assert.equal(climbProgress(session), 0, "a card held before adds nothing when opened again");
+  creditSeenInstances(session, ["b"], seen);
+  assert.equal(climbProgress(session), 1, "a new card counts");
+  creditSeenInstances(session, ["c"], seen);
+  assert.equal(climbProgress(session), 1, "its second copy does not");
+  creditSeenInstances(session, ["n"], seen);
+  assert.equal(climbProgress(session), 2, "a numbered copy counts, also of a card held before");
+  creditSeenInstances(session, ["r"], seen);
+  assert.equal(climbProgress(session), 3, "the first regular copy of a card held only as numbered is new");
+  session.inventory.TRADED = 1;
+  assert.equal(climbProgress(session), 3, "a card traded away before the prestige and back adds nothing");
+  session.inventory.Z = 1;
+  assert.equal(climbProgress(session), 4, "a new card from a trade counts");
+  assert.equal(climbProgress(session, (id) => id === "X"), 1, "only cards of the live version");
+
+  delete session.inventory.OLD;
+  startPrestige(session, JAN_1);
+  session.inventory.OLD = 1;
+  assert.equal(session.prestige.count, 2);
+  assert.equal(climbProgress(session), 0, "the next prestige starts from zero again, and remembers the cards of the first");
+});
+
+test("prestige: one taken before held cards were kept moves to the new count", () => {
+  const before = new Date(DEC_30).toISOString();
+  const after = new Date(JAN_1 + HOUR).toISOString();
+  const session = {
+    inventory: { OLD: 2, X: 1, NEW: 1, TRADE: 1, N: 2 },
+    instances: [
+      { instanceId: "1", cardId: "OLD", seenAt: before }, { instanceId: "2", cardId: "OLD", seenAt: after },
+      { instanceId: "3", cardId: "X", seenAt: before }, { instanceId: "4", cardId: "NEW", seenAt: after },
+      { instanceId: "5", cardId: "N", numberedIndex: 1, seenAt: before }, { instanceId: "6", cardId: "N", numberedIndex: 2, seenAt: after },
+    ],
+    prestige: { count: 1, cards: ["OLD", "NEW", "N#6"], at: new Date(JAN_1).toISOString() },
+  };
+  assert.equal(climbProgress(session), 3);
+  assert.equal(upgradePrestige(session), true);
+  assert.equal(climbProgress(session), 2, "the new card and the numbered copy stay, the repeat goes");
+  assert.deepEqual(session.prestige, { count: 1, at: new Date(JAN_1).toISOString(), held: ["OLD", "TRADE", "X"], numbered: { N: 1 } });
+  assert.equal(upgradePrestige(session), false, "once");
+  assert.equal(upgradePrestige({ inventory: { X: 1 } }), false, "no prestige, nothing to do");
 });
 
 test("pull rates: across the four sets in packs every C beats every UC and every UC beats every R, newest set first", async () => {
@@ -252,6 +291,7 @@ test("server: prestige needs the last rank, keeps the cards and rewards the clim
   assert.equal(state.progression.canPrestige, true);
 
   const owned = state.ownedUnique;
+  const held = new Set(Object.keys((await session(token)).inventory));
   const done = await api("/api/prestige", token, {});
   assert.equal(done.status, 201);
   assert.equal(done.body.prestige, 1);
@@ -272,7 +312,17 @@ test("server: prestige needs the last rank, keeps the cards and rewards the clim
   const seen = (await api("/api/idle/seen", token, { instanceIds: settled.cards.map(({ instanceId }) => instanceId) })).body;
   assert.deepEqual([settled.state.tradeUnlocked, seen.tradeUnlocked], [true, true], "the market stays open after a prestige");
   state = (await api("/api/state", token)).body;
-  assert.equal(state.progression.climbed, new Set(settled.cards.map(({ cardId }) => cardId)).size);
+  const isNew = ({ cardId }) => !held.has(cardId);
+  const points = () => new Set(settled.cards.filter(isNew).map(({ cardId }) => cardId)).size + settled.cards.filter(({ numberedIndex, cardId }) => numberedIndex > 0 && !isNew({ cardId })).length;
+  assert.equal(state.progression.climbed, points(), "only new cards and numbered copies");
+  assert.ok(points() < new Set(settled.cards.map(({ cardId }) => cardId)).size, "the packs held a card that was already in the album");
+  const home2 = (await api("/api/home", token)).body.state.progression;
+  assert.equal(home2.climbed, state.progression.climbed, "the slim home agrees");
+  const fresh = (await api("/api/catalog")).body.cards.filter(({ releaseSetId, id }) => ["set-12", "set-13"].includes(releaseSetId) && !held.has(id)).slice(0, 20);
+  const current = await session(token);
+  await edit(token, { inventory: { ...current.inventory, ...Object.fromEntries(fresh.map(({ id }) => [id, 1])) } });
+  await api("/api/idle/settle", token, {});
+  state = (await api("/api/state", token)).body;
   assert.ok(state.progression.level > 1);
   assert.ok(state.progression.pendingRewards.length, "level bonuses are paid again");
   assert.equal((await session(token)).prestige.count, 1);

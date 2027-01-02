@@ -72,7 +72,8 @@ import { qrSvg } from "./qr-svg.js";
 import { eventClaimKey, eventClaimMode, eventReward, isEventClaimed, openSpecialWindow } from "./special-window.js";
 import { requestOrigin, serveBinderShareLanding, servePlayerBinderShareLanding, serveShareLanding } from "./share-landing.js";
 import { cardsForLevel, levelThresholds, normalizeThresholdOverrides, UNLOCK_LEVEL } from "./progression.js";
-import { climbProgress, prestigeOf, rankNameAt, trackPrestigeCards } from "../public/ranks.js";
+import { prestigeOf, rankNameAt } from "../public/ranks.js";
+import { climbProgress, startPrestige, upgradePrestige } from "./prestige.js";
 import { numberedHeldByCard } from "./stars.js";
 import { createGithubBugFromBody } from "./github-bugs.js";
 import {
@@ -93,7 +94,7 @@ import { acceptDialogCards } from "../public/trade-result.js";
 import { PARTY_BALLOTS } from "../public/avatar-ballot.js";
 import { normalizeNumberedCopiesByRarity } from "../public/numbered-copies.js";
 import { currentSeasonId, isFinishedSet, isSetInRotation, publicSeasons, seasonOfCard } from "../public/seasons.js";
-import { bestLevelEver, rollSessionSeason, startPrestige, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
+import { bestLevelEver, rollSessionSeason, seasonHighestRank, seasonHistoryOf } from "./session-season.js";
 import { acquiredAtByCard, lastAcquiredAtByCard } from "../public/binder-order.js";
 import { creditSeenInstances, grantedCopyCounts, keepRecentInstances } from "./inventory-credit.js";
 import { publicPolls, validPollVote } from "./polls.js";
@@ -637,7 +638,7 @@ export function progressionState(session, cards, config = {}, current = Date.now
   const earned = Math.min(totalLevels, seasonHighestRank(session, currentSeasonId(current)));
   const thresholds = levelThresholds(eligible.length, totalLevels, thresholdOverrides);
   const prestige = prestigeOf(session);
-  const climbed = climbProgress(session, unique, (id) => eligibleIds.has(id));
+  const climbed = climbProgress(session, session.inventory, numberedHeldByCard(session), (id) => eligibleIds.has(id));
   const computedLevel = eligible.length
     ? thresholds.reduce((result, threshold, index) => climbed >= threshold ? index + 1 : result, 1)
     : 1;
@@ -1232,7 +1233,10 @@ export async function createKalpiApp({
   const storeProto = Object.getPrototypeOf(store);
   store.withSession = (token, mutator) => storeProto.withSession.call(store, token, async (current) => {
     // A new season restarts level before anything in this write can raise it.
-    if (current) rollSessionSeason(current, currentSeasonId(now()), now());
+    if (current) {
+      rollSessionSeason(current, currentSeasonId(now()), now());
+      upgradePrestige(current);
+    }
     const result = await mutator(current);
     // A stamp earned only by counting a numbered copy as a regular one is removed in the same write.
     revokeUndeservedAchievements(current, allCards, playerAchievements());
@@ -1766,7 +1770,6 @@ export async function createKalpiApp({
     const current = session.inventory[instance.cardId] ?? 0;
     if (current >= total) return false;
     session.inventory[instance.cardId] = current + 1;
-    trackPrestigeCards(session, [instance]);
     return true;
   }
 
@@ -2914,7 +2917,6 @@ export async function createKalpiApp({
                   warehouse: false,
                 });
                 current.claimedAchievementRewards.push(achievementId);
-                trackPrestigeCards(current, [instance]);
                 current.idleDuplicateStreak = instance.isNew ? 0 : current.idleDuplicateStreak + 1;
                 syncProgression(current, allCards, { ...(studioContent?.gameConfig?.progression || {}), tradeUnlockLevel }, currentMs);
                 return { instance };
