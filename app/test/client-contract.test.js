@@ -1009,8 +1009,8 @@ test("client selectors match the HTML and preserve Alpha UX constraints", async 
   assert.doesNotMatch(javascript, /שחקנים נוספים מחזיקים/);
   assert.match(javascript, /תצוגת שיתוף בלבד/);
   assert.match(javascript, /הקלף לא נכנס לאוסף שלכם/);
-  assert.match(javascript, /חסר לכם עוד קלף \$\{again \? "שונה" : "חדש"\} אחד כדי לעלות רמה/);
-  assert.match(javascript, /חסרים לכם עוד \$\{progression\.remaining\} קלפים \$\{again \? "שונים" : "חדשים"\} כדי לעלות רמה/);
+  assert.match(javascript, /חסר לכם עוד קלף חדש אחד כדי לעלות רמה/);
+  assert.match(javascript, /חסרים לכם עוד \$\{progression\.remaining\} קלפים חדשים כדי לעלות רמה/);
   assert.match(javascript, /\$\{climbed\}\/\$\{target\}/);
   assert.match(javascript, /function nextCollectionRemaining/);
   assert.doesNotMatch(javascript, /todayPulseCopy/);

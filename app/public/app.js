@@ -3732,11 +3732,9 @@ function renderProgression({ announce = false } = {}) {
   // At the top there is nothing left to count: the prestige button takes the number's place.
   elements.levelProgressCount.hidden = Boolean(progression.canPrestige);
   if (progression.remaining) {
-    // After a prestige a card counts once per climb even if it is already in the album: "different", not "new".
-    const again = Boolean(progression.prestige);
     elements.levelNext.textContent = progression.remaining === 1
-      ? `חסר לכם עוד קלף ${again ? "שונה" : "חדש"} אחד כדי לעלות רמה`
-      : `חסרים לכם עוד ${progression.remaining} קלפים ${again ? "שונים" : "חדשים"} כדי לעלות רמה`;
+      ? `חסר לכם עוד קלף חדש אחד כדי לעלות רמה`
+      : `חסרים לכם עוד ${progression.remaining} קלפים חדשים כדי לעלות רמה`;
   } else {
     elements.levelNext.textContent = "הגעתם לדרגת ראש הממשלה";
   }

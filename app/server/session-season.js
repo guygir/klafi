@@ -38,13 +38,6 @@ export function bestLevelEver(session, liveLevel = 1) {
   );
 }
 
-/** Start over by choice: level and its rewards restart, the prestige count goes up. Cards and stamps are untouched. */
-export function startPrestige(session, nowMs = Date.now()) {
-  session.prestige = { count: prestigeOf(session).count + 1, cards: [], at: new Date(nowMs).toISOString() };
-  session.highestRank = 1;
-  session.claimedRankRewards = [];
-}
-
 /**
  * Level restarts only by prestige: this only brings a session last seen before December 2026 into the
  * current group (see public/seasons.js), which has no successor.
